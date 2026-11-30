@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة الحميري | الوساطة العمياء</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark">ح</div><div><b>منصة الحميري الدولية</b><small>للتوظيف الطبي والإداري</small></div></div>
+  <div class="head-actions"><button id="themeBtn" class="ghost">☾ الوضع الليلي</button><span class="badge">وحدة الوساطة العمياء · تجريبية</span></div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div><p class="eyebrow">المرحلة العاشرة</p><h1>نظام الوساطة العمياء</h1>
+    <p>إدارة الترشيح دون كشف هوية المرشح للمؤسسة قبل موافقته واعتماد مكتب الحميري.</p></div>
+    <div class="shield">◆<small>السرية أولاً</small></div>
+  </section>
+  <section class="notice"><b>تنبيه تشغيلي:</b> هذه محاكاة محلية للتجربة. لا تُرسل بيانات إلى المكتب أو إلى أي مؤسسة، ولا توفر حماية خادمية أو صلاحيات حقيقية.</section>
+  <nav class="tabs">
+    <button class="tab active" data-tab="pipeline">مسار الترشيح</button>
+    <button class="tab" data-tab="requests">طلبات المؤسسات</button>
+    <button class="tab" data-tab="consent">موافقات الكشف</button>
+    <button class="tab" data-tab="audit">سجل الإجراءات</button>
+  </nav>
+  <section id="pipeline" class="panel active">
+    <div class="section-head"><div><h2>المرشحون المجهّلون</h2><p>لا تظهر هنا الأسماء أو أرقام التواصل أو الملفات الشخصية.</p></div><button id="addCandidate" class="primary">＋ إضافة ترشيح تجريبي</button></div>
+    <div id="candidateList" class="cards"></div>
+  </section>
+  <section id="requests" class="panel">
+    <div class="section-head"><div><h2>طلبات المؤسسات</h2><p>تُطابق الطلبات مع المؤهلات دون مشاركة بيانات الهوية.</p></div></div>
+    <div id="requestList" class="cards"></div>
+  </section>
+  <section id="consent" class="panel">
+    <div class="section-head"><div><h2>موافقات الكشف</h2><p>لا يُكشف الاسم أو وسائل التواصل إلا بعد موافقة صريحة وتوثيق القرار.</p></div></div>
+    <div id="consentList" class="cards"></div>
+  </section>
+  <section id="audit" class="panel">
+    <div class="section-head"><div><h2>سجل الإجراءات</h2><p>عرض تجريبي للأحداث التي تمت داخل هذا المتصفح.</p></div><button id="clearLog" class="ghost danger">مسح السجل</button></div>
+    <div id="auditList" class="audit"></div>
+  </section>
+  <footer>مكتب الحميري للتوظيف الطبي والإداري والتسويق · 772689391 · 736313495</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
