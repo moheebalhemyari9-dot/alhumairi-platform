@@ -230,13 +230,24 @@ footer{border-top:1px solid #e2e8f0;margin-top:28px}
  function clearMsg(){ $("message").classList.add("hidden"); }
  function show(id,on=true){ $(id).classList.toggle("hidden",!on); }
  function date(s){return s?new Date(s).toLocaleDateString("ar"): "—";}
+ function withTimeout(promise,ms,message){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})]).finally(()=>clearTimeout(timer));
+ }
  async function loadJobs(){
-  const box=$("jobsList"); box.innerHTML='<div class="card muted">جارٍ التحميل…</div>';
-  const {data,error}=await db.from("jobs").select("*").eq("status","published").order("published_at",{ascending:false});
-  if(error){box.innerHTML='<div class="card muted">تعذر تحميل الوظائف حالياً. تحقق من اتصال المشروع.</div>';return;}
-  if(!data?.length){box.innerHTML='<div class="card muted">لا توجد وظائف منشورة حالياً. تابعنا قريباً.</div>';return;}
-  box.innerHTML=data.map(j=>`<article class="job"><h3>${esc(j.title)}</h3><div><span class="tag">${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="tag">${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="tag">${esc(j.employment_type||"")}</span></div><p>${esc(j.description)}</p>${j.requirements?`<p class="muted"><b>المتطلبات:</b> ${esc(j.requirements)}</p>`:""}<p class="muted">تاريخ النشر: ${date(j.published_at||j.created_at)}</p><button data-apply="${j.id}">التقديم على الوظيفة</button></article>`).join("");
-  box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
+  const box=$("jobsList"); box.innerHTML='<div class="card muted">جارٍ تحميل الوظائف…</div>';
+  try{
+   const result=await withTimeout(db.from("jobs").select("*").eq("status","published").order("published_at",{ascending:false}),15000,"انتهت مهلة تحميل الوظائف");
+   if(result.error)throw result.error;
+   const data=result.data||[];
+   if(!data.length){box.innerHTML='<div class="card muted">لا توجد وظائف منشورة حالياً. تابعنا قريباً.</div>';return;}
+   box.innerHTML=data.map(j=>`<article class="job"><h3>${esc(j.title)}</h3><div><span class="tag">${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="tag">${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="tag">${esc(j.employment_type||"")}</span></div><p>${esc(j.description)}</p>${j.requirements?`<p class="muted"><b>المتطلبات:</b> ${esc(j.requirements)}</p>`:""}<p class="muted">تاريخ النشر: ${date(j.published_at||j.created_at)}</p><button data-apply="${j.id}">التقديم على الوظيفة</button></article>`).join("");
+   box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
+  }catch(error){
+   console.error("loadJobs:",error);
+   box.innerHTML='<div class="card muted">تعذر تحميل الوظائف الآن. تحقق من الاتصال ثم حاول مجدداً.<br><button type="button" id="retryJobsBtn">إعادة تحميل الوظائف</button></div>';
+   $("retryJobsBtn").onclick=loadJobs;
+  }
  }
 
  let editingAnnouncementId=null;
@@ -272,12 +283,12 @@ footer{border-top:1px solid #e2e8f0;margin-top:28px}
  async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
 
  async function refreshSession(){
-  const sessionResult=await db.auth.getSession();
+  const sessionResult=await withTimeout(db.auth.getSession(),15000,"انتهت مهلة فحص جلسة الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
   const sessionError=sessionResult.error;
   currentUser=sessionResult.data?.session?.user||null; profile=null; isAdmin=false; isAgency=false;
   let profileError=null;
   if(currentUser){
-   const first=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+   const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),15000,"انتهت مهلة تحميل بيانات الحساب.");
    profile=first.data; profileError=first.error;
    if(profile&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
     const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
