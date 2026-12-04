@@ -598,24 +598,34 @@ body.admin-route #adminGateNotice{display:block!important}
   finally{button.disabled=false;button.textContent="إعادة إرسال رسالة تأكيد البريد";}
  }
  async function login(){
-  if(document.body.classList.contains("admin-route"))manualLoginStarted=true;
-  clearMsg();const email=$("email").value.trim(),password=$("password").value;
+  clearMsg();
+  const email=$("email").value.trim(),password=$("password").value;
   if(!email||!password){msg("أدخل البريد الإلكتروني وكلمة المرور.","error");return;}
+  const isAdminRoute=document.body.classList.contains("admin-route");
+  if(isAdminRoute)manualLoginStarted=true;
   const button=$("loginBtn");button.disabled=true;button.textContent="جارٍ تسجيل الدخول…";
   try{
-   const {data,error}=await withTimeout(db.auth.signInWithPassword({email,password}),15000,"انتهت مهلة تسجيل الدخول. تحقق من الاتصال ثم حاول مجدداً.");
+   const authResult=await withTimeout(db.auth.signInWithPassword({email,password}),15000,"تأخر رد خدمة تسجيل الدخول أكثر من 15 ثانية. أعد المحاولة.");
+   const {data,error}=authResult;
    if(error)throw error;
-   if(!data?.session?.user)throw new Error("تم قبول الطلب لكن لم تُستلم جلسة دخول. أعد المحاولة.");
-   await refreshSession(data.session);
-   if(document.body.classList.contains("admin-route")&&!isAdmin){show("authPanel",true);msg("هذا الرابط مخصص للمديرين المعتمدين فقط. لا يملك هذا الحساب صلاحية الدخول.","error");return;}
+   if(!data?.session?.user)throw new Error("لم تُستلم جلسة دخول. تحقق من البريد وكلمة المرور ثم أعد المحاولة.");
+   button.textContent="تم الدخول، جارٍ التحقق من صلاحية الحساب…";
+   await withTimeout(refreshSession(data.session),18000,"تم تسجيل الدخول، لكن تأخر التحقق من صلاحية الحساب. أعد المحاولة.");
+   if(isAdminRoute&&!isAdmin){show("authPanel",true);throw new Error("هذا الرابط مخصص للمديرين المعتمدين فقط. هذا الحساب ليس مديراً نشطاً.");}
    show("authPanel",false);
-   if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);
+   if(pendingSignupPhoto&&currentUser&&!isAdmin)await withTimeout(uploadProfilePhoto(pendingSignupPhoto),12000,"تأخر رفع الصورة الشخصية. يمكنك رفعها لاحقاً من ملفك.");
    msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
    if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});}
    else if(isAgency){$("agencyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
    else{$("candidatePanel").scrollIntoView({behavior:"smooth",block:"start"});}
-  }catch(error){if(document.body.classList.contains("admin-route"))manualLoginStarted=false;msg("تعذر تسجيل الدخول: "+(error?.message||"تحقق من البيانات والاتصال."),"error");}
-  finally{button.disabled=false;button.textContent="دخول الحساب";}
+  }catch(error){
+   if(isAdminRoute)manualLoginStarted=false;
+   msg("تعذر إكمال الدخول: "+(error?.message||"تحقق من البيانات والاتصال."),"error");
+   console.error("login flow:",error);
+  }finally{
+   if(isAdminRoute)manualLoginStarted=false;
+   button.disabled=false;button.textContent="دخول الحساب";
+  }
  }
  function registrationData(){
   return {
