@@ -244,7 +244,7 @@ header nav button{white-space:nowrap}
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -259,9 +259,9 @@ header nav button{white-space:nowrap}
 <section class="home-services" aria-labelledby="servicesTitle">
  <div class="home-section-heading"><span class="section-eyebrow">خدمات المنصة</span><h2 id="servicesTitle">حلول توظيف متكاملة تحت إدارة واحدة</h2><p>مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.</p></div>
  <div class="services-grid">
-  <article class="service-card"><div class="service-icon">✚</div><h3>تسجيل الكوادر الطبية والإدارية</h3><p>أنشئ ملفك المهني، أضف مؤهلاتك وخبراتك وسيرتك الذاتية، وتابع طلباتك من حسابك.</p><button class="service-link" type="button" data-home-action="candidate">ابدأ تسجيلك <span>←</span></button></article>
-  <article class="service-card"><div class="service-icon">⌕</div><h3>فرص العمل والتوظيف</h3><p>استعرض الفرص المنشورة وتعرّف على متطلباتها ومواقعها، وقدّم طلبك عبر المنصة.</p><button class="service-link" type="button" data-home-action="jobs">استكشف الفرص <span>←</span></button></article>
-  <article class="service-card"><div class="service-icon">▣</div><h3>خدمات المنشآت والمكاتب</h3><p>أرسل احتياجات التوظيف أو طلبات الشراكة، وتابع مراجعتها من خلال الإدارة المركزية.</p><button class="service-link" type="button" data-home-action="partners">تواصل مع الإدارة <span>←</span></button></article>
+  <article class="service-card"><div class="service-icon">✚</div><h3>قسم الكوادر الطبية</h3><p>حساب مهني خاص بالأطباء والممرضين والفنيين والإداريين.</p><button class="service-link" type="button" data-account-type="candidate">دخول / إنشاء حساب الكادر ←</button></article>
+  <article class="service-card"><div class="service-icon">▣</div><h3>قسم المنشآت الطبية</h3><p>للمستشفيات والمراكز والعيادات لتسجيل المنشأة وإرسال احتياجات التوظيف.</p><button class="service-link" type="button" data-account-type="facility">دخول / تسجيل منشأة ←</button></article>
+  <article class="service-card"><div class="service-icon">⌕</div><h3>قسم مكاتب التوظيف</h3><p>للمكاتب الراغبة في الشراكة وإرسال الوظائف بعد اعتماد الإدارة.</p><button class="service-link" type="button" data-account-type="agency">دخول / تسجيل مكتب ←</button></article>
  </div>
 </section>
 <section class="home-process" aria-labelledby="processTitle">
@@ -272,8 +272,8 @@ header nav button{white-space:nowrap}
 </section>
 <div id="message" class="notice hidden" role="status"></div>
 <section id="authPanel" class="card hidden">
- <h3>تسجيل الدخول أو إنشاء حساب</h3>
- <div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
+ <h3 id="authHeading">الدخول إلى القسم</h3>
+ <div class="grid" style="margin-bottom:12px"><button type="button" class="secondary" data-account-type="candidate">الكوادر الطبية</button><button type="button" class="secondary" data-account-type="facility">المنشآت الطبية</button><button type="button" class="secondary" data-account-type="agency">مكاتب التوظيف</button></div><p id="selectedAccountLabel" class="notice">اختر القسم المطلوب.</p><div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
@@ -308,7 +308,7 @@ header nav button{white-space:nowrap}
   <label>نبذة مهنية مختصرة</label><textarea id="professionalBio" maxlength="1200" placeholder="اكتب نبذة عن خبراتك ومهاراتك المهنية"></textarea>
   <div class="card" style="margin-top:12px"><h3>الصورة الشخصية</h3><p class="muted">التقاط بالكاميرا أو اختيار من المعرض/إدارة الملفات. JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت.</p><div class="row"><button type="button" id="signupCameraBtn">التقاط بالكاميرا</button><button type="button" class="secondary" id="signupGalleryBtn">اختيار صورة</button></div><input id="signupCameraInput" class="hidden" type="file" accept="image/*" capture="user"><input id="signupGalleryInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><span id="signupPhotoName" class="muted">لم يتم اختيار صورة بعد.</span></div>
  </div>
- <div class="row" style="margin-top:14px"><button id="loginBtn">تسجيل الدخول</button><button id="showSignupBtn" class="secondary">إنشاء حساب مرشح</button><button id="signupBtn" class="hidden">إنشاء الحساب</button></div>
+ <div class="row" style="margin-top:14px"><button id="loginBtn">دخول القسم</button><button id="showSignupBtn" class="secondary">إنشاء حساب جديد</button><button id="signupBtn" class="hidden">إنشاء الحساب</button></div>
  <div style="margin-top:10px"><button type="button" id="resendConfirmationBtn" class="secondary">إعادة إرسال رسالة تأكيد البريد</button></div>
  <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
 </section>
@@ -415,7 +415,7 @@ header nav button{white-space:nowrap}
  if(!window.supabase?.createClient){const d=document.getElementById("sessionDiagnostics");if(d){d.classList.remove("hidden");d.className="notice error";d.textContent="تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";}return;}
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- let currentUser = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null;
+ let currentUser = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null, selectedAccountType="candidate";
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
@@ -638,6 +638,7 @@ header nav button{white-space:nowrap}
    if(!data?.session?.user)throw new Error("تم قبول الطلب لكن لم تُستلم جلسة دخول. أعد المحاولة.");
    await refreshSession(data.session);
    if(isAdmin&&!document.body.classList.contains("admin-route")){window.location.href="/admin.html";return;}
+    if(profile?.role!=="admin"&&profile?.role!==selectedAccountType){await db.auth.signOut({scope:"local"});throw new Error("هذا الحساب مسجل في قسم آخر. اختر القسم الصحيح لتسجيل الدخول.");}
    show("authPanel",false);
    if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);
    msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
@@ -673,7 +674,7 @@ header nav button{white-space:nowrap}
   if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");$("password").focus();return;}
   if(!fields.full_name||!fields.phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}
   if(fields.phone.replace(/\D/g,"").length<7){msg("تحقق من رقم الهاتف وأدخله مع مفتاح الدولة إن أمكن.","error");$("phone").focus();return;}
-  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:{...fields,registration_profile_version:"v1"}}});
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:{...fields,account_type:selectedAccountType,registration_profile_version:"v1"}}});
   if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
   if(data.user && data.session){
    currentUser=data.user;
@@ -830,17 +831,21 @@ async function adminInbox(){
   $("adminInbox").innerHTML=data?.length?`<table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>${data.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.message)}</td><td>${esc(m.sender_type)}</td><td>${esc(m.status)}</td></tr>`).join("")}</table>`:"لا توجد رسائل.";
  }
  $("heroJobsBtn").onclick=()=> $("jobsSection").scrollIntoView({behavior:"smooth"});
- function openCandidateSignup(){
-  show("authPanel");
-  signupMode=true;
-  show("signupFields");
-  show("showSignupBtn",false);
-  show("signupBtn");
-  $("loginBtn").classList.add("hidden");
-  $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ function chooseAccountType(type,register=true){
+  if(!["candidate","facility","agency"].includes(type))return;
+  selectedAccountType=type;
+  const names={candidate:"الكوادر الطبية",facility:"المنشآت الطبية",agency:"مكاتب التوظيف"};
+  $("authHeading").textContent=(register?"إنشاء حساب — ":"تسجيل الدخول — ")+names[type];
+  $("selectedAccountLabel").textContent="القسم المحدد: "+names[type]+". الحساب الواحد مخصص لقسم واحد فقط.";
+  $("signupFields").classList.toggle("hidden",type!=="candidate"||!register);
+  signupMode=register;$("showSignupBtn").classList.toggle("hidden",register);$("signupBtn").classList.toggle("hidden",!register);$("loginBtn").classList.toggle("hidden",register);
+  $("loginBtn").textContent="دخول "+names[type];$("showSignupBtn").textContent="إنشاء حساب "+names[type];
+  show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }
- $("heroRegisterBtn").onclick=openCandidateSignup;
- $("candidateRegisterNav").onclick=openCandidateSignup;
+ function openCandidateSignup(){chooseAccountType("candidate",true);}
+ $("heroRegisterBtn").onclick=()=>chooseAccountType("candidate",true);
+ $("candidateRegisterNav").onclick=()=>chooseAccountType("candidate",false);
+ document.querySelectorAll("[data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,true)));
  document.querySelectorAll("[data-home-action]").forEach(button=>{
   button.addEventListener("click",()=>{
    const action=button.dataset.homeAction;
@@ -862,7 +867,7 @@ async function adminInbox(){
  $("signupGalleryBtn").onclick=()=>$("signupGalleryInput").click();
  $("signupCameraInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
  $("signupGalleryInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
- $("showSignupBtn").onclick=()=>{signupMode=true;show("signupFields");show("showSignupBtn",false);show("signupBtn");$("loginBtn").classList.add("hidden");};
+ $("showSignupBtn").onclick=()=>chooseAccountType(selectedAccountType,true);
  $("loginBtn").onclick=login;$("signupBtn").onclick=signup;$("resendConfirmationBtn").onclick=resendConfirmation;
  $("logoutBtn").addEventListener("click",async()=>{
   const button=$("logoutBtn");
