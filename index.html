@@ -308,6 +308,10 @@ header nav button{white-space:nowrap}
   <label>نبذة مهنية مختصرة</label><textarea id="professionalBio" maxlength="1200" placeholder="اكتب نبذة عن خبراتك ومهاراتك المهنية"></textarea>
   <div class="card" style="margin-top:12px"><h3>الصورة الشخصية</h3><p class="muted">التقاط بالكاميرا أو اختيار من المعرض/إدارة الملفات. JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت.</p><div class="row"><button type="button" id="signupCameraBtn">التقاط بالكاميرا</button><button type="button" class="secondary" id="signupGalleryBtn">اختيار صورة</button></div><input id="signupCameraInput" class="hidden" type="file" accept="image/*" capture="user"><input id="signupGalleryInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><span id="signupPhotoName" class="muted">لم يتم اختيار صورة بعد.</span></div>
  </div>
+ <div id="otherSignupFields" class="hidden">
+  <div id="facilitySignupFields" class="signup-intro hidden"><h3>تسجيل منشأة طبية</h3><label>اسم المنشأة *</label><input id="facilityName"><label>نوع المنشأة</label><select id="facilityType"><option value="hospital">مستشفى</option><option value="medical_center">مركز طبي</option><option value="clinic">عيادة</option><option value="other">أخرى</option></select><label>اسم المسؤول *</label><input id="facilityContact"><label>رقم الهاتف *</label><input id="facilityPhone" type="tel"><label>الدولة</label><input id="facilityCountry" value="اليمن"><label>المدينة</label><input id="facilityCity"><label>رقم الترخيص</label><input id="facilityLicense"><label>تفاصيل / احتياج المنشأة</label><textarea id="facilityDetails"></textarea></div>
+  <div id="agencySignupFields" class="signup-intro hidden"><h3>تسجيل مكتب توظيف شريك</h3><label>اسم المكتب *</label><input id="newOfficeName"><label>اسم المسؤول *</label><input id="newOfficeContact"><label>رقم الهاتف *</label><input id="newOfficePhone" type="tel"><label>الدولة</label><input id="newOfficeCountry" value="اليمن"><label>المدينة</label><input id="newOfficeCity"><label>رقم الترخيص</label><input id="newOfficeLicense"><label>مناطق العمل</label><input id="newOfficeRegions"><label>نبذة الخبرة</label><textarea id="newOfficeExperience"></textarea></div>
+ </div>
  <div class="row" style="margin-top:14px"><button id="loginBtn">دخول القسم</button><button id="showSignupBtn" class="secondary">إنشاء حساب جديد</button><button id="signupBtn" class="hidden">إنشاء الحساب</button></div>
  <div style="margin-top:10px"><button type="button" id="resendConfirmationBtn" class="secondary">إعادة إرسال رسالة تأكيد البريد</button></div>
  <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
@@ -669,23 +673,24 @@ header nav button{white-space:nowrap}
   if(error){console.warn("Profile metadata sync:",error.message);return;}
  }
  async function signup(){
-  const email=$("email").value.trim(),password=$("password").value,fields=registrationData();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً لاستلام رسالة تأكيد الحساب.","error");$("email").focus();return;}
-  if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");$("password").focus();return;}
-  if(!fields.full_name||!fields.phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}
-  if(fields.phone.replace(/\D/g,"").length<7){msg("تحقق من رقم الهاتف وأدخله مع مفتاح الدولة إن أمكن.","error");$("phone").focus();return;}
-  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:{...fields,account_type:selectedAccountType,registration_profile_version:"v1"}}});
-  if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
-  if(data.user && data.session){
-   currentUser=data.user;
-   const saved=await db.from("profiles").update(fields).eq("id",data.user.id);
-   if(saved.error){msg("تم إنشاء الحساب، لكن تعذر حفظ الملف المهني: "+saved.error.message,"error");return;}
-   await refreshSession();show("authPanel",false);
-  }
-  if(data.session&&pendingSignupPhoto)await uploadProfilePhoto(pendingSignupPhoto);
-  msg(data.session?"تم إنشاء الحساب وحفظ بياناتك وصورتك الشخصية. الحساب بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول؛ ستُستكمل بياناتك المهنية. إذا لم تُرفع الصورة، اخترها مجدداً بعد الدخول.","success");
- }
- async function addJob(){
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً.","error");return;}
+ if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");return;}
+ let metadata={account_type:selectedAccountType,registration_profile_version:"v1"},name="",phone="";
+ if(selectedAccountType==="candidate"){const f=registrationData();name=f.full_name;phone=f.phone;if(!name||!phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}metadata={...metadata,...f};}
+ else if(selectedAccountType==="facility"){name=$("facilityContact").value.trim();phone=$("facilityPhone").value.trim();if(!$("facilityName").value.trim()||!name||phone.replace(/\D/g,"").length<7){msg("أدخل اسم المنشأة والمسؤول ورقم هاتف صحيحاً.","error");return;}Object.assign(metadata,{full_name:name,phone,facility_name:$("facilityName").value.trim(),facility_type:$("facilityType").value,facility_contact:name,facility_country:$("facilityCountry").value.trim(),facility_city:$("facilityCity").value.trim(),facility_license:$("facilityLicense").value.trim(),facility_details:$("facilityDetails").value.trim()});}
+ else{name=$("newOfficeContact").value.trim();phone=$("newOfficePhone").value.trim();if(!$("newOfficeName").value.trim()||!name||phone.replace(/\D/g,"").length<7){msg("أدخل اسم المكتب والمسؤول ورقم هاتف صحيحاً.","error");return;}Object.assign(metadata,{full_name:name,phone,office_name:$("newOfficeName").value.trim(),office_contact:name,office_country:$("newOfficeCountry").value.trim(),office_city:$("newOfficeCity").value.trim(),office_license:$("newOfficeLicense").value.trim(),office_regions:$("newOfficeRegions").value.trim(),office_experience:$("newOfficeExperience").value.trim()});}
+ const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:metadata}});
+ if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
+ if(data.session&&data.user){currentUser=data.user;if(selectedAccountType==="candidate"){const f=registrationData();const saved=await db.from("profiles").update(f).eq("id",data.user.id);if(saved.error){msg("تعذر حفظ الملف المهني: "+saved.error.message,"error");return;}if(pendingSignupPhoto)await uploadProfilePhoto(pendingSignupPhoto);}else await ensureAccountRequest(data.user);await refreshSession(data.session);show("authPanel",false);}
+ const label={candidate:"الكادر الطبي",facility:"المنشأة الطبية",agency:"مكتب التوظيف"}[selectedAccountType];msg(data.session?"تم إنشاء الحساب وإرسال البيانات للمراجعة. الحساب بانتظار اعتماد الإدارة.":"تم إرسال طلب "+label+". أكّد بريدك ثم سجّل الدخول من القسم نفسه.","success");
+}
+async function ensureAccountRequest(user=currentUser){
+ if(!user)return;const m=user.user_metadata||{};
+ if(m.account_type==="facility"&&m.facility_name){const q=await db.from("facility_registration_requests").select("id").eq("user_id",user.id).maybeSingle();if(!q.error&&!q.data){const x=await db.from("facility_registration_requests").insert({user_id:user.id,facility_name:m.facility_name,facility_type:m.facility_type||"other",contact_person:m.facility_contact||m.full_name||"—",phone:m.phone||"",email:user.email||"",country:m.facility_country||null,city:m.facility_city||null,license_number:m.facility_license||null,details:m.facility_details||null});if(x.error)console.warn("facility request",x.error.message);}}
+ if(m.account_type==="agency"&&m.office_name){const q=await db.from("partner_office_requests").select("id").eq("user_id",user.id).maybeSingle();if(!q.error&&!q.data){const x=await db.from("partner_office_requests").insert({user_id:user.id,office_name:m.office_name,contact_person:m.office_contact||m.full_name||"—",phone:m.phone||"",email:user.email||"",country:m.office_country||null,city:m.office_city||null,license_number:m.office_license||null,service_regions:(m.office_regions||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:m.office_experience||null});if(x.error)console.warn("office request",x.error.message);}}
+}
+async function addJob(){
   const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
   if(!title||!description){msg("أدخل المسمى والوصف على الأقل.","error");return;}
   if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الحد الأعلى.","error");return;}
@@ -838,6 +843,9 @@ async function adminInbox(){
   $("authHeading").textContent=(register?"إنشاء حساب — ":"تسجيل الدخول — ")+names[type];
   $("selectedAccountLabel").textContent="القسم المحدد: "+names[type]+". الحساب الواحد مخصص لقسم واحد فقط.";
   $("signupFields").classList.toggle("hidden",type!=="candidate"||!register);
+  $("otherSignupFields").classList.toggle("hidden",type==="candidate"||!register);
+  $("facilitySignupFields").classList.toggle("hidden",type!=="facility"||!register);
+  $("agencySignupFields").classList.toggle("hidden",type!=="agency"||!register);
   signupMode=register;$("showSignupBtn").classList.toggle("hidden",register);$("signupBtn").classList.toggle("hidden",!register);$("loginBtn").classList.toggle("hidden",register);
   $("loginBtn").textContent="دخول "+names[type];$("showSignupBtn").textContent="إنشاء حساب "+names[type];
   show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
