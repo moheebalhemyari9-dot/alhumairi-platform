@@ -457,7 +457,7 @@ async function loadAgencyStatus(){const box=$("agencyVerificationStatus");const 
  $("showSignupBtn").onclick=()=>{signupMode=true;show("signupFields");show("showSignupBtn",false);show("signupBtn");$("loginBtn").classList.add("hidden");};
  $("loginBtn").onclick=login;$("signupBtn").onclick=signup;
  $("logoutBtn").onclick=async()=>{await db.auth.signOut();await refreshSession();msg("تم تسجيل الخروج.","success");};
- $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):$("candidatePanel")).scrollIntoView({behavior:"smooth"});};
+ $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;
