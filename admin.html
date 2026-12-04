@@ -758,9 +758,18 @@ body.admin-route #adminGateNotice{display:block!important}
   });
  }
  async function adminApps(){
-  const {data,error}=await db.from("applications").select("id,status,submitted_at,candidate_id,job_id,jobs(title)").order("submitted_at",{ascending:false});
-  if(error){$("adminApps").textContent="تعذر تحميل الطلبات.";return;}
-  $("adminApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td>${esc(a.status)}</td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table>`:"لا توجد طلبات.";
+  const box=$("adminApps"),button=$("adminAppsBtn");
+  box.textContent="جارٍ تحميل طلبات التقديم…";
+  if(button)button.disabled=true;
+  try{
+   const {data,error}=await db.from("applications").select("id,status,submitted_at,job_id,jobs(title)").order("submitted_at",{ascending:false});
+   if(error)throw error;
+   if(!data?.length){box.textContent="لا توجد طلبات تقديم حتى الآن. ستظهر الطلبات هنا بعد أن يتقدم أحد المرشحين إلى وظيفة منشورة.";return;}
+   box.innerHTML=`<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td>${esc(a.status||"قيد المراجعة")}</td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table></div>`;
+  }catch(error){
+   box.textContent="تعذر تحميل طلبات التقديم: "+(error?.message||"خطأ غير معروف");
+   console.error("adminApps:",error);
+  }finally{if(button)button.disabled=false;}
  }
  async function loadReferralChoices(){
   const app=$("refApplication"),org=$("refOrganization");
