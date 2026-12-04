@@ -496,7 +496,7 @@ body.admin-route #adminGateNotice{display:block!important}
     const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),30000,"انتهت مهلة تحميل بيانات الحساب بعد 30 ثانية. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
     profile=first.data; profileError=first.error;
    }
-   if(profile&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
+   if(profile&&profile.role!=="admin"&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
     const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
     const synced=await db.from("profiles").update(meta).eq("id",currentUser.id);
     if(!synced.error){const again=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();profile=again.data;profileError=again.error;}
