@@ -406,7 +406,10 @@ header nav button{white-space:nowrap}
 
  let editingAnnouncementId=null;
  function updateRoyalClock(){
-  const now=new Date(),sec=now.getSeconds(),min=now.getMinutes(),hr=now.getHours();
+  const now=new Date();
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Aden",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
+  const part=name=>Number(parts.find(x=>x.type===name)?.value||0);
+  const sec=part("second"),min=part("minute"),hr=part("hour");
   $("clockSecond").style.transform="translateX(-50%) rotate("+(sec*6)+"deg)";
   $("clockMinute").style.transform="translateX(-50%) rotate("+(min*6+sec*.1)+"deg)";
   $("clockHour").style.transform="translateX(-50%) rotate("+((hr%12)*30+min*.5)+"deg)";
@@ -729,6 +732,14 @@ async function adminInbox(){
  }
  $("heroRegisterBtn").onclick=openCandidateSignup;
  $("candidateRegisterNav").onclick=openCandidateSignup;
+ document.querySelectorAll("[data-home-action]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const action=button.dataset.homeAction;
+   if(action==="candidate"){openCandidateSignup();return;}
+   if(action==="jobs"){$("jobsSection").scrollIntoView({behavior:"smooth",block:"start"});return;}
+   if(action==="partners"){show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  });
+ });
  $("saveAnnouncementBtn").onclick=saveAnnouncement;
  $("cancelAnnouncementEdit").onclick=resetAnnouncementForm;
  $("refreshAnnouncements").onclick=loadAnnouncements;
