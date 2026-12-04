@@ -479,9 +479,23 @@ body.admin-route #adminGateNotice{display:block!important}
   currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false;
   let profileError=null;
   if(currentUser){
-   const profileFields=document.body.classList.contains("admin-route")?"id,role,account_status":"*";
-   const first=await withTimeout(db.from("profiles").select(profileFields).eq("id",currentUser.id).maybeSingle(),30000,"انتهت مهلة تحميل بيانات الحساب بعد 30 ثانية. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
-   profile=first.data; profileError=first.error;
+   if(document.body.classList.contains("admin-route")){
+    if(!session?.access_token)throw new Error("لم يتم استلام رمز جلسة الدخول. سجّل الدخول مجدداً.");
+    const profileRequest=(async()=>{
+     const response=await fetch(SUPABASE_URL+"/rest/v1/profiles?select=id,role,account_status&id=eq."+encodeURIComponent(currentUser.id),{
+      method:"GET",
+      headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token,Accept:"application/json"}
+     });
+     const payload=await response.json().catch(()=>null);
+     if(!response.ok)throw new Error(payload?.message||payload?.details||("تعذر قراءة ملف المدير (HTTP "+response.status+")."));
+     return Array.isArray(payload)?(payload[0]||null):null;
+    })();
+    profile=await withTimeout(profileRequest,15000,"تأخر اتصال قاعدة البيانات أثناء قراءة صلاحية المدير.");
+    profileError=null;
+   }else{
+    const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),30000,"انتهت مهلة تحميل بيانات الحساب بعد 30 ثانية. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
+    profile=first.data; profileError=first.error;
+   }
    if(profile&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
     const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
     const synced=await db.from("profiles").update(meta).eq("id",currentUser.id);
