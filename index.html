@@ -26,6 +26,20 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}.section-title{displa
 footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
 @media(max-width:600px){h1{font-size:17px}.hero h2{font-size:20px}header{padding:14px}.top{align-items:flex-start}}
+
+/* Royal professional refinement */
+:root{--navy:#0b1f43;--blue:#174a91;--gold:#d8b15c;--bg:#f3f5f9}
+body{background:radial-gradient(circle at top right,#e9eff9 0,transparent 34%),var(--bg)}
+header{box-shadow:0 8px 28px #081b3a20}
+.card{border-radius:20px;box-shadow:0 10px 30px #0c23450c;border:1px solid #e4e9f2}
+input:focus,textarea:focus,select:focus{outline:2px solid #d8b15c66;border-color:var(--gold)}
+button{transition:transform .15s ease,filter .15s ease}button:active{transform:scale(.98)}
+#authPanel{max-width:980px;margin:20px auto}
+#signupFields{padding:14px;border:1px solid #e8edf5;border-radius:16px;background:#fbfcfe;margin-top:12px}
+#candidatePanel .card{margin-top:14px}
+#profilePhotoPreview{display:block}
+@media(max-width:600px){.row>*{min-width:0}#candidatePanel .grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
@@ -43,7 +57,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
  </div>
- <div id="signupFields" class="grid hidden"><div><label>الاسم الكامل</label><input id="fullName" placeholder="الاسم كما تريد ظهوره"></div><div><label>رقم الهاتف</label><input id="phone" type="tel" placeholder="رقم التواصل"></div></div>
+ <div id="signupFields" class="hidden">
+  <div class="grid">
+   <div><label>الاسم الكامل *</label><input id="fullName" autocomplete="name" placeholder="الاسم الرباعي"></div>
+   <div><label>رقم الهاتف مع مفتاح الدولة *</label><input id="phone" type="tel" placeholder="+967..."></div>
+   <div><label>نوع الكادر *</label><select id="professionalCategory"><option value="medical">كادر طبي</option><option value="administrative">كادر إداري</option><option value="other">مجال آخر</option></select></div>
+   <div><label>الدولة</label><input id="country" placeholder="اليمن"></div>
+   <div><label>المدينة</label><input id="city" placeholder="صنعاء"></div>
+   <div><label>التخصص الرئيسي</label><input id="specialty" placeholder="طب أسنان، تمريض، مختبرات..."></div>
+   <div><label>التخصص الدقيق</label><input id="subSpecialty" placeholder="اختياري"></div>
+   <div><label>المؤهل العلمي</label><select id="qualification"><option value="">اختر المؤهل</option><option>دبلوم</option><option>بكالوريوس</option><option>دبلوم عالٍ</option><option>ماجستير</option><option>دكتوراه</option><option>زمالة / بورد</option><option>أخرى</option></select></div>
+   <div><label>الجامعة / المعهد</label><input id="university" placeholder="اسم جهة التخرج"></div>
+   <div><label>سنة التخرج</label><input id="graduationYear" type="number" min="1950" max="2100" placeholder="2020"></div>
+   <div><label>سنوات الخبرة</label><input id="experienceYears" type="number" min="0" max="70" step="0.5" placeholder="مثال: 4"></div>
+   <div><label>رقم الترخيص المهني (إن وجد)</label><input id="licenseNumber" placeholder="لا يظهر للجهات"></div>
+   <div><label>دولة الترخيص</label><input id="licenseCountry" placeholder="الدولة"></div>
+   <div><label>تاريخ انتهاء الترخيص</label><input id="licenseExpiry" type="date"></div>
+   <div><label>اللغات</label><input id="languages" placeholder="العربية، الإنجليزية"></div>
+   <div><label>حالة التفرغ</label><select id="availabilityStatus"><option value="available">متاح للعمل</option><option value="employed">على رأس العمل</option><option value="not_available">غير متاح حالياً</option></select></div>
+  </div>
+  <label>نبذة مهنية مختصرة</label><textarea id="professionalBio" maxlength="1200" placeholder="اكتب نبذة عن خبراتك ومهاراتك المهنية"></textarea>
+ </div>
  <div class="row" style="margin-top:14px"><button id="loginBtn">تسجيل الدخول</button><button id="showSignupBtn" class="secondary">إنشاء حساب مرشح</button><button id="signupBtn" class="hidden">إنشاء الحساب</button></div>
  <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
 </section>
@@ -51,11 +85,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
  <div class="section-title"><h2>الوظائف المنشورة</h2><button class="secondary" id="refreshJobs">تحديث القائمة</button></div>
  <div id="jobsList" class="grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
 </section>
-<section id="candidatePanel" class="card hidden">
+<section id="candidatePanel" class="hidden">
  <div class="section-title"><h2>مساحة المرشح</h2><span id="candidateStatus" class="status"></span></div>
- <p class="muted">قدّم على الوظائف بعد تفعيل حسابك من الإدارة. بياناتك وملفك لا يُعرضان للجهة مباشرة في مرحلة الترشيح الأولي.</p>
- <div class="section-title"><h3>طلباتي</h3><button class="secondary" id="refreshApps">تحديث</button></div>
- <div id="myApps" class="muted">لا توجد طلبات معروضة.</div>
+ <div class="card">
+  <div class="section-title"><h3>ملفي المهني</h3><span class="status">بيانات خاصة بالإدارة</span></div>
+  <div class="grid">
+   <div><label>الصورة الشخصية</label><div class="row" style="align-items:center"><img id="profilePhotoPreview" alt="الصورة الشخصية" src="" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);background:#edf1f7"><div><button type="button" id="cameraPhotoBtn">التقاط صورة بالكاميرا</button><button type="button" class="secondary" id="galleryPhotoBtn" style="margin-top:8px">اختيار من الملفات / المعرض</button></div></div><input id="cameraPhotoInput" class="hidden" type="file" accept="image/*" capture="user"><input id="galleryPhotoInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"></div>
+   <div><label>الاسم الكامل</label><input id="editFullName"></div><div><label>رقم الهاتف</label><input id="editPhone" type="tel"></div>
+   <div><label>نوع الكادر</label><select id="editCategory"><option value="medical">طبي</option><option value="administrative">إداري</option><option value="other">أخرى</option></select></div>
+   <div><label>الدولة</label><input id="editCountry"></div><div><label>المدينة</label><input id="editCity"></div>
+   <div><label>التخصص الرئيسي</label><input id="editSpecialty"></div><div><label>التخصص الدقيق</label><input id="editSubSpecialty"></div>
+   <div><label>المؤهل العلمي</label><input id="editQualification"></div><div><label>الجامعة / المعهد</label><input id="editUniversity"></div>
+   <div><label>سنة التخرج</label><input id="editGraduationYear" type="number"></div><div><label>سنوات الخبرة</label><input id="editExperienceYears" type="number" min="0" max="70" step="0.5"></div>
+   <div><label>رقم الترخيص المهني</label><input id="editLicenseNumber"></div><div><label>دولة الترخيص</label><input id="editLicenseCountry"></div>
+   <div><label>انتهاء الترخيص</label><input id="editLicenseExpiry" type="date"></div><div><label>اللغات</label><input id="editLanguages"></div>
+   <div><label>حالة التفرغ</label><select id="editAvailability"><option value="available">متاح للعمل</option><option value="employed">على رأس العمل</option><option value="not_available">غير متاح حالياً</option></select></div>
+  </div>
+  <label>نبذة مهنية</label><textarea id="editBio" maxlength="1200"></textarea>
+  <button id="saveProfileBtn">حفظ الملف المهني</button>
+  <p class="muted">صورتك وسيرتك ومعلومات الاتصال لا تُعرض مباشرة على جهات التوظيف. التواصل يتم عبر الإدارة المركزية فقط.</p>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلباتي</h3><button class="secondary" id="refreshApps">تحديث</button></div><div id="myApps" class="muted">لا توجد طلبات معروضة.</div></div>
 </section>
 <section id="adminPanel" class="hidden">
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
@@ -121,9 +171,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   currentUser=sessionResult.data?.session?.user||null; profile=null; isAdmin=false;
   let profileError=null;
   if(currentUser){
-   const r=await db.from("profiles").select("id,full_name,role,account_status").eq("id",currentUser.id).maybeSingle();
-   profile=r.data; profileError=r.error;
+   const first=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+   profile=first.data; profileError=first.error;
+   if(profile&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
+    const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
+    const synced=await db.from("profiles").update(meta).eq("id",currentUser.id);
+    if(!synced.error){const again=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();profile=again.data;profileError=again.error;}
+   }
    isAdmin=profile?.role==="admin"&&profile?.account_status==="active";
+   if(profile&&!isAdmin){fillProfileForm();loadProfilePhoto();}
   }
   const diagnostic=$("sessionDiagnostics");
   diagnostic.classList.remove("hidden");
@@ -138,6 +194,37 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   $("dashBtn").classList.toggle("hidden",!currentUser);
   show("candidatePanel",!!currentUser&&!isAdmin); show("adminPanel",isAdmin);
   if(currentUser&&!isAdmin){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
+ }
+ function fillProfileForm(){
+  const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
+  for(const [id,key] of Object.entries(map)){const el=$(id);if(!el)continue;let v=profile?.[key]??"";if(key==="languages"&&Array.isArray(v))v=v.join("، ");el.value=v;}
+ }
+ async function loadProfilePhoto(){
+  if(!profile?.profile_photo_path){$("profilePhotoPreview").src="";return;}
+  const {data,error}=await db.storage.from("candidate-photos").createSignedUrl(profile.profile_photo_path,3600);
+  if(!error&&data?.signedUrl)$("profilePhotoPreview").src=data.signedUrl;
+ }
+ async function saveProfile(){
+  const fields={full_name:$("editFullName").value.trim(),phone:$("editPhone").value.trim(),professional_category:$("editCategory").value,country:$("editCountry").value.trim(),city:$("editCity").value.trim(),specialty:$("editSpecialty").value.trim(),sub_specialty:$("editSubSpecialty").value.trim(),qualification:$("editQualification").value.trim(),university:$("editUniversity").value.trim(),graduation_year:$("editGraduationYear").value?Number($("editGraduationYear").value):null,experience_years:$("editExperienceYears").value?Number($("editExperienceYears").value):null,license_number:$("editLicenseNumber").value.trim(),license_country:$("editLicenseCountry").value.trim(),license_expiry:$("editLicenseExpiry").value||null,languages:$("editLanguages").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),availability_status:$("editAvailability").value,professional_bio:$("editBio").value.trim()};
+  if(!fields.full_name||!fields.phone){msg("الاسم ورقم الهاتف مطلوبان.","error");return;}
+  const {error}=await db.from("profiles").update(fields).eq("id",currentUser.id);
+  if(error){msg("تعذر حفظ الملف المهني: "+error.message,"error");return;}
+  profile={...profile,...fields};msg("تم حفظ ملفك المهني بنجاح.","success");
+ }
+ async function uploadProfilePhoto(file){
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){msg("الصيغ المقبولة JPG وPNG وWEBP.","error");return;}
+  if(file.size>5*1024*1024){msg("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.","error");return;}
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=currentUser.id+"/profile-"+crypto.randomUUID()+"."+ext;
+  const up=await db.storage.from("candidate-photos").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error){msg("تعذر رفع الصورة: "+up.error.message,"error");return;}
+  const old=profile?.profile_photo_path;
+  const saved=await db.from("profiles").update({profile_photo_path:path}).eq("id",currentUser.id);
+  if(saved.error){await db.storage.from("candidate-photos").remove([path]);msg("تعذر حفظ رابط الصورة في الملف: "+saved.error.message,"error");return;}
+  profile.profile_photo_path=path;await loadProfilePhoto();
+  if(old)await db.storage.from("candidate-photos").remove([old]);
+  msg("تم تحديث الصورة الشخصية.","success");
  }
  async function apply(jobId){
   if(!currentUser){show("authPanel");msg("سجّل الدخول أولاً حتى تتمكن من التقديم.");return;}
@@ -173,17 +260,39 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   if(error){msg("تعذر تسجيل الدخول: "+error.message,"error");return;}
   show("authPanel",false);await refreshSession();msg("تم تسجيل الدخول بنجاح.","success");
  }
+ function registrationData(){
+  return {
+   full_name:$("fullName").value.trim(),phone:$("phone").value.trim(),
+   professional_category:$("professionalCategory").value,country:$("country").value.trim(),city:$("city").value.trim(),
+   specialty:$("specialty").value.trim(),sub_specialty:$("subSpecialty").value.trim(),qualification:$("qualification").value,
+   university:$("university").value.trim(),graduation_year:$("graduationYear").value?Number($("graduationYear").value):null,
+   experience_years:$("experienceYears").value?Number($("experienceYears").value):null,license_number:$("licenseNumber").value.trim(),
+   license_country:$("licenseCountry").value.trim(),license_expiry:$("licenseExpiry").value||null,
+   languages:$("languages").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),
+   availability_status:$("availabilityStatus").value,professional_bio:$("professionalBio").value.trim()
+  };
+ }
+ async function syncSignupMetadata(){
+  if(!currentUser||profile?.professional_category)return;
+  const m=currentUser.user_metadata||{};
+  if(m.registration_profile_version!=="v1")return;
+  const fields={...m};delete fields.registration_profile_version;
+  const {error}=await db.from("profiles").update(fields).eq("id",currentUser.id);
+  if(error){console.warn("Profile metadata sync:",error.message);return;}
+ }
  async function signup(){
-  const email=$("email").value.trim(),password=$("password").value,full_name=$("fullName").value.trim(),phone=$("phone").value.trim();
+  const email=$("email").value.trim(),password=$("password").value,fields=registrationData();
   if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");return;}
-  if(!full_name){msg("أدخل الاسم الكامل.","error");return;}
-  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,phone}}});
+  if(!fields.full_name||!fields.phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{...fields,registration_profile_version:"v1"}}});
   if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
   if(data.user && data.session){
-   await db.from("profiles").update({full_name,phone}).eq("id",data.user.id);
+   currentUser=data.user;
+   const saved=await db.from("profiles").update(fields).eq("id",data.user.id);
+   if(saved.error){msg("تم إنشاء الحساب، لكن تعذر حفظ الملف المهني: "+saved.error.message,"error");return;}
    await refreshSession();show("authPanel",false);
   }
-  msg(data.session?"تم إنشاء الحساب. سيبقى بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. افتح بريدك لتأكيد الحساب، ثم سجّل الدخول. الحساب بانتظار مراجعة الإدارة.","success");
+  msg(data.session?"تم إنشاء الحساب وحفظ بياناتك الأولية. أكمل صورتك الشخصية من ملفك المهني بعد الدخول. الحساب بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول؛ ستُستكمل بياناتك المهنية تلقائياً.","success");
  }
  async function addJob(){
   const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim();
@@ -244,6 +353,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   $("adminInbox").innerHTML=data?.length?`<table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>${data.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.message)}</td><td>${esc(m.sender_type)}</td><td>${esc(m.status)}</td></tr>`).join("")}</table>`:"لا توجد رسائل.";
  }
  $("authBtn").onclick=()=>show("authPanel");
+ $("saveProfileBtn").onclick=saveProfile;
+ $("cameraPhotoBtn").onclick=()=>$("cameraPhotoInput").click();
+ $("galleryPhotoBtn").onclick=()=>$("galleryPhotoInput").click();
+ $("cameraPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
+ $("galleryPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
  $("showSignupBtn").onclick=()=>{signupMode=true;show("signupFields");show("showSignupBtn",false);show("signupBtn");$("loginBtn").classList.add("hidden");};
  $("loginBtn").onclick=login;$("signupBtn").onclick=signup;
  $("logoutBtn").onclick=async()=>{await db.auth.signOut();await refreshSession();msg("تم تسجيل الخروج.","success");};
