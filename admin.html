@@ -503,7 +503,8 @@ body.admin-route #adminGateNotice{display:block!important}
   shell.style.setProperty("--ticker-label-text",settings.label_text_color||"#152746");
   shell.style.setProperty("--ticker-border",settings.border_color||"#c9a34e");
   track.style.setProperty("--ticker-speed",Math.max(8,Math.min(120,Number(settings.speed_seconds)||32))+"s");
-  track.dataset.direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
+  const selectedDirection=["left","right","static"].includes(settings.direction)?settings.direction:"left";
+   track.dataset.direction=selectedDirection==="right"?"left":selectedDirection==="left"?"right":"static";
   track.style.animation="none";void track.offsetWidth;track.style.animation="";
   if(label)label.textContent=settings.label||"رسائل الحميري";
   shell.style.display=settings.is_enabled?"flex":"none";
