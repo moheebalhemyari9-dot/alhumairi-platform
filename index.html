@@ -115,7 +115,9 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
    <label>المسمى الوظيفي</label><input id="jobTitle" placeholder="مثال: طبيب أسنان">
    <div class="row"><div><label>الدولة</label><input id="jobCountry" placeholder="اليمن"></div><div><label>المدينة</label><input id="jobCity" placeholder="صنعاء"></div></div>
    <label>التخصص</label><input id="jobSpecialty" placeholder="التخصص الطبي أو الإداري">
-   <label>نوع العمل</label><select id="jobType"><option value="دوام كامل">دوام كامل</option><option value="دوام جزئي">دوام جزئي</option><option value="عقد">عقد</option></select>
+   <label>نوع العمل</label><select id="jobType"><option value="دوام كامل">دوام كامل</option><option value="دوام جزئي">دوام جزئي</option><option value="عقد">عقد</option><option value="مناوبة">مناوبة</option></select>
+   <div class="row"><div><label>الحد الأدنى للراتب</label><input id="jobSalaryMin" type="number" min="0" placeholder="اختياري"></div><div><label>الحد الأعلى للراتب</label><input id="jobSalaryMax" type="number" min="0" placeholder="اختياري"></div><div><label>العملة</label><select id="jobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option><option value="KWD">دينار كويتي</option></select></div></div>
+   <label>آخر موعد للتقديم</label><input id="jobExpires" type="date">
    <label>الوصف</label><textarea id="jobDescription" placeholder="تفاصيل الوظيفة"></textarea>
    <label>المتطلبات</label><textarea id="jobRequirements" placeholder="المؤهلات والخبرة المطلوبة"></textarea>
    <button id="addJobBtn">نشر الوظيفة</button>
@@ -126,6 +128,15 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
    <label>المدينة</label><input id="orgCity" placeholder="المدينة">
    <button id="addOrgBtn">حفظ الجهة كغير معتمدة</button>
   </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>إحصائيات المنصة</h3><button class="secondary" id="refreshStatsBtn">تحديث الإحصائيات</button></div>
+  <div id="adminStats" class="grid"><div class="card muted">اضغط تحديث لعرض الإحصائيات.</div></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>إدارة الوظائف والإعلانات</h3><button class="secondary" id="adminJobsBtn">تحديث الوظائف</button></div>
+  <p class="muted">الشاغر = منشور، تحت الحجز = reserved، مشغول = occupied، مغلق = closed. يمكن تعديل الحالة أو حذف الإعلان من هنا.</p>
+  <div id="adminJobs" class="muted">اضغط تحديث لعرض جميع الوظائف.</div>
  </div>
  <div class="grid" style="margin-top:16px">
   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
@@ -196,6 +207,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   $("dashBtn").classList.toggle("hidden",!currentUser);
   show("candidatePanel",!!currentUser&&!isAdmin); show("adminPanel",isAdmin);
   if(currentUser&&!isAdmin){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
+  if(currentUser&&isAdmin){adminStats();adminJobs();}
  }
  function fillProfileForm(){
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
@@ -298,11 +310,12 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   msg(data.session?"تم إنشاء الحساب وحفظ بياناتك وصورتك الشخصية. الحساب بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول؛ ستُستكمل بياناتك المهنية. إذا لم تُرفع الصورة، اخترها مجدداً بعد الدخول.","success");
  }
  async function addJob(){
-  const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim();
+  const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
   if(!title||!description){msg("أدخل المسمى والوصف على الأقل.","error");return;}
-  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,employment_type:$("jobType").value,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
+  if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الحد الأعلى.","error");return;}
+  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
   if(error){msg("تعذر نشر الوظيفة: "+error.message,"error");return;}
-  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty"].forEach(id=>$(id).value="");loadJobs();
+  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobSalaryMin","jobSalaryMax","jobExpires"].forEach(id=>$(id).value="");loadJobs();adminJobs();adminStats();
  }
  async function addOrg(){
   const name=$("orgName").value.trim();if(!name){msg("أدخل اسم الجهة.","error");return;}
@@ -319,6 +332,43 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
    const {error}=await db.from("profiles").update({account_status:b.dataset.state}).eq("id",b.dataset.user);
    if(error){msg("تعذر تحديث الحساب: "+error.message,"error");return;}adminUsers();
   });
+ }
+ async function adminJobs(){
+  const box=$("adminJobs");box.textContent="جارٍ تحميل الوظائف…";
+  const {data,error}=await db.from("jobs").select("id,title,specialty,country,city,status,employment_type,salary_min,salary_max,currency,expires_at,created_at").order("created_at",{ascending:false});
+  if(error){box.textContent="تعذر تحميل الوظائف: "+error.message;return;}
+  if(!data?.length){box.textContent="لا توجد إعلانات حتى الآن.";return;}
+  const labels={draft:"مسودة",published:"شاغر / منشور",reserved:"تحت الحجز",occupied:"مشغول",closed:"مغلق"};
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الإعلان</th><th>الموقع</th><th>الراتب</th><th>الحالة</th><th>آخر موعد</th><th>الإجراء</th></tr>'+data.map(j=>'<tr><td><strong>'+esc(j.title)+'</strong><br><span class="muted">'+esc(j.specialty||"")+' · '+esc(j.employment_type||"")+'</span></td><td>'+esc([j.city,j.country].filter(Boolean).join("، ")||"—")+'</td><td>'+((j.salary_min||j.salary_max)?esc(j.salary_min??"—")+" - "+esc(j.salary_max??"—")+" "+esc(j.currency||""):"غير محدد")+'</td><td><select data-jobstatus="'+j.id+'"><option value="draft" '+(j.status==="draft"?"selected":"")+'>مسودة</option><option value="published" '+(j.status==="published"?"selected":"")+'>شاغر / منشور</option><option value="reserved" '+(j.status==="reserved"?"selected":"")+'>تحت الحجز</option><option value="occupied" '+(j.status==="occupied"?"selected":"")+'>مشغول</option><option value="closed" '+(j.status==="closed"?"selected":"")+'>مغلق</option></select><div class="muted">'+esc(labels[j.status]||j.status)+'</div></td><td>'+date(j.expires_at)+'</td><td><button class="secondary" data-savejob="'+j.id+'">حفظ الحالة</button><button class="danger" data-deletejob="'+j.id+'" style="margin-top:5px">حذف</button></td></tr>').join("")+'</table></div>';
+  box.querySelectorAll("[data-savejob]").forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.savejob,status=box.querySelector('[data-jobstatus="'+id+'"]').value;
+   btn.disabled=true;
+   const {error}=await db.from("jobs").update({status,published_at:status==="published"?new Date().toISOString():undefined}).eq("id",id);
+   btn.disabled=false;
+   if(error){msg("تعذر تحديث الوظيفة: "+error.message,"error");return;}
+   msg("تم تحديث حالة الوظيفة.","success");adminJobs();adminStats();loadJobs();
+  });
+  box.querySelectorAll("[data-deletejob]").forEach(btn=>btn.onclick=async()=>{
+   if(!confirm("هل أنت متأكد من حذف الإعلان؟ لا يمكن التراجع عن الحذف."))return;
+   btn.disabled=true;const {error}=await db.from("jobs").delete().eq("id",btn.dataset.deletejob);btn.disabled=false;
+   if(error){msg("تعذر حذف الإعلان. قد يكون مرتبطاً بطلبات تقديم: "+error.message,"error");return;}
+   msg("تم حذف الإعلان.","success");adminJobs();adminStats();loadJobs();
+  });
+ }
+ async function adminStats(){
+  const box=$("adminStats");box.innerHTML='<div class="card muted">جارٍ حساب الإحصائيات…</div>';
+  const [jobs,apps,users,orgs,refs]=await Promise.all([
+   db.from("jobs").select("id,status",{count:"exact"}),
+   db.from("applications").select("id",{count:"exact",head:true}),
+   db.from("profiles").select("id",{count:"exact",head:true}).eq("role","candidate"),
+   db.from("organizations").select("id,verification_status",{count:"exact"}),
+   db.from("blind_referrals").select("id",{count:"exact",head:true})
+  ]);
+  const errors=[jobs,apps,users,orgs,refs].filter(x=>x.error);
+  if(errors.length){box.textContent="تعذر تحميل بعض الإحصائيات: "+errors.map(x=>x.error.message).join(" | ");return;}
+  const jobRows=jobs.data||[],count=(s)=>jobRows.filter(x=>x.status===s).length;
+  const cards=[["إجمالي الوظائف",jobs.count??jobRows.length],["وظائف شاغرة",count("published")],["تحت الحجز",count("reserved")],["مشغولة",count("occupied")],["طلبات التقديم",apps.count??0],["ملفات المرشحين",users.count??0],["الجهات المسجلة",orgs.count??0],["الترشيحات المجهولة",refs.count??0]];
+  box.innerHTML=cards.map(([label,value])=>'<div class="card" style="text-align:center"><div class="muted">'+label+'</div><div style="font-size:28px;font-weight:bold;color:var(--blue)">'+value+'</div></div>').join("");
  }
  async function adminOrganizations(){
   const box=$("adminOrganizations");box.textContent="جارٍ تحميل الجهات…";
@@ -390,7 +440,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;
- $("adminUsersBtn").onclick=adminUsers;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
+ $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  db.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));
  refreshSession();loadJobs();
 })();
