@@ -405,6 +405,8 @@ header nav button{white-space:nowrap}
  function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
  function clearMsg(){ $("message").classList.add("hidden"); }
  function show(id,on=true){ $(id).classList.toggle("hidden",!on); }
+ const authNavButton=document.getElementById("authBtn");
+ if(authNavButton) authNavButton.addEventListener("click",()=>{const panel=document.getElementById("authPanel");if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}});
  function date(s){return s?new Date(s).toLocaleDateString("ar"): "—";}
  function withTimeout(promise,ms,message){
   let timer;
