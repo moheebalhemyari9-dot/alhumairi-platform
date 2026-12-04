@@ -481,9 +481,22 @@ body.admin-route #adminGateNotice{display:block!important}
  }
  function editAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;editingAnnouncementId=id;$("announcementText").value=x.message;$("announcementOrder").value=x.sort_order;$("announcementActive").checked=x.is_active;$("saveAnnouncementBtn").textContent="حفظ التعديلات";$("cancelAnnouncementEdit").classList.remove("hidden");$("announcementText").scrollIntoView({behavior:"smooth",block:"center"});}
  function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementText").value="";$("announcementOrder").value="0";$("announcementActive").checked=true;$("saveAnnouncementBtn").textContent="حفظ الإعلان";$("cancelAnnouncementEdit").classList.add("hidden");}
- async function saveAnnouncement(){const message=$("announcementText").value.trim();if(message.length<2){msg("اكتب نص الإعلان أولاً.","error");return;}const payload={message,sort_order:Number($("announcementOrder").value)||0,is_active:$("announcementActive").checked,created_by:currentUser.id,updated_at:new Date().toISOString()};const query=editingAnnouncementId?db.from("site_announcements").update(payload).eq("id",editingAnnouncementId):db.from("site_announcements").insert(payload);const {error}=await query;if(error){msg("تعذر حفظ الإعلان: "+error.message,"error");return;}resetAnnouncementForm();msg("تم حفظ الإعلان وتحديث الشريط.","success");await loadAnnouncements();}
- async function toggleAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;const {error}=await db.from("site_announcements").update({is_active:!x.is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تغيير حالة الإعلان: "+error.message,"error");return;}await loadAnnouncements();}
- async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
+ async function saveAnnouncement(){
+ const message=$("announcementText").value.trim();if(message.length<2){msg("اكتب نص الإعلان أولاً.","error");return;}
+ const payload={message,sort_order:Number($("announcementOrder").value)||0,is_active:$("announcementActive").checked,created_by:currentUser.id,updated_at:new Date().toISOString()};
+ try{if(editingAnnouncementId)await adminRest("site_announcements?id=eq."+encodeURIComponent(editingAnnouncementId),{method:"PATCH",headers:{Prefer:"return=minimal"},body:payload});else await adminRest("site_announcements",{method:"POST",headers:{Prefer:"return=minimal"},body:payload});resetAnnouncementForm();msg("تم حفظ الإعلان وتحديث الشريط.","success");await loadAnnouncements();}
+ catch(error){msg("تعذر حفظ الإعلان: "+error.message,"error");}
+}
+async function toggleAnnouncement(id,rows){
+ const x=rows.find(r=>r.id===id);if(!x)return;
+ try{await adminRest("site_announcements?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{is_active:!x.is_active,updated_at:new Date().toISOString()}});await loadAnnouncements();}
+ catch(error){msg("تعذر تغيير حالة الإعلان: "+error.message,"error");}
+}
+async function deleteAnnouncement(id){
+ if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;
+ try{await adminRest("site_announcements?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=minimal"}});await loadAnnouncements();msg("تم حذف الإعلان.","success");}
+ catch(error){msg("تعذر حذف الإعلان: "+error.message,"error");}
+}
 
  async function refreshSession(session){
   currentSession=session||null;
@@ -892,8 +905,22 @@ async function adminPartnerRequests(){
  }catch(error){box.textContent="تعذر تحميل طلبات المكاتب الشريكة: "+(error?.message||"خطأ غير معروف");console.error("adminPartnerRequests:",error);}
  finally{if(button)button.disabled=false;}
 }
-async function approvePartnerRequest(id){if(!confirm("قبول المكتب مبدئياً؟ سيظل بانتظار التحقق من الترخيص قبل الترشيح."))return;const {data:r,error}=await db.from("partner_office_requests").select("*").eq("id",id).single();if(error||!r){msg("تعذر تحميل الطلب.","error");return;}const old=await db.from("organizations").select("id").eq("owner_user_id",r.user_id).eq("organization_type","recruitment_office").maybeSingle();if(old.error){msg(old.error.message,"error");return;}if(!old.data){const made=await db.from("organizations").insert({owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending",internal_notes:"مقبول مبدئياً؛ يلزم التحقق من الترخيص والوثائق."});if(made.error){msg("تعذر إنشاء سجل المكتب: "+made.error.message,"error");return;}}const p=await db.from("profiles").update({role:"agency",account_status:"active",full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}).eq("id",r.user_id);if(p.error){msg("تعذر تفعيل حساب الشريك: "+p.error.message,"error");return;}const u=await db.from("partner_office_requests").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(u.error){msg("تم إنشاء الحساب لكن تعذر تحديث الطلب: "+u.error.message,"error");return;}msg("تم قبول المكتب مبدئياً. اعتمد الجهة بعد فحص وثائقها.","success");adminPartnerRequests();adminOrganizations();}
-async function rejectPartnerRequest(id){if(!confirm("تأكيد رفض طلب الشراكة؟"))return;const {error}=await db.from("partner_office_requests").update({status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error){msg(error.message,"error");return;}adminPartnerRequests();}
+async function approvePartnerRequest(id){
+ if(!confirm("قبول المكتب مبدئياً؟ سيظل بانتظار التحقق من الترخيص قبل الترشيح."))return;
+ try{
+  const {data}=await adminRest("partner_office_requests?select=*&id=eq."+encodeURIComponent(id));const r=data?.[0];if(!r)throw new Error("لم يتم العثور على طلب المكتب.");
+  const old=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(r.user_id)+"&organization_type=eq.recruitment_office");
+  if(!old.data?.length)await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending",internal_notes:"مقبول مبدئياً؛ يلزم التحقق من الترخيص والوثائق."}});
+  await adminRest("profiles?id=eq."+encodeURIComponent(r.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{role:"agency",account_status:"active",full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}});
+  await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});
+  msg("تم قبول المكتب مبدئياً. اعتمد الجهة بعد فحص وثائقها.","success");await adminPartnerRequests();await adminOrganizations();
+ }catch(error){msg("تعذر قبول طلب المكتب: "+error.message,"error");}
+}
+async function rejectPartnerRequest(id){
+ if(!confirm("تأكيد رفض طلب الشراكة؟"))return;
+ try{await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});msg("تم رفض الطلب.","success");await adminPartnerRequests();}
+ catch(error){msg("تعذر رفض الطلب: "+error.message,"error");}
+}
 async function loadAgencyStatus(){const box=$("agencyVerificationStatus");const {data,error}=await db.from("organizations").select("name,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error){box.textContent="تعذر تحميل حالة المكتب: "+error.message;return;}if(!data){box.textContent="لا يوجد سجل مكتب مرتبط بهذا الحساب. تواصل مع الإدارة.";return;}const state={pending:"بانتظار التحقق من الوثائق",verified:"المكتب معتمد",rejected:"الاعتماد مرفوض",suspended:"الاعتماد موقوف"};box.textContent="المكتب: "+data.name+" — "+(state[data.verification_status]||data.verification_status);}
 
  async function submitAgencyJob(){const title=$("agencyJobTitle").value.trim(),description=$("agencyJobDescription").value.trim(),min=$("agencyJobMin").value,max=$("agencyJobMax").value;if(!title||!description){msg("أدخل المسمى والوصف.","error");return;}if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى أكبر من الأعلى.","error");return;}const org=await db.from("organizations").select("id,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(org.error||!org.data||org.data.verification_status!=="verified"){msg("يجب اعتماد المكتب من الإدارة قبل إرسال طلبات الوظائف.","error");return;}const {error}=await db.from("partner_job_submissions").insert({submitted_by:currentUser.id,organization_id:org.data.id,title,specialty:$("agencyJobSpecialty").value.trim()||null,description,requirements:$("agencyJobRequirements").value.trim()||null,country:$("agencyJobCountry").value.trim()||null,city:$("agencyJobCity").value.trim()||null,employment_type:$("agencyJobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("agencyJobCurrency").value});if(error){msg("تعذر إرسال طلب الوظيفة: "+error.message,"error");return;}msg("تم إرسال الوظيفة للمراجعة المركزية.","success");$("agencyJobMessage").textContent="تم الاستلام. لن يظهر الإعلان للباحثين عن عمل إلا بعد موافقة الإدارة.";["agencyJobTitle","agencyJobSpecialty","agencyJobCity","agencyJobMin","agencyJobMax","agencyJobDescription","agencyJobRequirements"].forEach(id=>$(id).value="");loadAgencyJobHistory();}
@@ -916,9 +943,20 @@ async function adminPartnerJobs(){
  box.querySelectorAll("[data-publish-partner-job]").forEach(b=>b.onclick=()=>publishPartnerJob(b.dataset.publishPartnerJob));box.querySelectorAll("[data-reject-partner-job]").forEach(b=>b.onclick=()=>rejectPartnerJob(b.dataset.rejectPartnerJob));
  }catch(error){box.textContent="تعذر تحميل الوظائف الواردة: "+error.message;console.error("adminPartnerJobs:",error);}finally{if(button)button.disabled=false;}
 }
-async function publishPartnerJob(id){if(!confirm("نشر الوظيفة على المنصة باسم الإدارة المركزية؟"))return;const {data:x,error}=await db.from("partner_job_submissions").select("*").eq("id",id).single();if(error||!x){msg("تعذر تحميل الطلب.","error");return;}const created=await db.from("jobs").insert({title:x.title,specialty:x.specialty,description:x.description,requirements:x.requirements,country:x.country,city:x.city,employment_type:x.employment_type,salary_min:x.salary_min,salary_max:x.salary_max,currency:x.currency,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id,organization_id:x.organization_id});if(created.error){msg("تعذر نشر الوظيفة: "+created.error.message,"error");return;}const upd=await db.from("partner_job_submissions").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(upd.error){msg("نُشرت الوظيفة لكن تعذر تحديث حالة الطلب: "+upd.error.message,"error");return;}msg("تمت الموافقة ونشر الوظيفة.","success");adminPartnerJobs();adminJobs();loadJobs();adminStats();}
-async function rejectPartnerJob(id){const note=prompt("اكتب سبب الرفض أو الملاحظات التي ستظهر للمكتب:");if(note===null)return;const {error}=await db.from("partner_job_submissions").update({status:"rejected",admin_notes:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تحديث الطلب: "+error.message,"error");return;}adminPartnerJobs();}
-
+async function publishPartnerJob(id){
+ if(!confirm("نشر الوظيفة على المنصة باسم الإدارة المركزية؟"))return;
+ try{
+  const found=await adminRest("partner_job_submissions?select=*&id=eq."+encodeURIComponent(id));const x=found.data?.[0];if(!x)throw new Error("لم يتم العثور على طلب الوظيفة.");
+  await adminRest("jobs",{method:"POST",headers:{Prefer:"return=minimal"},body:{title:x.title,specialty:x.specialty,description:x.description,requirements:x.requirements,country:x.country,city:x.city,employment_type:x.employment_type,salary_min:x.salary_min,salary_max:x.salary_max,currency:x.currency,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id,organization_id:x.organization_id}});
+  await adminRest("partner_job_submissions?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});
+  msg("تمت الموافقة ونشر الوظيفة.","success");await adminPartnerJobs();await adminJobs();loadJobs();adminStats();
+ }catch(error){msg("تعذر نشر الوظيفة: "+error.message,"error");}
+}
+async function rejectPartnerJob(id){
+ const note=prompt("اكتب سبب الرفض أو الملاحظات التي ستظهر للمكتب:");if(note===null)return;
+ try{await adminRest("partner_job_submissions?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",admin_notes:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});msg("تم تحديث الطلب.","success");await adminPartnerJobs();}
+ catch(error){msg("تعذر تحديث الطلب: "+error.message,"error");}
+}
 async function adminInbox(){
  const box=$("adminInbox"),button=$("adminInboxBtn");box.textContent="جارٍ تحميل رسائل الإدارة…";if(button)button.disabled=true;
  try{const {data}=await adminRest("admin_inbox?select=id,subject,message,sender_type,status,created_at&order=created_at.desc");
