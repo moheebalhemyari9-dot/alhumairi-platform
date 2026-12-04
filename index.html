@@ -792,7 +792,25 @@ async function adminInbox(){
  $("signupGalleryInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
  $("showSignupBtn").onclick=()=>{signupMode=true;show("signupFields");show("showSignupBtn",false);show("signupBtn");$("loginBtn").classList.add("hidden");};
  $("loginBtn").onclick=login;$("signupBtn").onclick=signup;$("resendConfirmationBtn").onclick=resendConfirmation;
- $("logoutBtn").onclick=async()=>{await db.auth.signOut();await refreshSession();msg("تم تسجيل الخروج.","success");};
+ $("logoutBtn").addEventListener("click",async()=>{
+  const button=$("logoutBtn");
+  if(button.dataset.busy==="1")return;
+  button.dataset.busy="1";button.disabled=true;button.textContent="جارٍ تسجيل الخروج…";
+  try{
+   const {error}=await db.auth.signOut({scope:"local"});
+   if(error)throw error;
+   currentUser=null;profile=null;isAdmin=false;isAgency=false;
+   $("authBtn").classList.remove("hidden");$("dashBtn").classList.add("hidden");
+   $("logoutBtn").classList.add("hidden");
+   show("candidatePanel",false);show("agencyPanel",false);show("adminPanel",false);
+   msg("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مجدداً.","success");
+  }catch(error){
+   msg("تعذر تسجيل الخروج: "+(error?.message||"تحقق من اتصال الإنترنت ثم أعد المحاولة."),"error");
+   button.textContent="تسجيل الخروج";
+  }finally{
+   button.disabled=false;delete button.dataset.busy;
+  }
+ });
  $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
