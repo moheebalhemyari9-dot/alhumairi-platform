@@ -476,6 +476,7 @@ body.admin-route #adminGateNotice{display:block!important}
  async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
 
  async function refreshSession(session){
+  currentSession=session||null;
   currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false;
   let profileError=null;
   if(currentUser){
