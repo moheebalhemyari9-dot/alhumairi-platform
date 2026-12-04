@@ -106,9 +106,9 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   <button id="saveProfileBtn">حفظ الملف المهني</button>
   <p class="muted">صورتك وسيرتك ومعلومات الاتصال لا تُعرض مباشرة على جهات التوظيف. التواصل يتم عبر الإدارة المركزية فقط.</p>
  </div>
- <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلباتي</h3><button class="secondary" id="refreshApps">تحديث</button></div><div id="myApps" class="muted">لا توجد طلبات معروضة.</div></div>
+ <div class="card" style="margin-top:16px"><h3>التسجيل كمكتب توظيف شريك</h3><p class="muted">يعمل المكتب تحت إشراف الإدارة المركزية. لا يُسمح بالتواصل المباشر مع المرشحين أو المؤسسات.</p><div class="grid"><div><label>اسم المكتب *</label><input id="partnerOfficeName"></div><div><label>اسم المسؤول *</label><input id="partnerContact"></div><div><label>هاتف المكتب *</label><input id="partnerPhone"></div><div><label>البريد الرسمي *</label><input id="partnerEmail" type="email"></div><div><label>الدولة</label><input id="partnerCountry" value="اليمن"></div><div><label>المدينة</label><input id="partnerCity"></div><div><label>رقم الترخيص</label><input id="partnerLicense"></div><div><label>مناطق العمل</label><input id="partnerRegions" placeholder="اليمن، السعودية، الإمارات"></div></div><label>نبذة عن خبرة المكتب</label><textarea id="partnerExperience" maxlength="1500"></textarea><button id="submitPartnerRequest">إرسال طلب الشراكة</button><p id="partnerRequestStatus" class="muted"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلباتي</h3><button class="secondary" id="refreshApps">تحديث</button></div><div id="myApps" class="muted">لا توجد طلبات معروضة.</div></div>
 </section>
-<section id="adminPanel" class="hidden">
+<section id="agencyPanel" class="hidden"><div class="section-title"><h2>مساحة مكتب التوظيف الشريك</h2><span class="status">تحت إشراف الحميري</span></div><div class="card"><h3>حساب المكتب</h3><p>يخضع المكتب لإشراف الإدارة المركزية. لا يمكنه الاطلاع على بيانات المرشحين أو التواصل معهم مباشرة.</p><div id="agencyVerificationStatus" class="notice">جارٍ تحميل حالة المكتب…</div></div></section><section id="adminPanel" class="hidden">
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
  <div class="grid">
   <div class="card"><h3>إضافة وظيفة</h3>
@@ -143,7 +143,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><button class="secondary" id="adminUsersBtn">تحديث</button></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
- <div class="card" style="margin-top:16px"><div class="section-title"><h3>رسائل الإدارة</h3><button class="secondary" id="adminInboxBtn">تحديث</button></div><div id="adminInbox" class="muted">اضغط تحديث.</div></div>
+ <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>رسائل الإدارة</h3><button class="secondary" id="adminInboxBtn">تحديث</button></div><div id="adminInbox" class="muted">اضغط تحديث.</div></div>
  <div class="card" style="margin-top:16px">
   <div class="section-title"><h3>إنشاء ترشيح مجهول</h3><button class="secondary" id="refreshReferralChoices">تحديث القوائم</button></div>
   <p class="muted">يجب أن تكون موافقة المرشح فعالة والجهة معتمدة. لا تكتب اسماً أو هاتفاً أو بريداً أو أي معلومة تكشف الهوية.</p>
@@ -163,7 +163,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- let currentUser = null, profile = null, isAdmin = false, signupMode = false, pendingSignupPhoto = null;
+ let currentUser = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null;
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
@@ -181,7 +181,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  async function refreshSession(){
   const sessionResult=await db.auth.getSession();
   const sessionError=sessionResult.error;
-  currentUser=sessionResult.data?.session?.user||null; profile=null; isAdmin=false;
+  currentUser=sessionResult.data?.session?.user||null; profile=null; isAdmin=false; isAgency=false;
   let profileError=null;
   if(currentUser){
    const first=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
@@ -191,7 +191,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
     const synced=await db.from("profiles").update(meta).eq("id",currentUser.id);
     if(!synced.error){const again=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();profile=again.data;profileError=again.error;}
    }
-   isAdmin=profile?.role==="admin"&&profile?.account_status==="active";
+   isAdmin=profile?.role==="admin"&&profile?.account_status==="active"; isAgency=profile?.role==="agency"&&profile?.account_status==="active";
    if(profile&&!isAdmin){fillProfileForm();loadProfilePhoto();}
   }
   const diagnostic=$("sessionDiagnostics");
@@ -205,9 +205,9 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.toggle("hidden",!currentUser);
   $("dashBtn").classList.toggle("hidden",!currentUser);
-  show("candidatePanel",!!currentUser&&!isAdmin); show("adminPanel",isAdmin);
-  if(currentUser&&!isAdmin){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
-  if(currentUser&&isAdmin){adminStats();adminJobs();}
+  show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin);
+  if(currentUser&&!isAdmin&&!isAgency){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
+  if(isAgency)loadAgencyStatus(); if(currentUser&&isAdmin){adminStats();adminJobs();}
  }
  function fillProfileForm(){
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
@@ -433,6 +433,12 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   }catch(e){$("referralResult").textContent="لم يتم إنشاء الترشيح: "+(e?.message||"خطأ غير معروف");}
   finally{$("createReferralBtn").disabled=false;}
  }
+async function submitPartnerRequest(){const office_name=$("partnerOfficeName").value.trim(),contact_person=$("partnerContact").value.trim(),phone=$("partnerPhone").value.trim(),email=$("partnerEmail").value.trim();if(!office_name||!contact_person||!phone||!email){msg("أكمل الحقول الأساسية لطلب الشراكة.","error");return;}const old=await db.from("partner_office_requests").select("id,status").eq("user_id",currentUser.id).in("status",["pending","approved"]).maybeSingle();if(old.error){msg(old.error.message,"error");return;}if(old.data){$("partnerRequestStatus").textContent="لديك طلب سابق: "+old.data.status;return;}const {error}=await db.from("partner_office_requests").insert({user_id:currentUser.id,office_name,contact_person,phone,email,country:$("partnerCountry").value.trim()||null,city:$("partnerCity").value.trim()||null,license_number:$("partnerLicense").value.trim()||null,service_regions:$("partnerRegions").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:$("partnerExperience").value.trim()||null});if(error){msg("تعذر إرسال الطلب: "+error.message,"error");return;}$("partnerRequestStatus").textContent="تم استلام طلبك، وهو قيد مراجعة الإدارة المركزية.";msg("تم إرسال طلب الشراكة.","success");}
+async function adminPartnerRequests(){const box=$("adminPartnerRequests");box.textContent="جارٍ تحميل الطلبات…";const {data,error}=await db.from("partner_office_requests").select("*").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}if(!data?.length){box.textContent="لا توجد طلبات حتى الآن.";return;}box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب والمسؤول</th><th>التواصل والموقع</th><th>الترخيص والخبرة</th><th>الحالة</th><th>القرار</th></tr>'+data.map(r=>'<tr><td>'+esc(r.office_name)+'<br>'+esc(r.contact_person)+'</td><td>'+esc(r.email)+'<br>'+esc(r.phone)+'<br>'+esc([r.city,r.country].filter(Boolean).join("، "))+'</td><td>'+esc(r.license_number||"—")+'<br>'+esc(r.experience_summary||"—")+'</td><td>'+esc(r.status)+'</td><td>'+(r.status==="pending"?'<button data-approve="'+r.id+'">قبول مبدئي</button> <button class="danger" data-reject="'+r.id+'">رفض</button>':"—")+'</td></tr>').join("")+'</table></div>';box.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approvePartnerRequest(b.dataset.approve));box.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>rejectPartnerRequest(b.dataset.reject));}
+async function approvePartnerRequest(id){if(!confirm("قبول المكتب مبدئياً؟ سيظل بانتظار التحقق من الترخيص قبل الترشيح."))return;const {data:r,error}=await db.from("partner_office_requests").select("*").eq("id",id).single();if(error||!r){msg("تعذر تحميل الطلب.","error");return;}const old=await db.from("organizations").select("id").eq("owner_user_id",r.user_id).eq("organization_type","recruitment_office").maybeSingle();if(old.error){msg(old.error.message,"error");return;}if(!old.data){const made=await db.from("organizations").insert({owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending",internal_notes:"مقبول مبدئياً؛ يلزم التحقق من الترخيص والوثائق."});if(made.error){msg("تعذر إنشاء سجل المكتب: "+made.error.message,"error");return;}}const p=await db.from("profiles").update({role:"agency",account_status:"active",full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}).eq("id",r.user_id);if(p.error){msg("تعذر تفعيل حساب الشريك: "+p.error.message,"error");return;}const u=await db.from("partner_office_requests").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(u.error){msg("تم إنشاء الحساب لكن تعذر تحديث الطلب: "+u.error.message,"error");return;}msg("تم قبول المكتب مبدئياً. اعتمد الجهة بعد فحص وثائقها.","success");adminPartnerRequests();adminOrganizations();}
+async function rejectPartnerRequest(id){if(!confirm("تأكيد رفض طلب الشراكة؟"))return;const {error}=await db.from("partner_office_requests").update({status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error){msg(error.message,"error");return;}adminPartnerRequests();}
+async function loadAgencyStatus(){const box=$("agencyVerificationStatus");const {data,error}=await db.from("organizations").select("name,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error){box.textContent="تعذر تحميل حالة المكتب: "+error.message;return;}if(!data){box.textContent="لا يوجد سجل مكتب مرتبط بهذا الحساب. تواصل مع الإدارة.";return;}const state={pending:"بانتظار التحقق من الوثائق",verified:"المكتب معتمد",rejected:"الاعتماد مرفوض",suspended:"الاعتماد موقوف"};box.textContent="المكتب: "+data.name+" — "+(state[data.verification_status]||data.verification_status);}
+
  async function adminInbox(){
   const {data,error}=await db.from("admin_inbox").select("*").order("created_at",{ascending:false});
   if(error){$("adminInbox").textContent="تعذر تحميل الرسائل.";return;}
@@ -454,7 +460,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):$("candidatePanel")).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
- $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;
+ $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  db.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));
  refreshSession();loadJobs();
