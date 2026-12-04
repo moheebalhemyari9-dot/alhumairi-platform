@@ -458,7 +458,7 @@ header nav button{white-space:nowrap}
   <p id="referralResult" class="muted" aria-live="polite"></p>
  </div>
 </section>
-<section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع الإدارة</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><p dir="ltr">772689391 — 736313495</p><p class="muted">لا تتواصل الجهات والمرشحون مباشرة عبر هذه الواجهة؛ تتم متابعة الطلبات من خلال الإدارة المركزية.</p></section>
+<section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع إدارة منصة الحميري</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><div class="job-meta" style="margin:12px 0"><span class="job-chip" dir="ltr">772689391</span><span class="job-chip" dir="ltr">736313495</span></div><div class="job-actions"><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="tel:772689391">اتصال بالرقم الأول</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="https://wa.me/967772689391" target="_blank" rel="noopener">واتساب</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="tel:736313495">اتصال بالرقم الثاني</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="https://wa.me/967736313495" target="_blank" rel="noopener">واتساب</a></div><p class="muted">تتم جميع إجراءات التوظيف والترشيح من خلال الإدارة المركزية، ولا يتم كشف بيانات الاتصال بين المرشحين والمنشآت.</p></section>
 </main>
 <footer>© منصة الحميري الدولية للتوظيف الطبي والإداري</footer>
 <script>
@@ -478,6 +478,7 @@ header nav button{white-space:nowrap}
  const authNavButton=document.getElementById("authBtn");
  if(authNavButton) authNavButton.addEventListener("click",()=>{const panel=document.getElementById("authPanel");if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}});
  function date(s){return s?new Date(s).toLocaleDateString("ar"): "—";}
+ function dateTime(s){return s?new Date(s).toLocaleString("ar-YE",{dateStyle:"medium",timeStyle:"short"}):"—";}
  function withTimeout(promise,ms,message){
   let timer;
   return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})]).finally(()=>clearTimeout(timer));
@@ -495,7 +496,7 @@ header nav button{white-space:nowrap}
     const published=j.published_at||j.created_at;
     const salary=(j.salary_min||j.salary_max)?(j.salary_min??"—")+" - "+(j.salary_max??"—")+" "+(j.currency||""):"يحدد بعد المقابلة";
     const experience=j.required_experience_years!==null&&j.required_experience_years!==undefined?Number(j.required_experience_years)+" سنة":"حسب متطلبات الوظيفة";
-    const shareUrl=location.origin+"/#jobsSection";
+    const shareUrl=location.origin+"/?job="+encodeURIComponent(j.id)+"#jobsSection";
     const shareText="فرصة وظيفية عبر منصة الحميري: "+j.title+" — "+(j.specialty||"تخصصات متنوعة")+" — "+[j.city,j.country].filter(Boolean).join("، ");
     const wa="https://wa.me/?text="+encodeURIComponent(shareText+" "+shareUrl);
     const fb="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl);
@@ -505,13 +506,14 @@ header nav button{white-space:nowrap}
       <h3>${esc(j.title)}</h3>
       <div class="job-meta"><span class="job-chip">▣ ${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip job-experience">◷ خبرة: ${esc(experience)}</span></div>
       <p class="job-summary">${esc(j.description||"فرصة مهنية متاحة عبر منصة الحميري.")}</p>
-      <div class="job-footer"><span class="job-published">◷ نُشرت: ${date(published)}</span><span class="job-views" data-view-count="${j.id}">◉ ${viewMap.get(j.id)||0} مشاهدة</span></div>
+      <div class="job-footer"><span class="job-published">◷ نُشرت: ${dateTime(published)}</span><span class="job-views" data-view-count="${j.id}">👁 ${viewMap.get(j.id)||0} مشاهدة</span></div>
       <div class="job-actions"><button type="button" data-job-details="${j.id}">عرض التفاصيل</button><button type="button" class="secondary" data-apply="${j.id}">التقديم</button></div>
       <div class="job-share"><a target="_blank" rel="noopener" href="${wa}" aria-label="مشاركة واتساب">واتساب</a><a target="_blank" rel="noopener" href="${fb}" aria-label="مشاركة فيسبوك">فيسبوك</a><a target="_blank" rel="noopener" href="${tg}" aria-label="مشاركة تيليجرام">تيليجرام</a></div>
     </article>`;
    }).join("");
    box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
    box.querySelectorAll("[data-job-details]").forEach(b=>b.addEventListener("click",()=>showJobDetails(data.find(j=>j.id===b.dataset.jobDetails))));
+   const sharedJobId=new URLSearchParams(location.search).get("job");if(sharedJobId){const sharedJob=data.find(j=>j.id===sharedJobId);if(sharedJob)showJobDetails(sharedJob);}
   }catch(error){
    console.error("loadJobs:",error);
    box.innerHTML='<div class="card muted">تعذر تحميل الوظائف الآن. تحقق من الاتصال ثم حاول مجدداً.<br><button type="button" id="retryJobsBtn">إعادة تحميل الوظائف</button></div>';
@@ -522,7 +524,7 @@ header nav button{white-space:nowrap}
   if(!job)return;
   const view=$("jobDetailsModal"),content=$("jobDetailsContent");
   const {data:viewCount,error:viewError}=await db.rpc("record_public_job_view",{p_job_id:job.id});
-  if(!viewError){const counter=document.querySelector('[data-view-count="'+job.id+'"]');if(counter)counter.textContent="◉ "+(Number(viewCount)||0)+" مشاهدة";}
+  if(!viewError){const counter=document.querySelector('[data-view-count="'+job.id+'"]');if(counter)counter.textContent="👁 "+(Number(viewCount)||0)+" مشاهدة";}
   const published=job.published_at||job.created_at;
   const salary=(job.salary_min||job.salary_max)?(job.salary_min??"—")+" - "+(job.salary_max??"—")+" "+(job.currency||""):"يحدد بعد المقابلة";
   content.innerHTML=`<span class="job-chip">وساطة عمياء عبر إدارة الحميري</span><h2 id="jobModalTitle">${esc(job.title)}</h2>
@@ -530,7 +532,7 @@ header nav button{white-space:nowrap}
    <div class="job-detail-block"><b>الوصف الوظيفي</b><br>${esc(job.description||"غير محدد")}</div>
    <div class="job-detail-block"><b>المتطلبات</b><br>${esc(job.requirements||"تحدد من خلال إدارة المنصة")}</div>
    <div class="job-detail-block"><b>نوع العمل والراتب</b><br>${esc(job.employment_type||"غير محدد")} — ${esc(salary)}</div>
-   <div class="job-detail-block"><b>تاريخ النشر</b><br>${date(published)}</div>
+   <div class="job-detail-block"><b>تاريخ النشر</b><br>${dateTime(published)}</div>
    <div class="notice">تتم جميع إجراءات الترشيح والتواصل عبر إدارة منصة الحميري فقط، ولا تُعرض بيانات اتصال المنشأة أو المرشح.</div>
    <button type="button" data-modal-apply="${job.id}">التقديم على الوظيفة</button>`;
   content.querySelector("[data-modal-apply]").onclick=()=>apply(job.id);
