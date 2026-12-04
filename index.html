@@ -494,10 +494,10 @@ header nav button{white-space:nowrap}
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.remove("hidden");
   $("dashBtn").classList.toggle("hidden",!currentUser);
-  show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin);
+  show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin&&document.body.classList.contains("admin-route"));
   if(isAdmin)loadAnnouncements();
   if(currentUser&&!isAdmin&&!isAgency){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
-  if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin){adminStats();adminJobs();}
+  if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin&&document.body.classList.contains("admin-route")){adminStats();adminJobs();}
  }
  function fillProfileForm(){
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
@@ -578,6 +578,7 @@ header nav button{white-space:nowrap}
    if(error)throw error;
    if(!data?.session?.user)throw new Error("تم قبول الطلب لكن لم تُستلم جلسة دخول. أعد المحاولة.");
    await refreshSession(data.session);
+   if(isAdmin&&!document.body.classList.contains("admin-route")){window.location.href="/admin.html";return;}
    show("authPanel",false);
    if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);
    msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
@@ -831,7 +832,7 @@ async function adminInbox(){
    button.disabled=false;delete button.dataset.busy;
   }
  });
- $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
+ $("dashBtn").onclick=()=>{if(isAdmin){window.location.href="/admin.html";return;}(isAgency?$("agencyPanel"):$("candidatePanel")).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
