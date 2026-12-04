@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102c5b">
+<title>بوابة الإدارة المركزية | منصة الحميري</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.49.4"></script>
+<style>
+:root{--navy:#102c5b;--blue:#174a91;--gold:#d7ad54;--bg:#f4f6fa;--card:#fff;--ink:#17243a;--muted:#68758a;--line:#e5e9f0;--good:#16845b;--bad:#b64242}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+header{background:linear-gradient(120deg,#0c2045,#174a91);color:white;padding:18px 5%;border-bottom:4px solid var(--gold)}
+.top{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.seal{width:48px;height:48px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-weight:bold;font-size:22px}
+h1{font-size:20px;margin:0}.sub{font-size:12px;color:#dbe6f7}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--gold);color:#18243a;font-weight:bold;cursor:pointer;font-size:14px}
+button.secondary{background:#e9eef7;color:var(--navy)}button.danger{background:#f8e4e4;color:var(--bad)}button:disabled{opacity:.55;cursor:not-allowed}
+main{max-width:1150px;margin:24px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#fff,#edf3fb);border:1px solid var(--line);border-radius:18px;padding:25px;margin-bottom:20px}
+.hero h2{margin:0 0 6px;color:var(--navy);font-size:24px}.hero p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #14294a0a}
+.card h3{margin:0 0 10px;color:var(--navy)}label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
+input,textarea,select{width:100%;border:1px solid #d6dce6;border-radius:9px;padding:11px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.hidden{display:none!important}
+.job{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.job h3{margin:0;color:var(--navy)}.tag{display:inline-block;background:#edf3fb;color:var(--blue);padding:3px 9px;border-radius:20px;font-size:12px;margin:4px 3px}
+.status{padding:3px 8px;border-radius:20px;font-size:12px;background:#fff3d8;color:#8a6419}.notice{padding:11px 13px;border-radius:10px;background:#edf5ff;color:#1b4d82;margin:10px 0}.error{background:#fff0f0;color:#a53232}.success{background:#eaf8f1;color:#176b4b}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px;gap:10px}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:600px){h1{font-size:17px}.hero h2{font-size:20px}header{padding:14px}.top{align-items:flex-start}}
+
+/* Royal professional refinement */
+:root{--navy:#0b1f43;--blue:#174a91;--gold:#d8b15c;--bg:#f3f5f9}
+body{background:radial-gradient(circle at top right,#e9eff9 0,transparent 34%),var(--bg)}
+header{box-shadow:0 8px 28px #081b3a20}
+.card{border-radius:20px;box-shadow:0 10px 30px #0c23450c;border:1px solid #e4e9f2}
+input:focus,textarea:focus,select:focus{outline:2px solid #d8b15c66;border-color:var(--gold)}
+button{transition:transform .15s ease,filter .15s ease}button:active{transform:scale(.98)}
+#authPanel{max-width:980px;margin:20px auto}
+#signupFields{padding:14px;border:1px solid #e8edf5;border-radius:16px;background:#fbfcfe;margin-top:12px}
+#candidatePanel .card{margin-top:14px}
+#profilePhotoPreview{display:block}
+@media(max-width:600px){.row>*{min-width:0}#candidatePanel .grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-wrap:wrap}}
+
+ 
+/* Royal landing page, analog clock and live announcement ticker */
+.royal-hero{display:grid;grid-template-columns:minmax(0,1fr) 230px;align-items:center;gap:26px;min-height:245px;padding:30px;background:radial-gradient(circle at 85% 10%,#31558a 0,transparent 32%),linear-gradient(125deg,#071a38,#12396c 68%,#1c4c7c);border:1px solid #d7b45d;color:#fff;box-shadow:0 18px 42px #071a3826}
+.royal-hero h2{color:#f3d58c;font-size:clamp(24px,3.3vw,36px);margin:7px 0 9px}.royal-hero p{color:#e2eaf6;max-width:650px}.royal-kicker{color:#e2bd68;font-size:12px;letter-spacing:1px}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.hero-actions .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff45}
+.clock-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}.analog-clock{width:174px;height:174px;border-radius:50%;position:relative;border:5px solid #d8b15c;background:radial-gradient(circle,#fff 0 63%,#f3ead3 64% 100%);box-shadow:0 0 0 6px #ffffff16,0 10px 25px #0005,inset 0 0 0 2px #8e6a27}.analog-clock:before{content:"AL-HUMAIRI";position:absolute;top:49px;left:0;right:0;text-align:center;font:bold 8px Arial;color:#8b6a2b;letter-spacing:1px}.clock-number{position:absolute;color:#142b4d;font:bold 14px Georgia}.n12{top:8px;left:calc(50% - 5px)}.n3{right:10px;top:calc(50% - 8px)}.n6{bottom:7px;left:calc(50% - 4px)}.n9{left:10px;top:calc(50% - 8px)}.clock-hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:9px;z-index:2}.hour-hand{height:43px;width:5px;background:#142b4d}.minute-hand{height:59px;width:3px;background:#b18a3d}.second-hand{height:66px;width:1.5px;background:#b43e37}.clock-pin{position:absolute;z-index:3;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:#d4aa4e;border:2px solid #142b4d}.clock-digital{font:bold 18px Tahoma;color:#f3d58c;letter-spacing:1px}.clock-date{font-size:11px;color:#d9e4f3}
+.ticker-shell{display:flex;align-items:center;gap:0;overflow:hidden;background:#091d3b;border:1px solid #c9a34e;border-radius:13px;margin:0 0 22px;min-height:48px;box-shadow:0 7px 20px #071a3818}.ticker-label{flex:0 0 auto;background:linear-gradient(135deg,#d8b15c,#f1d68f);color:#152746;font-weight:bold;padding:12px 17px}.ticker-viewport{overflow:hidden;flex:1;min-width:0}.ticker-track{display:flex;align-items:center;gap:60px;width:max-content;white-space:nowrap;padding:11px 0;color:#f5e5bd;font-size:13px;animation:tickerScroll 32s linear infinite}.ticker-track:hover{animation-play-state:paused}.ticker-track span:before{content:"✦";color:#d8b15c;margin:0 14px}@keyframes tickerScroll{from{transform:translateX(-5%)}to{transform:translateX(100vw)}}.ticker-admin-card{margin:0 0 18px}.ticker-admin-card textarea{min-height:70px}
+@media(max-width:650px){.royal-hero{grid-template-columns:1fr;text-align:center;padding:22px}.clock-wrap{grid-row:1}.analog-clock{width:150px;height:150px}.hour-hand{height:36px}.minute-hand{height:51px}.second-hand{height:57px}.hero-actions{justify-content:center}.ticker-label{padding:11px 10px;font-size:12px}.ticker-track{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;white-space:normal;width:auto;flex-wrap:wrap}}
+
+
+
+
+/* Clear access to candidate registration */
+#candidateRegisterNav{background:linear-gradient(135deg,#f2d58e,#c99a3e);color:#14294a;border:1px solid #e8c878;font-weight:800}
+#authPanel{scroll-margin-top:18px}
+#signupFields label{display:block;margin:10px 0 5px;font-weight:700;color:#213b60}
+#signupFields input,#signupFields select,#signupFields textarea{width:100%;box-sizing:border-box}
+@media(max-width:760px){header .top{align-items:stretch;flex-wrap:wrap}header nav{display:flex;flex-wrap:wrap;gap:8px}#candidateRegisterNav,header nav button{min-height:42px}}
+
+/* Clear candidate signup flow */
+.signup-intro{background:linear-gradient(135deg,#f5f8fd,#fff);border:1px solid #e2e9f3;border-right:4px solid var(--gold);border-radius:16px;padding:18px;margin:0 0 16px}
+.signup-intro h3{margin:6px 0;color:#102b50;font-size:21px}
+.signup-intro p{margin:6px 0;color:#52627a}
+.signup-step{font-size:12px;font-weight:800;color:#9a742c}
+.signup-guidance{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.signup-guidance span{background:#eaf0f8;color:#18375e;border-radius:30px;padding:5px 11px;font-size:12px;font-weight:700}
+.signup-intro .signup-privacy{background:#fff8e8;border-radius:10px;padding:9px 12px;color:#6e5725;font-size:13px;margin-top:10px}
+.signup-group-title{font-weight:800;color:#17375e;border-bottom:1px solid #e4eaf2;padding:8px 2px;margin:12px 0}
+#signupFields .card{border-radius:16px}
+#signupFields input,#signupFields select,#signupFields textarea{min-height:44px}
+#signupFields textarea{min-height:100px}
+@media(max-width:600px){.signup-intro{padding:13px}.signup-intro h3{font-size:18px}.signup-guidance{gap:5px}.signup-guidance span{font-size:11px}}
+/* Premium readable Arabic typography and spacing */
+body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.9;color:#18263d}
+p{font-size:15px;line-height:2;margin:9px 0 14px}
+h1,h2,h3{line-height:1.55;letter-spacing:0}
+h1{font-size:clamp(17px,2vw,22px)}
+main{max-width:1180px}
+.section-title{margin:34px 0 16px}
+.section-title h2,.section-title h3{font-size:22px;font-weight:800;color:#102b55}
+.card{padding:22px;border-radius:18px}
+.card h3{font-size:18px;line-height:1.7}
+button,.btn{font-family:inherit;font-size:15px;min-height:44px;padding:10px 18px}
+input,textarea,select{font-family:inherit;font-size:16px;min-height:46px}
+.muted{font-size:14px;line-height:1.85}
+.job{padding:20px;margin-bottom:14px}
+.job h3{font-size:19px;margin-bottom:10px}
+.job p{font-size:15px}
+.notice{font-size:15px;line-height:1.9;padding:14px 16px}
+footer{font-size:13px;line-height:1.9}
+@media(max-width:650px){body{font-size:16px}main{padding-inline:14px}.card{padding:17px}.section-title h2,.section-title h3{font-size:20px}.royal-hero p{font-size:15px}}
+
+/* Mobile viewport safety and tablet layout */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-width:0}
+header,.top,main,footer{max-width:100%}
+main{width:100%;min-width:0}
+.top,.brand,nav,.royal-hero,.royal-hero>div,.ticker-shell,.card,.job{min-width:0;max-width:100%}
+.brand{flex-wrap:wrap}
+.brand h1{overflow-wrap:anywhere}
+.royal-hero{grid-template-columns:minmax(0,1fr) 208px}
+.royal-hero>div{min-width:0}
+.royal-hero h2,.royal-hero p{overflow-wrap:anywhere}
+img,video,iframe{max-width:100%}
+@media(max-width:800px){
+ header{padding:12px 14px}
+ .top{align-items:center;gap:10px}
+ .brand{flex:1 1 100%;justify-content:flex-end}
+ nav{width:100%;justify-content:flex-start}
+ main{padding-left:12px;padding-right:12px;margin-top:16px}
+ .royal-hero{grid-template-columns:minmax(0,1fr);text-align:center;padding:20px}
+ .clock-wrap{grid-row:1}
+ .hero-actions{justify-content:center}
+ .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){
+ h1{font-size:15px}
+ .royal-hero h2{font-size:21px}
+ .clock-bezel{width:184px;height:184px}
+ .ticker-label{padding:10px 8px}
+ .card{padding:14px}
+}
+
+/* Premium royal mechanical clock */
+.clock-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.clock-bezel{width:208px;height:208px;padding:8px;border-radius:50%;background:linear-gradient(140deg,#fff0b8 0%,#9c7028 14%,#f9df91 28%,#7e5a20 43%,#e9c46b 58%,#fff0b8 74%,#8a6427 90%,#f8dc91 100%);box-shadow:0 13px 30px #0006,inset 0 1px 2px #fff9,0 0 0 1px #fbe5a2}
+.analog-clock{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;border:2px solid #71501d;background:radial-gradient(circle at 36% 27%,#fff 0,#f9f4e7 42%,#e8dfc9 100%);box-shadow:inset 0 0 0 3px #d9bd78,inset 0 0 0 5px #fff9,inset 0 0 22px #7d612b33}
+.clock-minute-track{position:absolute;inset:10px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#80652d 0deg 1deg,transparent 1deg 6deg);mask:radial-gradient(circle,transparent 0 86%,#000 87% 100%);-webkit-mask:radial-gradient(circle,transparent 0 86%,#000 87% 100%)}
+.clock-inner-ring{position:absolute;inset:20px;border:1px solid #b99a56;border-radius:50%;box-shadow:0 0 0 1px #fff8,inset 0 0 0 1px #fff8}
+.clock-number{position:absolute;z-index:1;transform:translate(-50%,-50%);font:600 13px Georgia,serif;color:#172c4a;text-shadow:0 1px #fff;line-height:1}
+.n12{left:50%;top:12%}.n1{left:69%;top:17%}.n2{left:83%;top:31%}.n3{left:88%;top:50%}.n4{left:83%;top:69%}.n5{left:69%;top:83%}.n6{left:50%;top:88%}.n7{left:31%;top:83%}.n8{left:17%;top:69%}.n9{left:12%;top:50%}.n10{left:17%;top:31%}.n11{left:31%;top:17%}
+.clock-brand{position:absolute;top:31%;left:0;right:0;text-align:center;font:700 8px Arial,sans-serif;letter-spacing:2px;color:#96712f}
+.clock-emblem{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%);font:bold 12px Tahoma;color:#a17a32;border:1px solid #c9a85e;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;background:#fff9}
+.clock-hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:100% 100% 2px 2px;z-index:3}
+.hour-hand{height:43px;width:6px;margin-left:-3px;background:linear-gradient(90deg,#102747,#365477 48%,#102747);box-shadow:0 0 2px #142b4d}
+.minute-hand{height:61px;width:4px;margin-left:-2px;background:linear-gradient(90deg,#9b742b,#e2c16e 50%,#886323);box-shadow:0 0 2px #886323}
+.second-hand{height:70px;width:1.5px;margin-left:-.75px;background:#a43b32;z-index:4;box-shadow:0 0 2px #a43b32}
+.clock-pin{position:absolute;z-index:5;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1bd,#b48736 58%,#66471c);border:1px solid #73511e;box-shadow:0 1px 3px #0005}
+.clock-digital{font:bold 18px Tahoma;color:#f3d58c;letter-spacing:1px;text-shadow:0 1px 3px #0007}
+.clock-date{font-size:11px;color:#e4eaf2;text-align:center}
+@media(max-width:650px){.clock-bezel{width:184px;height:184px}.hour-hand{height:38px}.minute-hand{height:54px}.second-hand{height:62px}.clock-number{font-size:12px}}
+
+/* Consistent premium styling across candidate, partner and admin workspaces */
+main{max-width:1220px;margin:30px auto;padding:0 20px}
+.section-title{padding-bottom:9px;border-bottom:1px solid #e5eaf2}
+.section-title h2,.section-title h3{letter-spacing:.1px}
+#authPanel,.card{box-shadow:0 9px 28px #102b550b}
+.card{transition:box-shadow .2s ease,border-color .2s ease}
+.card:hover{border-color:#d8b15c88;box-shadow:0 13px 32px #102b5512}
+.job{border-radius:16px;box-shadow:0 6px 18px #102b5509;transition:transform .2s ease,box-shadow .2s ease}
+.job:hover{transform:translateY(-2px);box-shadow:0 12px 24px #102b5515}
+input,textarea,select{border-radius:11px;min-height:44px}
+textarea{min-height:100px}
+button{border-radius:11px;box-shadow:0 3px 8px #102b5510}
+button.secondary{border:1px solid #dce4f0}
+#adminPanel>.card,#candidatePanel>.card,#agencyPanel>.card{margin-bottom:16px}
+table{border-radius:12px;overflow:hidden}
+th{background:#edf2f9;color:#102c5b;font-weight:800}
+td,th{padding:11px}
+footer{border-top:1px solid #e2e8f0;margin-top:28px}
+@media(max-width:600px){main{padding:0 12px;margin:18px auto}.card{padding:15px}.section-title{margin-top:20px}}
+/* Al-Humairi home page: reference-inspired layout */
+header .top{max-width:1220px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}
+header .brand{display:flex;align-items:center;gap:12px;min-width:0}
+header .brand h1{margin:0;font-size:clamp(16px,1.8vw,21px);color:#fff}
+header nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+header nav button{white-space:nowrap}
+.royal-hero{direction:rtl;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(22px,4vw,54px);align-items:center;min-height:370px;padding:clamp(24px,4vw,48px);border:1px solid #496487;border-radius:22px;background:radial-gradient(ellipse at 12% 8%,#244a79 0,transparent 36%),linear-gradient(125deg,#06162f 0%,#0a2347 55%,#102f59 100%);box-shadow:0 18px 45px #071a3828}
+.hero-copy{text-align:right;min-width:0}
+.royal-hero h2{font-size:clamp(27px,3.4vw,42px);line-height:1.5;color:#f1d48b;margin:12px 0}
+.royal-hero p{font-size:clamp(15px,1.4vw,17px);line-height:2.1;color:#e5edf8;max-width:660px}
+.hero-trust{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}
+.hero-trust span{border:1px solid #ffffff2c;background:#ffffff0c;border-radius:30px;padding:6px 12px;color:#dce7f5;font-size:12px}
+.clock-card{width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:9px;padding:20px 16px;border:1px solid #ffffff2b;border-radius:19px;background:linear-gradient(145deg,#102b50,#081b36);box-shadow:inset 0 1px #ffffff12,0 12px 28px #0003}
+.clock-card-heading{display:flex;align-items:center;gap:8px;color:#dce7f5;font-size:12px;letter-spacing:.3px}
+.clock-live-dot{width:7px;height:7px;border-radius:50%;background:#e3c36e;box-shadow:0 0 0 4px #e3c36e20}
+.clock-bezel{width:190px;height:190px;padding:7px;box-sizing:border-box;border-radius:50%;background:linear-gradient(140deg,#fff0b8,#9c7028 18%,#f9df91 35%,#79561e 55%,#e9c46b 72%,#fff0b8);box-shadow:0 10px 22px #0006,0 0 0 1px #fbe5a244}
+.clock-bezel .analog-clock{width:100%;height:100%;border:2px solid #b9954e;background:radial-gradient(circle at 50% 48%,#122c4d 0,#0a1e38 66%,#07172c 100%);box-shadow:inset 0 0 0 3px #d9b96f,inset 0 0 0 5px #ffffff14,inset 0 0 24px #0009}
+.clock-bezel .clock-minute-track{background:repeating-conic-gradient(from 0deg,#e0c27d 0deg 1deg,transparent 1deg 6deg)}
+.clock-bezel .clock-inner-ring{border-color:#d2b36d;box-shadow:0 0 0 1px #ffffff17,inset 0 0 0 1px #ffffff17}
+.clock-bezel .clock-number{color:#f5e7c5;text-shadow:0 1px 3px #000}
+.clock-brand{color:#e6c879}
+.clock-emblem{background:#102947;color:#f1d48b;border-color:#c7a75f}
+.clock-bezel .hour-hand{background:linear-gradient(90deg,#c4a45c,#fff0ba 50%,#a17c36)}
+.clock-bezel .minute-hand{background:linear-gradient(90deg,#a98235,#f4d98d 50%,#a98235)}
+.clock-bezel .second-hand{background:#d56b61}
+.clock-pin{background:#f0d48a;border-color:#243c5a}
+.clock-digital{font:700 23px/1.3 "Segoe UI",Tahoma,Arial,sans-serif;letter-spacing:1.8px;color:#f2d58c}
+.clock-weekday{font-size:14px;color:#fff;font-weight:700}
+.clock-date{font-size:13px;color:#d9e4f3}
+.clock-city{font-size:11px;color:#aebfd5;direction:rtl}
+.clock-city span{color:#d8b15c;padding:0 4px}
+.ticker-shell{margin:18px 0 34px;border-color:#c6a35b;min-height:52px}
+.home-services,.home-process{margin:38px 0 46px}
+.home-section-heading{text-align:center;margin:0 auto 22px;max-width:720px}
+.section-eyebrow{display:inline-block;color:#a77b2e;font-size:12px;font-weight:800;letter-spacing:.4px}
+.home-section-heading h2,.process-copy h2{font-size:clamp(22px,2.5vw,30px);line-height:1.6;color:#102b50;margin:7px 0}
+.home-section-heading p{color:#65748a;margin:0}
+.services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.service-card{min-width:0;background:#fff;border:1px solid #e4e9f1;border-radius:18px;padding:25px 22px;box-shadow:0 12px 30px #0c23450b;transition:transform .2s ease,box-shadow .2s ease}
+.service-card:hover{transform:translateY(-3px);box-shadow:0 18px 35px #0c234515}
+.service-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#edf3fb;color:#bd913e;font-size:26px;font-weight:800;margin-bottom:15px}
+.service-card h3{font-size:18px;color:#122d52;margin:0 0 9px}
+.service-card p{font-size:14px;line-height:2;color:#68778b;min-height:82px}
+.service-link{border:0;background:transparent;color:#936c27;padding:7px 0;box-shadow:none;font-weight:800}
+.service-link span{padding-right:7px}
+.home-process{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:24px;align-items:stretch}
+.process-copy,.process-privacy{border-radius:20px;padding:clamp(22px,3vw,34px)}
+.process-copy{background:#fff;border:1px solid #e4e9f1}
+.process-copy>p{color:#596a81;line-height:2.1;font-size:15px}
+.process-points{display:grid;gap:13px;margin-top:20px}
+.process-points>div{display:flex;align-items:center;gap:13px}
+.process-points>div>b{flex:0 0 38px;height:38px;border-radius:12px;background:#edf3fb;color:#a77b2e;display:grid;place-items:center}
+.process-points strong,.process-points small{display:block}
+.process-points strong{color:#1b3559;font-size:14px}
+.process-points small{color:#738197;font-size:12px;margin-top:2px}
+.process-privacy{background:linear-gradient(145deg,#0b2142,#143b69);color:#fff;border:1px solid #284b74;box-shadow:0 15px 35px #0b21421c}
+.privacy-symbol{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#d8b15c;color:#102748;font-size:25px;font-weight:900}
+.process-privacy h3{font-size:20px;color:#f1d48b;margin:16px 0 8px}
+.process-privacy p{font-size:14px;line-height:2.1;color:#e1eaf5}
+.privacy-foot{border-top:1px solid #ffffff2c;margin-top:18px;padding-top:13px;color:#d7bd82;font-size:12px}
+#sessionDiagnostics{margin-top:10px}
+@media(max-width:900px){.royal-hero{grid-template-columns:minmax(0,1fr) 260px}.clock-bezel{width:176px;height:176px}.services-grid{gap:12px}}
+@media(max-width:700px){
+ header .top{display:flex;flex-wrap:wrap;align-items:center}
+ header .brand{width:100%;justify-content:center;text-align:center}
+ header nav{width:100%;justify-content:center}
+ .royal-hero{grid-template-columns:minmax(0,1fr);gap:22px;text-align:center;padding:23px 18px}
+ .hero-copy{text-align:center}
+ .clock-card{max-width:310px;margin:0 auto;grid-row:1}
+ .hero-trust{justify-content:center}
+ .services-grid{grid-template-columns:1fr}
+ .service-card p{min-height:0}
+ .home-process{grid-template-columns:1fr}
+ .ticker-shell{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.service-card{transition:none}}
+
+</style>
+
+<style id="admin-route-lock">
+body.admin-route header nav,body.admin-route footer{display:none!important}
+body.admin-route main> :not(#adminPanel):not(#authPanel){display:none!important}
+body.admin-route #adminPanel{display:none!important}
+body.admin-route #adminPanel.admin-authorized{display:block!important}
+body.admin-route #authPanel{max-width:760px;margin:28px auto}
+body.admin-route header .top{justify-content:center}
+body.admin-route header .brand{margin:auto}
+body.admin-route #adminGateNotice{display:block!important}
+</style>
+</head>
+<body class="admin-route">
+<header><div class="top">
+ <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
+ <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+</div></header>
+<main>
+<section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
+ <div class="hero-copy"><span class="royal-kicker">منصة الحميري الدولية</span><h2>بوابتك المهنية نحو مستقبل أكثر تميزاً</h2><p>فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية. نربط الكفاءات بالفرص مع الحفاظ على الخصوصية ومرور الطلبات عبر إدارة المنصة.</p><div class="hero-actions"><button id="heroJobsBtn">استكشف الوظائف</button><button class="secondary" id="heroRegisterBtn">ابدأ التسجيل</button></div><div class="hero-trust"><span>خصوصية محفوظة</span><span>إدارة مركزية</span><span>فرص اليمن والخليج</span></div></div>
+ <aside class="clock-card" aria-label="الساعة والتاريخ في صنعاء">
+  <div class="clock-card-heading"><span class="clock-live-dot"></span><span>التوقيت المحلي</span></div>
+  <div class="clock-bezel"><div class="analog-clock"><div class="clock-minute-track"></div><div class="clock-inner-ring"></div><span class="clock-number n12">12</span><span class="clock-number n1">1</span><span class="clock-number n2">2</span><span class="clock-number n3">3</span><span class="clock-number n4">4</span><span class="clock-number n5">5</span><span class="clock-number n6">6</span><span class="clock-number n7">7</span><span class="clock-number n8">8</span><span class="clock-number n9">9</span><span class="clock-number n10">10</span><span class="clock-number n11">11</span><div class="clock-brand">AL HUMAIRI</div><div class="clock-emblem">ح</div><i class="clock-hand hour-hand" id="clockHour"></i><i class="clock-hand minute-hand" id="clockMinute"></i><i class="clock-hand second-hand" id="clockSecond"></i><b class="clock-pin"></b></div></div>
+  <div class="clock-digital" id="clockDigital">--:--:--</div><div class="clock-weekday" id="clockWeekday">—</div><div class="clock-date" id="clockDate">—</div><div class="clock-city">صنعاء، اليمن <span>•</span> Asia/Aden (UTC+3)</div>
+ </aside>
+</section>
+<section class="ticker-shell" aria-label="إعلانات المنصة"><span class="ticker-label">آخر الإعلانات</span><div class="ticker-viewport"><div id="tickerTrack" class="ticker-track"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div></div></section>
+<section class="home-services" aria-labelledby="servicesTitle">
+ <div class="home-section-heading"><span class="section-eyebrow">خدمات المنصة</span><h2 id="servicesTitle">حلول توظيف متكاملة تحت إدارة واحدة</h2><p>مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.</p></div>
+ <div class="services-grid">
+  <article class="service-card"><div class="service-icon">✚</div><h3>تسجيل الكوادر الطبية والإدارية</h3><p>أنشئ ملفك المهني، أضف مؤهلاتك وخبراتك وسيرتك الذاتية، وتابع طلباتك من حسابك.</p><button class="service-link" type="button" data-home-action="candidate">ابدأ تسجيلك <span>←</span></button></article>
+  <article class="service-card"><div class="service-icon">⌕</div><h3>فرص العمل والتوظيف</h3><p>استعرض الفرص المنشورة وتعرّف على متطلباتها ومواقعها، وقدّم طلبك عبر المنصة.</p><button class="service-link" type="button" data-home-action="jobs">استكشف الفرص <span>←</span></button></article>
+  <article class="service-card"><div class="service-icon">▣</div><h3>خدمات المنشآت والمكاتب</h3><p>أرسل احتياجات التوظيف أو طلبات الشراكة، وتابع مراجعتها من خلال الإدارة المركزية.</p><button class="service-link" type="button" data-home-action="partners">تواصل مع الإدارة <span>←</span></button></article>
+ </div>
+</section>
+<section class="home-process" aria-labelledby="processTitle">
+ <div class="process-copy"><span class="section-eyebrow">كفاءات موثوقة • فرص منظمة</span><h2 id="processTitle">فرصك المهنية بإجراءات واضحة وخصوصية محفوظة</h2><p>تعمل منصة الحميري كحلقة وصل مركزية بين الكفاءات والمنشآت ومكاتب التوظيف الشريكة. تُدار الطلبات والمراسلات من خلال إدارة المنصة، ولا يتم فتح التواصل المباشر بين الأطراف خارج آلية العمل المعتمدة.</p>
+  <div class="process-points"><div><b>01</b><span><strong>إنشاء الملف أو الطلب</strong><small>تُرسل البيانات إلى إدارة المنصة للمراجعة.</small></span></div><div><b>02</b><span><strong>مراجعة ومطابقة</strong><small>تُراجع المؤهلات والاحتياجات وتُنسق الترشيحات.</small></span></div><div><b>03</b><span><strong>متابعة مركزية</strong><small>تُدار التحديثات والردود عبر قنوات المنصة.</small></span></div></div>
+ </div>
+ <div class="process-privacy"><div class="privacy-symbol">✓</div><h3>خصوصيتك أولوية</h3><p>لا تُعرض بيانات الاتصال المباشر للأطراف الأخرى في مرحلة التقديم الأولية. وتُدار مشاركة المعلومات والترشيحات وفق إجراءات المنصة وموافقة صاحب البيانات عند الحاجة.</p><div class="privacy-foot">الحميري • إدارة مركزية • وساطة منظمة</div></div>
+</section>
+<div id="message" class="notice hidden" role="status"></div>
+<div id="adminGateNotice" class="notice" style="display:none">هذه البوابة مخصصة للمديرين المعتمدين فقط.</div>
+<section id="authPanel" class="card hidden">
+ <h3>تسجيل الدخول أو إنشاء حساب</h3>
+ <div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
+ <div class="grid">
+  <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
+ </div>
+ <div id="signupFields" class="hidden">
+  <div class="signup-intro">
+   <span class="signup-step">إنشاء ملف مهني جديد</span>
+   <h3>تسجيل الكادر الطبي والإداري</h3>
+   <p>أدخل بياناتك بدقة حتى تتمكن إدارة الحميري من مراجعة ملفك ومطابقة مؤهلاتك مع فرص العمل المناسبة.</p>
+   <div class="signup-guidance"><span>١. البيانات الشخصية</span><span>٢. المؤهلات والخبرة</span><span>٣. الصورة الشخصية</span></div>
+   <p class="signup-privacy">🔒 بياناتك ووسائل الاتصال محفوظة لدى إدارة المنصة، ولا تُعرض مباشرة على جهات التوظيف.</p>
+  </div>
+  <div class="signup-group-title">البيانات الشخصية والمهنية</div>
+  <div class="grid">
+   <div><label>الاسم الكامل *</label><input id="fullName" autocomplete="name" placeholder="الاسم الرباعي"></div>
+   <div><label>رقم الهاتف مع مفتاح الدولة *</label><input id="phone" type="tel" placeholder="+967..."></div>
+   <div><label>نوع الكادر *</label><select id="professionalCategory"><option value="medical">كادر طبي</option><option value="administrative">كادر إداري</option><option value="other">مجال آخر</option></select></div>
+   <div><label>الدولة</label><input id="country" placeholder="اليمن"></div>
+   <div><label>المدينة</label><input id="city" placeholder="صنعاء"></div>
+   <div><label>التخصص الرئيسي</label><input id="specialty" placeholder="طب أسنان، تمريض، مختبرات..."></div>
+   <div><label>التخصص الدقيق</label><input id="subSpecialty" placeholder="اختياري"></div>
+   <div><label>المؤهل العلمي</label><select id="qualification"><option value="">اختر المؤهل</option><option>دبلوم</option><option>بكالوريوس</option><option>دبلوم عالٍ</option><option>ماجستير</option><option>دكتوراه</option><option>زمالة / بورد</option><option>أخرى</option></select></div>
+   <div><label>الجامعة / المعهد</label><input id="university" placeholder="اسم جهة التخرج"></div>
+   <div><label>سنة التخرج</label><input id="graduationYear" type="number" min="1950" max="2100" placeholder="2020"></div>
+   <div><label>سنوات الخبرة</label><input id="experienceYears" type="number" min="0" max="70" step="0.5" placeholder="مثال: 4"></div>
+   <div><label>رقم الترخيص المهني (إن وجد)</label><input id="licenseNumber" placeholder="لا يظهر للجهات"></div>
+   <div><label>دولة الترخيص</label><input id="licenseCountry" placeholder="الدولة"></div>
+   <div><label>تاريخ انتهاء الترخيص</label><input id="licenseExpiry" type="date"></div>
+   <div><label>اللغات</label><input id="languages" placeholder="العربية، الإنجليزية"></div>
+   <div><label>حالة التفرغ</label><select id="availabilityStatus"><option value="available">متاح للعمل</option><option value="employed">على رأس العمل</option><option value="not_available">غير متاح حالياً</option></select></div>
+  </div>
+  <label>نبذة مهنية مختصرة</label><textarea id="professionalBio" maxlength="1200" placeholder="اكتب نبذة عن خبراتك ومهاراتك المهنية"></textarea>
+  <div class="card" style="margin-top:12px"><h3>الصورة الشخصية</h3><p class="muted">التقاط بالكاميرا أو اختيار من المعرض/إدارة الملفات. JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت.</p><div class="row"><button type="button" id="signupCameraBtn">التقاط بالكاميرا</button><button type="button" class="secondary" id="signupGalleryBtn">اختيار صورة</button></div><input id="signupCameraInput" class="hidden" type="file" accept="image/*" capture="user"><input id="signupGalleryInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><span id="signupPhotoName" class="muted">لم يتم اختيار صورة بعد.</span></div>
+ </div>
+ <div class="row" style="margin-top:14px"><button id="loginBtn">تسجيل الدخول</button><button id="showSignupBtn" class="secondary">إنشاء حساب مرشح</button><button id="signupBtn" class="hidden">إنشاء الحساب</button></div>
+ <div style="margin-top:10px"><button type="button" id="resendConfirmationBtn" class="secondary">إعادة إرسال رسالة تأكيد البريد</button></div>
+ <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
+</section>
+<section id="jobsSection">
+ <div class="section-title"><h2>الوظائف المنشورة</h2><button class="secondary" id="refreshJobs">تحديث القائمة</button></div>
+ <div id="jobsList" class="grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
+</section>
+<section id="candidatePanel" class="hidden">
+ <div class="section-title"><h2>مساحة المرشح</h2><span id="candidateStatus" class="status"></span></div>
+ <div class="card">
+  <div class="section-title"><h3>ملفي المهني</h3><span class="status">بيانات خاصة بالإدارة</span></div>
+  <div class="grid">
+   <div><label>الصورة الشخصية</label><div class="row" style="align-items:center"><img id="profilePhotoPreview" alt="الصورة الشخصية" src="" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);background:#edf1f7"><div><button type="button" id="cameraPhotoBtn">التقاط صورة بالكاميرا</button><button type="button" class="secondary" id="galleryPhotoBtn" style="margin-top:8px">اختيار من الملفات / المعرض</button></div></div><input id="cameraPhotoInput" class="hidden" type="file" accept="image/*" capture="user"><input id="galleryPhotoInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"></div>
+   <div><label>الاسم الكامل</label><input id="editFullName"></div><div><label>رقم الهاتف</label><input id="editPhone" type="tel"></div>
+   <div><label>نوع الكادر</label><select id="editCategory"><option value="medical">طبي</option><option value="administrative">إداري</option><option value="other">أخرى</option></select></div>
+   <div><label>الدولة</label><input id="editCountry"></div><div><label>المدينة</label><input id="editCity"></div>
+   <div><label>التخصص الرئيسي</label><input id="editSpecialty"></div><div><label>التخصص الدقيق</label><input id="editSubSpecialty"></div>
+   <div><label>المؤهل العلمي</label><input id="editQualification"></div><div><label>الجامعة / المعهد</label><input id="editUniversity"></div>
+   <div><label>سنة التخرج</label><input id="editGraduationYear" type="number"></div><div><label>سنوات الخبرة</label><input id="editExperienceYears" type="number" min="0" max="70" step="0.5"></div>
+   <div><label>رقم الترخيص المهني</label><input id="editLicenseNumber"></div><div><label>دولة الترخيص</label><input id="editLicenseCountry"></div>
+   <div><label>انتهاء الترخيص</label><input id="editLicenseExpiry" type="date"></div><div><label>اللغات</label><input id="editLanguages"></div>
+   <div><label>حالة التفرغ</label><select id="editAvailability"><option value="available">متاح للعمل</option><option value="employed">على رأس العمل</option><option value="not_available">غير متاح حالياً</option></select></div>
+  </div>
+  <label>نبذة مهنية</label><textarea id="editBio" maxlength="1200"></textarea>
+  <button id="saveProfileBtn">حفظ الملف المهني</button>
+  <p class="muted">صورتك وسيرتك ومعلومات الاتصال لا تُعرض مباشرة على جهات التوظيف. التواصل يتم عبر الإدارة المركزية فقط.</p>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>التسجيل كمكتب توظيف شريك</h3><p class="muted">يعمل المكتب تحت إشراف الإدارة المركزية. لا يُسمح بالتواصل المباشر مع المرشحين أو المؤسسات.</p><div class="grid"><div><label>اسم المكتب *</label><input id="partnerOfficeName"></div><div><label>اسم المسؤول *</label><input id="partnerContact"></div><div><label>هاتف المكتب *</label><input id="partnerPhone"></div><div><label>البريد الرسمي *</label><input id="partnerEmail" type="email"></div><div><label>الدولة</label><input id="partnerCountry" value="اليمن"></div><div><label>المدينة</label><input id="partnerCity"></div><div><label>رقم الترخيص</label><input id="partnerLicense"></div><div><label>مناطق العمل</label><input id="partnerRegions" placeholder="اليمن، السعودية، الإمارات"></div></div><label>نبذة عن خبرة المكتب</label><textarea id="partnerExperience" maxlength="1500"></textarea><button id="submitPartnerRequest">إرسال طلب الشراكة</button><p id="partnerRequestStatus" class="muted"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلباتي</h3><button class="secondary" id="refreshApps">تحديث</button></div><div id="myApps" class="muted">لا توجد طلبات معروضة.</div></div>
+</section>
+<section id="agencyPanel" class="hidden"><div class="section-title"><h2>مساحة مكتب التوظيف الشريك</h2><span class="status">تحت إشراف الحميري</span></div><div class="card"><h3>حساب المكتب</h3><p>يخضع المكتب لإشراف الإدارة المركزية. لا يمكنه الاطلاع على بيانات المرشحين أو التواصل معهم مباشرة.</p><div id="agencyVerificationStatus" class="notice">جارٍ تحميل حالة المكتب…</div></div><div class="card" style="margin-top:16px"><h3>إرسال طلب نشر وظيفة</h3><p class="muted">يمكن للمكتب المعتمد إرسال تفاصيل الوظيفة للمراجعة. لا تُنشر تلقائياً؛ الإدارة المركزية تراجعها وتنشرها بعد الموافقة.</p><div class="grid"><div><label>المسمى الوظيفي *</label><input id="agencyJobTitle" maxlength="180"></div><div><label>التخصص</label><input id="agencyJobSpecialty"></div><div><label>الدولة</label><input id="agencyJobCountry" value="اليمن"></div><div><label>المدينة</label><input id="agencyJobCity"></div><div><label>نوع العمل</label><select id="agencyJobType"><option>دوام كامل</option><option>دوام جزئي</option><option>عقد</option><option>مناوبة</option></select></div><div><label>العملة</label><select id="agencyJobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option></select></div><div><label>الحد الأدنى للراتب</label><input id="agencyJobMin" type="number" min="0"></div><div><label>الحد الأعلى للراتب</label><input id="agencyJobMax" type="number" min="0"></div></div><label>وصف الوظيفة *</label><textarea id="agencyJobDescription" maxlength="6000"></textarea><label>المتطلبات</label><textarea id="agencyJobRequirements" maxlength="4000"></textarea><button id="submitAgencyJob">إرسال للإدارة للمراجعة</button><p id="agencyJobMessage" class="muted" aria-live="polite"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف المرسلة</h3><button class="secondary" id="refreshAgencyJobs">تحديث</button></div><div id="agencyJobHistory" class="muted">لا توجد بيانات محملة.</div></div><div class="card" style="margin-top:16px"><h3>مراسلة الإدارة المركزية</h3><p class="muted">هذه المراسلات خاصة بين مكتبك وإدارة الحميري فقط.</p><label>عنوان الرسالة</label><input id="partnerMessageSubject" maxlength="180"><label>تفاصيل الرسالة</label><textarea id="partnerMessageBody" maxlength="5000"></textarea><button id="sendPartnerMessage">إرسال للإدارة</button><p id="partnerMessageStatus" class="muted" aria-live="polite"></p><div class="section-title"><h3>مراسلات المكتب</h3><button class="secondary" id="refreshPartnerMessages">تحديث</button></div><div id="partnerMessages" class="muted">لا توجد مراسلات محملة.</div></div></section><section id="adminPanel" class="hidden">
+ <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
+ <div class="card ticker-admin-card"><div class="section-title"><h3>إدارة الشريط المتحرك</h3><button class="secondary" id="refreshAnnouncements">تحديث القائمة</button></div>
+ <p class="muted">أضف تنبيهات وإعلانات تظهر للزوار. يمكنك تعديل النص أو حذفه أو إيقاف عرضه مؤقتاً.</p>
+ <label>نص الإعلان</label><textarea id="announcementText" maxlength="300" placeholder="مثال: نعلن عن استقبال طلبات الكوادر الطبية..."></textarea>
+ <div class="row"><div><label>ترتيب العرض</label><input id="announcementOrder" type="number" value="0"></div><div style="display:flex;align-items:end;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="announcementActive" type="checkbox" checked style="width:auto"> نشط ويظهر للزوار</label></div></div>
+ <div class="row"><button id="saveAnnouncementBtn">حفظ الإعلان</button><button class="secondary hidden" id="cancelAnnouncementEdit">إلغاء التعديل</button></div><div id="announcementAdminList" class="muted">جارٍ تحميل الإعلانات…</div></div>
+ <div class="grid">
+  <div class="card"><h3>إضافة وظيفة</h3>
+   <label>المسمى الوظيفي</label><input id="jobTitle" placeholder="مثال: طبيب أسنان">
+   <div class="row"><div><label>الدولة</label><input id="jobCountry" placeholder="اليمن"></div><div><label>المدينة</label><input id="jobCity" placeholder="صنعاء"></div></div>
+   <label>التخصص</label><input id="jobSpecialty" placeholder="التخصص الطبي أو الإداري">
+   <label>نوع العمل</label><select id="jobType"><option value="دوام كامل">دوام كامل</option><option value="دوام جزئي">دوام جزئي</option><option value="عقد">عقد</option><option value="مناوبة">مناوبة</option></select>
+   <div class="row"><div><label>الحد الأدنى للراتب</label><input id="jobSalaryMin" type="number" min="0" placeholder="اختياري"></div><div><label>الحد الأعلى للراتب</label><input id="jobSalaryMax" type="number" min="0" placeholder="اختياري"></div><div><label>العملة</label><select id="jobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option><option value="KWD">دينار كويتي</option></select></div></div>
+   <label>آخر موعد للتقديم</label><input id="jobExpires" type="date">
+   <label>الوصف</label><textarea id="jobDescription" placeholder="تفاصيل الوظيفة"></textarea>
+   <label>المتطلبات</label><textarea id="jobRequirements" placeholder="المؤهلات والخبرة المطلوبة"></textarea>
+   <button id="addJobBtn">نشر الوظيفة</button>
+  </div>
+  <div class="card"><h3>إضافة جهة / مؤسسة</h3>
+   <label>اسم الجهة</label><input id="orgName" placeholder="اسم المستشفى أو المركز">
+   <div class="row"><div><label>نوع الجهة</label><select id="orgType"><option value="hospital">مستشفى</option><option value="clinic">عيادة</option><option value="medical_center">مركز طبي</option><option value="recruitment_office">مكتب توظيف</option><option value="other">أخرى</option></select></div><div><label>الدولة</label><input id="orgCountry" placeholder="اليمن"></div></div>
+   <label>المدينة</label><input id="orgCity" placeholder="المدينة">
+   <button id="addOrgBtn">حفظ الجهة كغير معتمدة</button>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>إحصائيات المنصة</h3><button class="secondary" id="refreshStatsBtn">تحديث الإحصائيات</button></div>
+  <div id="adminStats" class="grid"><div class="card muted">اضغط تحديث لعرض الإحصائيات.</div></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>إدارة الوظائف والإعلانات</h3><button class="secondary" id="adminJobsBtn">تحديث الوظائف</button></div>
+  <p class="muted">الشاغر = منشور، تحت الحجز = reserved، مشغول = occupied، مغلق = closed. يمكن تعديل الحالة أو حذف الإعلان من هنا.</p>
+  <div id="adminJobs" class="muted">اضغط تحديث لعرض جميع الوظائف.</div>
+ </div>
+ <div class="grid" style="margin-top:16px">
+  <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
+  <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><button class="secondary" id="adminUsersBtn">تحديث</button></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
+ <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>مراجعة الوظائف الواردة من المكاتب الشريكة</h3><button class="secondary" id="adminPartnerJobsBtn">تحديث الطلبات</button></div><div id="adminPartnerJobs" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>مراسلات مكاتب التوظيف الشريكة</h3><button class="secondary" id="refreshAdminPartnerMessages">تحديث المراسلات</button></div><div id="adminPartnerMessages" class="muted">اضغط تحديث لعرض المراسلات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>رسائل الإدارة</h3><button class="secondary" id="adminInboxBtn">تحديث</button></div><div id="adminInbox" class="muted">اضغط تحديث.</div></div>
+ <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>إنشاء ترشيح مجهول</h3><button class="secondary" id="refreshReferralChoices">تحديث القوائم</button></div>
+  <p class="muted">يجب أن تكون موافقة المرشح فعالة والجهة معتمدة. لا تكتب اسماً أو هاتفاً أو بريداً أو أي معلومة تكشف الهوية.</p>
+  <label>طلب التقديم</label><select id="refApplication"><option value="">اختر طلباً</option></select>
+  <label>الجهة المعتمدة</label><select id="refOrganization"><option value="">اختر جهة معتمدة</option></select>
+  <label>ملخص مهني مجهول</label><textarea id="refSummary" maxlength="2000" placeholder="التخصص والخبرة والمهارات فقط، دون بيانات تعريفية"></textarea>
+  <button id="createReferralBtn">إنشاء الترشيح المجهول</button>
+  <p id="referralResult" class="muted" aria-live="polite"></p>
+ </div>
+</section>
+<section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع الإدارة</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><p dir="ltr">772689391 — 736313495</p><p class="muted">لا تتواصل الجهات والمرشحون مباشرة عبر هذه الواجهة؛ تتم متابعة الطلبات من خلال الإدارة المركزية.</p></section>
+</main>
+<footer>© منصة الحميري الدولية للتوظيف الطبي والإداري</footer>
+<script>
+(() => {
+ const SUPABASE_URL = "https://ivjkcfeijykqnivyvhrp.supabase.co";
+ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
+ if(!window.supabase?.createClient){const d=document.getElementById("sessionDiagnostics");if(d){d.classList.remove("hidden");d.className="notice error";d.textContent="تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";}return;}
+ const { createClient } = window.supabase;
+ const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ let currentUser = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null;
+ const $ = id => document.getElementById(id);
+ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
+ function clearMsg(){ $("message").classList.add("hidden"); }
+ function show(id,on=true){ $(id).classList.toggle("hidden",!on); }
+ const authNavButton=document.getElementById("authBtn");
+ if(authNavButton) authNavButton.addEventListener("click",()=>{const panel=document.getElementById("authPanel");if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}});
+ function date(s){return s?new Date(s).toLocaleDateString("ar"): "—";}
+ function withTimeout(promise,ms,message){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})]).finally(()=>clearTimeout(timer));
+ }
+ async function loadJobs(){
+  const box=$("jobsList"); box.innerHTML='<div class="card muted">جارٍ تحميل الوظائف…</div>';
+  try{
+   const result=await withTimeout(db.from("jobs").select("*").eq("status","published").order("published_at",{ascending:false}),15000,"انتهت مهلة تحميل الوظائف");
+   if(result.error)throw result.error;
+   const data=result.data||[];
+   if(!data.length){box.innerHTML='<div class="card muted">لا توجد وظائف منشورة حالياً. تابعنا قريباً.</div>';return;}
+   box.innerHTML=data.map(j=>`<article class="job"><h3>${esc(j.title)}</h3><div><span class="tag">${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="tag">${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="tag">${esc(j.employment_type||"")}</span></div><p>${esc(j.description)}</p>${j.requirements?`<p class="muted"><b>المتطلبات:</b> ${esc(j.requirements)}</p>`:""}<p class="muted">تاريخ النشر: ${date(j.published_at||j.created_at)}</p><button data-apply="${j.id}">التقديم على الوظيفة</button></article>`).join("");
+   box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
+  }catch(error){
+   console.error("loadJobs:",error);
+   box.innerHTML='<div class="card muted">تعذر تحميل الوظائف الآن. تحقق من الاتصال ثم حاول مجدداً.<br><button type="button" id="retryJobsBtn">إعادة تحميل الوظائف</button></div>';
+   $("retryJobsBtn").onclick=loadJobs;
+  }
+ }
+
+ let editingAnnouncementId=null;
+ function updateRoyalClock(){
+  const now=new Date();
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Aden",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
+  const part=name=>Number(parts.find(x=>x.type===name)?.value||0);
+  const sec=part("second"),min=part("minute"),hr=part("hour");
+  $("clockSecond").style.transform="translateX(-50%) rotate("+(sec*6)+"deg)";
+  $("clockMinute").style.transform="translateX(-50%) rotate("+(min*6+sec*.1)+"deg)";
+  $("clockHour").style.transform="translateX(-50%) rotate("+((hr%12)*30+min*.5)+"deg)";
+  $("clockDigital").textContent=now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Aden"});
+  $("clockWeekday").textContent=now.toLocaleDateString("ar-YE",{weekday:"long",timeZone:"Asia/Aden"});
+  $("clockDate").textContent=now.toLocaleDateString("ar-YE",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Aden"});
+ }
+ async function loadAnnouncements(){
+  const {data,error}=await db.from("site_announcements").select("id,message,sort_order,is_active").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+  const track=$("tickerTrack");
+  if(error){track.innerHTML="<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>";if(isAdmin)$("announcementAdminList").textContent="تعذر تحميل الإعلانات: "+error.message;return;}
+  const active=(data||[]).filter(x=>x.is_active);
+  const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
+  track.innerHTML=messages+messages;
+  if(isAdmin)renderAnnouncementAdminList(data||[]);
+ }
+ function renderAnnouncementAdminList(rows){
+  const box=$("announcementAdminList");
+  if(!rows.length){box.textContent="لا توجد إعلانات محفوظة حتى الآن.";return;}
+  box.innerHTML=rows.map(x=>'<article class="job" style="margin-top:9px"><div class="row"><div><b>'+esc(x.message)+'</b><div class="muted">الترتيب: '+x.sort_order+' — '+(x.is_active?"ظاهر للزوار":"متوقف")+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" data-edit-announcement="'+x.id+'">تعديل</button><button class="secondary" data-toggle-announcement="'+x.id+'">'+(x.is_active?"إيقاف":"تفعيل")+'</button><button class="danger" data-delete-announcement="'+x.id+'">حذف</button></div></div></article>').join("");
+  box.querySelectorAll("[data-edit-announcement]").forEach(b=>b.onclick=()=>editAnnouncement(b.dataset.editAnnouncement,rows));
+  box.querySelectorAll("[data-toggle-announcement]").forEach(b=>b.onclick=()=>toggleAnnouncement(b.dataset.toggleAnnouncement,rows));
+  box.querySelectorAll("[data-delete-announcement]").forEach(b=>b.onclick=()=>deleteAnnouncement(b.dataset.deleteAnnouncement));
+ }
+ function editAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;editingAnnouncementId=id;$("announcementText").value=x.message;$("announcementOrder").value=x.sort_order;$("announcementActive").checked=x.is_active;$("saveAnnouncementBtn").textContent="حفظ التعديلات";$("cancelAnnouncementEdit").classList.remove("hidden");$("announcementText").scrollIntoView({behavior:"smooth",block:"center"});}
+ function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementText").value="";$("announcementOrder").value="0";$("announcementActive").checked=true;$("saveAnnouncementBtn").textContent="حفظ الإعلان";$("cancelAnnouncementEdit").classList.add("hidden");}
+ async function saveAnnouncement(){const message=$("announcementText").value.trim();if(message.length<2){msg("اكتب نص الإعلان أولاً.","error");return;}const payload={message,sort_order:Number($("announcementOrder").value)||0,is_active:$("announcementActive").checked,created_by:currentUser.id,updated_at:new Date().toISOString()};const query=editingAnnouncementId?db.from("site_announcements").update(payload).eq("id",editingAnnouncementId):db.from("site_announcements").insert(payload);const {error}=await query;if(error){msg("تعذر حفظ الإعلان: "+error.message,"error");return;}resetAnnouncementForm();msg("تم حفظ الإعلان وتحديث الشريط.","success");await loadAnnouncements();}
+ async function toggleAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;const {error}=await db.from("site_announcements").update({is_active:!x.is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تغيير حالة الإعلان: "+error.message,"error");return;}await loadAnnouncements();}
+ async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
+
+ async function refreshSession(session){
+  currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false;
+  let profileError=null;
+  if(currentUser){
+   const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),15000,"انتهت مهلة تحميل بيانات الحساب.");
+   profile=first.data; profileError=first.error;
+   if(profile&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
+    const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
+    const synced=await db.from("profiles").update(meta).eq("id",currentUser.id);
+    if(!synced.error){const again=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();profile=again.data;profileError=again.error;}
+   }
+   isAdmin=profile?.role==="admin"&&profile?.account_status==="active"; isAgency=profile?.role==="agency"&&profile?.account_status==="active";
+   if(document.body.classList.contains("admin-route")){const panel=$("adminPanel");if(panel)panel.classList.toggle("admin-authorized",isAdmin);if(!isAdmin){show("authPanel",true);const gate=$("adminGateNotice");if(gate)gate.textContent="هذه البوابة مخصصة للمديرين المعتمدين فقط. سجّل الدخول بحساب مدير للوصول.";}else{show("authPanel",false);}}
+   if(profile&&!isAdmin){fillProfileForm();loadProfilePhoto();}
+  }
+  const diagnostic=$("sessionDiagnostics");
+  if(!currentUser){
+   diagnostic.className="notice";
+   diagnostic.textContent="لم يتم تسجيل الدخول حالياً. يمكنك تسجيل الدخول من الزر أعلى الصفحة.";
+   diagnostic.classList.remove("hidden");
+  }else if(profileError){
+   diagnostic.className="notice error";
+   diagnostic.textContent="تم التحقق من جلسة الدخول، لكن تعذر تحميل بيانات الحساب: "+profileError.message;
+   diagnostic.classList.remove("hidden");
+  }else{
+   diagnostic.className="notice "+(isAdmin?"success":"notice");
+   diagnostic.textContent=isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":(isAgency?"تم التحقق من حساب المكتب.":"تم تسجيل الدخول بنجاح.");
+   diagnostic.classList.remove("hidden");
+  }
+  $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.remove("hidden");
+  $("dashBtn").classList.toggle("hidden",!currentUser);
+  show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin);
+  if(isAdmin)loadAnnouncements();
+  if(currentUser&&!isAdmin&&!isAgency){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
+  if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin){adminStats();adminJobs();}
+ }
+ function fillProfileForm(){
+  const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
+  for(const [id,key] of Object.entries(map)){const el=$(id);if(!el)continue;let v=profile?.[key]??"";if(key==="languages"&&Array.isArray(v))v=v.join("، ");el.value=v;}
+ }
+ async function loadProfilePhoto(){
+  if(!profile?.profile_photo_path){$("profilePhotoPreview").src="";return;}
+  const {data,error}=await db.storage.from("candidate-photos").createSignedUrl(profile.profile_photo_path,3600);
+  if(!error&&data?.signedUrl)$("profilePhotoPreview").src=data.signedUrl;
+ }
+ async function saveProfile(){
+  const fields={full_name:$("editFullName").value.trim(),phone:$("editPhone").value.trim(),professional_category:$("editCategory").value,country:$("editCountry").value.trim(),city:$("editCity").value.trim(),specialty:$("editSpecialty").value.trim(),sub_specialty:$("editSubSpecialty").value.trim(),qualification:$("editQualification").value.trim(),university:$("editUniversity").value.trim(),graduation_year:$("editGraduationYear").value?Number($("editGraduationYear").value):null,experience_years:$("editExperienceYears").value?Number($("editExperienceYears").value):null,license_number:$("editLicenseNumber").value.trim(),license_country:$("editLicenseCountry").value.trim(),license_expiry:$("editLicenseExpiry").value||null,languages:$("editLanguages").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),availability_status:$("editAvailability").value,professional_bio:$("editBio").value.trim()};
+  if(!fields.full_name||!fields.phone){msg("الاسم ورقم الهاتف مطلوبان.","error");return;}
+  const {error}=await db.from("profiles").update(fields).eq("id",currentUser.id);
+  if(error){msg("تعذر حفظ الملف المهني: "+error.message,"error");return;}
+  profile={...profile,...fields};msg("تم حفظ ملفك المهني بنجاح.","success");
+ }
+ async function uploadProfilePhoto(file){
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){msg("الصيغ المقبولة JPG وPNG وWEBP.","error");return;}
+  if(file.size>5*1024*1024){msg("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.","error");return;}
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=currentUser.id+"/profile-"+crypto.randomUUID()+"."+ext;
+  const up=await db.storage.from("candidate-photos").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error){msg("تعذر رفع الصورة: "+up.error.message,"error");return;}
+  const old=profile?.profile_photo_path;
+  const saved=await db.from("profiles").update({profile_photo_path:path}).eq("id",currentUser.id);
+  if(saved.error){await db.storage.from("candidate-photos").remove([path]);msg("تعذر حفظ رابط الصورة في الملف: "+saved.error.message,"error");return;}
+  profile.profile_photo_path=path;await loadProfilePhoto();
+  if(old)await db.storage.from("candidate-photos").remove([old]);
+  msg("تم تحديث الصورة الشخصية.","success");
+ }
+ async function apply(jobId){
+  if(!currentUser){show("authPanel");msg("سجّل الدخول أولاً حتى تتمكن من التقديم.");return;}
+  if(isAdmin){msg("حساب الإدارة لا يقدّم على الوظائف.");return;}
+  if(profile?.role!=="candidate"||profile?.account_status!=="active"){msg("حسابك بانتظار اعتماد الإدارة. يمكنك تسجيل الدخول ومتابعة حالة الحساب.");return;}
+  const fileInput=document.createElement("input");fileInput.type="file";fileInput.accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  fileInput.onchange=async()=>{
+   const file=fileInput.files?.[0]; if(!file)return;
+   if(file.size>10*1024*1024){msg("حجم السيرة الذاتية يجب ألا يتجاوز 10 ميغابايت.","error");return;}
+   const ext=(file.name.split(".").pop()||"pdf").toLowerCase(); if(!["pdf","doc","docx"].includes(ext)){msg("الصيغ المقبولة PDF أو DOC أو DOCX.","error");return;}
+   msg("جارٍ رفع السيرة الذاتية…");
+   const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+   const up=await db.storage.from("candidate-cvs").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+   if(up.error){msg("تعذر رفع الملف: "+up.error.message,"error");return;}
+   const ins=await db.from("applications").insert({candidate_id:currentUser.id,job_id:jobId,cv_object_path:path,cover_note:"تم التقديم عبر منصة الحميري"}).select("id").single();
+   if(ins.error){msg("تم رفع السيرة لكن تعذر تسجيل الطلب: "+ins.error.message,"error");return;}
+   msg("تم استلام طلبك. تواصل الإدارة معك لمتابعة الخطوات التالية.","success");loadMyApps();
+  };fileInput.click();
+ }
+ async function loadMyApps(){
+  const {data,error}=await db.from("applications").select("id,status,submitted_at,job_id,jobs(title)").order("submitted_at",{ascending:false});
+  if(error){$("myApps").textContent="تعذر تحميل الطلبات.";return;}
+  $("myApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>الحالة</th><th>تاريخ التقديم</th><th>موافقة الترشيح</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"وظيفة")}</td><td>${esc(a.status)}</td><td>${date(a.submitted_at)}</td><td><button class="secondary" data-consent="${a.id}">الموافقة على الترشيح المجهول</button></td></tr>`).join("")}</table>`:"لا توجد طلبات حتى الآن.";
+  $("myApps").querySelectorAll("[data-consent]").forEach(b=>b.onclick=async()=>{
+   if(!confirm("أوافق على إحالة طلبي إلى جهة مناسبة بملخص مهني لا يكشف اسمي أو بيانات اتصالي في مرحلة الترشيح الأولي."))return;
+   const {error}=await db.from("candidate_referral_consents").insert({application_id:b.dataset.consent,candidate_id:currentUser.id,consent_text_version:"v1"});
+   if(error){msg("تعذر حفظ الموافقة: "+error.message,"error");return;} msg("تم تسجيل موافقتك على الترشيح المجهول.","success");b.disabled=true;b.textContent="تمت الموافقة";
+  });
+ }
+ async function resendConfirmation(){
+  clearMsg();const email=$("email").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني نفسه الذي استخدمته عند إنشاء الحساب.","error");$("email").focus();return;}
+  const button=$("resendConfirmationBtn");button.disabled=true;button.textContent="جارٍ إرسال الطلب…";
+  try{
+   const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app"}});
+   if(error)throw error;
+   msg("إذا كان هذا البريد مسجلاً ولم يُؤكَّد بعد، فستصلك رسالة تأكيد جديدة. انتظر قليلاً ثم افحص الوارد وSpam.","success");
+  }catch(error){msg("تعذر طلب إعادة الإرسال الآن. انتظر قليلاً ثم حاول مرة أخرى.","error");console.warn("resend confirmation:",error.message);}
+  finally{button.disabled=false;button.textContent="إعادة إرسال رسالة تأكيد البريد";}
+ }
+ async function login(){
+  clearMsg();const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password){msg("أدخل البريد الإلكتروني وكلمة المرور.","error");return;}
+  const button=$("loginBtn");button.disabled=true;button.textContent="جارٍ تسجيل الدخول…";
+  try{
+   const {data,error}=await withTimeout(db.auth.signInWithPassword({email,password}),15000,"انتهت مهلة تسجيل الدخول. تحقق من الاتصال ثم حاول مجدداً.");
+   if(error)throw error;
+   if(!data?.session?.user)throw new Error("تم قبول الطلب لكن لم تُستلم جلسة دخول. أعد المحاولة.");
+   await refreshSession(data.session);
+   if(document.body.classList.contains("admin-route")&&!isAdmin){show("authPanel",true);msg("هذا الرابط مخصص للمديرين المعتمدين فقط. لا يملك هذا الحساب صلاحية الدخول.","error");return;}
+   show("authPanel",false);
+   if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);
+   msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
+   if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+   else if(isAgency){$("agencyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+   else{$("candidatePanel").scrollIntoView({behavior:"smooth",block:"start"});}
+  }catch(error){msg("تعذر تسجيل الدخول: "+(error?.message||"تحقق من البيانات والاتصال."),"error");}
+  finally{button.disabled=false;button.textContent="دخول الحساب";}
+ }
+ function registrationData(){
+  return {
+   full_name:$("fullName").value.trim(),phone:$("phone").value.trim(),
+   professional_category:$("professionalCategory").value,country:$("country").value.trim(),city:$("city").value.trim(),
+   specialty:$("specialty").value.trim(),sub_specialty:$("subSpecialty").value.trim(),qualification:$("qualification").value,
+   university:$("university").value.trim(),graduation_year:$("graduationYear").value?Number($("graduationYear").value):null,
+   experience_years:$("experienceYears").value?Number($("experienceYears").value):null,license_number:$("licenseNumber").value.trim(),
+   license_country:$("licenseCountry").value.trim(),license_expiry:$("licenseExpiry").value||null,
+   languages:$("languages").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),
+   availability_status:$("availabilityStatus").value,professional_bio:$("professionalBio").value.trim()
+  };
+ }
+ async function syncSignupMetadata(){
+  if(!currentUser||profile?.professional_category)return;
+  const m=currentUser.user_metadata||{};
+  if(m.registration_profile_version!=="v1")return;
+  const fields={...m};delete fields.registration_profile_version;
+  const {error}=await db.from("profiles").update(fields).eq("id",currentUser.id);
+  if(error){console.warn("Profile metadata sync:",error.message);return;}
+ }
+ async function signup(){
+  const email=$("email").value.trim(),password=$("password").value,fields=registrationData();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً لاستلام رسالة تأكيد الحساب.","error");$("email").focus();return;}
+  if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");$("password").focus();return;}
+  if(!fields.full_name||!fields.phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}
+  if(fields.phone.replace(/\D/g,"").length<7){msg("تحقق من رقم الهاتف وأدخله مع مفتاح الدولة إن أمكن.","error");$("phone").focus();return;}
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:{...fields,registration_profile_version:"v1"}}});
+  if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
+  if(data.user && data.session){
+   currentUser=data.user;
+   const saved=await db.from("profiles").update(fields).eq("id",data.user.id);
+   if(saved.error){msg("تم إنشاء الحساب، لكن تعذر حفظ الملف المهني: "+saved.error.message,"error");return;}
+   await refreshSession();show("authPanel",false);
+  }
+  if(data.session&&pendingSignupPhoto)await uploadProfilePhoto(pendingSignupPhoto);
+  msg(data.session?"تم إنشاء الحساب وحفظ بياناتك وصورتك الشخصية. الحساب بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول؛ ستُستكمل بياناتك المهنية. إذا لم تُرفع الصورة، اخترها مجدداً بعد الدخول.","success");
+ }
+ async function addJob(){
+  const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
+  if(!title||!description){msg("أدخل المسمى والوصف على الأقل.","error");return;}
+  if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الحد الأعلى.","error");return;}
+  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
+  if(error){msg("تعذر نشر الوظيفة: "+error.message,"error");return;}
+  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobSalaryMin","jobSalaryMax","jobExpires"].forEach(id=>$(id).value="");loadJobs();adminJobs();adminStats();
+ }
+ async function addOrg(){
+  const name=$("orgName").value.trim();if(!name){msg("أدخل اسم الجهة.","error");return;}
+  const {error}=await db.from("organizations").insert({name,organization_type:$("orgType").value,country:$("orgCountry").value.trim()||null,city:$("orgCity").value.trim()||null,verification_status:"pending"});
+  if(error){msg("تعذر حفظ الجهة: "+error.message,"error");return;}
+  msg("تم حفظ الجهة بحالة غير معتمدة. لا يمكن إحالة مرشحين إليها قبل اعتمادها.","success");$("orgName").value="";
+ }
+ async function adminUsers(){
+  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,account_status,created_at,professional_category,specialty,qualification,experience_years,country,city,profile_photo_path").eq("role","candidate").order("created_at",{ascending:false});
+  if(error){$("adminUsers").textContent="تعذر تحميل الحسابات: "+error.message;return;}
+  const rows=await Promise.all((data||[]).map(async p=>{let photo="";if(p.profile_photo_path){const s=await db.storage.from("candidate-photos").createSignedUrl(p.profile_photo_path,1800);if(!s.error)photo=s.data.signedUrl;}return {...p,photo};}));
+  $("adminUsers").innerHTML=rows.length?'<div style="overflow-x:auto"><table><tr><th>الصورة</th><th>الاسم والتواصل</th><th>التصنيف والتخصص</th><th>المؤهل والخبرة</th><th>الموقع</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(p=>'<tr><td>'+(p.photo?'<img src="'+p.photo+'" alt="صورة المرشح" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':'—')+'</td><td>'+esc(p.full_name||"—")+'<br><span class="muted">'+esc(p.phone||"—")+'</span></td><td>'+esc(p.professional_category||"—")+'<br>'+esc(p.specialty||"—")+'</td><td>'+esc(p.qualification||"—")+'<br>'+esc(p.experience_years??"—")+' سنة</td><td>'+esc([p.city,p.country].filter(Boolean).join("، ")||"—")+'</td><td>'+esc(p.account_status)+'</td><td><button data-user="'+p.id+'" data-state="'+(p.account_status==="active"?"pending":"active")+'">'+(p.account_status==="active"?"تعليق":"تفعيل")+'</button></td></tr>').join("")+'</table></div>':"لا توجد حسابات مرشحين.";
+  $("adminUsers").querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
+   const {error}=await db.from("profiles").update({account_status:b.dataset.state}).eq("id",b.dataset.user);
+   if(error){msg("تعذر تحديث الحساب: "+error.message,"error");return;}adminUsers();
+  });
+ }
+ async function adminJobs(){
+  const box=$("adminJobs");box.textContent="جارٍ تحميل الوظائف…";
+  const {data,error}=await db.from("jobs").select("id,title,specialty,country,city,status,employment_type,salary_min,salary_max,currency,expires_at,created_at").order("created_at",{ascending:false});
+  if(error){box.textContent="تعذر تحميل الوظائف: "+error.message;return;}
+  if(!data?.length){box.textContent="لا توجد إعلانات حتى الآن.";return;}
+  const labels={draft:"مسودة",published:"شاغر / منشور",reserved:"تحت الحجز",occupied:"مشغول",closed:"مغلق"};
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الإعلان</th><th>الموقع</th><th>الراتب</th><th>الحالة</th><th>آخر موعد</th><th>الإجراء</th></tr>'+data.map(j=>'<tr><td><strong>'+esc(j.title)+'</strong><br><span class="muted">'+esc(j.specialty||"")+' · '+esc(j.employment_type||"")+'</span></td><td>'+esc([j.city,j.country].filter(Boolean).join("، ")||"—")+'</td><td>'+((j.salary_min||j.salary_max)?esc(j.salary_min??"—")+" - "+esc(j.salary_max??"—")+" "+esc(j.currency||""):"غير محدد")+'</td><td><select data-jobstatus="'+j.id+'"><option value="draft" '+(j.status==="draft"?"selected":"")+'>مسودة</option><option value="published" '+(j.status==="published"?"selected":"")+'>شاغر / منشور</option><option value="reserved" '+(j.status==="reserved"?"selected":"")+'>تحت الحجز</option><option value="occupied" '+(j.status==="occupied"?"selected":"")+'>مشغول</option><option value="closed" '+(j.status==="closed"?"selected":"")+'>مغلق</option></select><div class="muted">'+esc(labels[j.status]||j.status)+'</div></td><td>'+date(j.expires_at)+'</td><td><button class="secondary" data-editjob="'+j.id+'">تعديل الإعلان</button><button class="secondary" data-savejob="'+j.id+'" style="margin-top:5px">حفظ الحالة</button><button class="danger" data-deletejob="'+j.id+'" style="margin-top:5px">حذف</button></td></tr>').join("")+'</table></div><div id="jobEditor" class="card hidden" style="margin-top:14px"><h3>تعديل الإعلان</h3><input id="editJobId" type="hidden"><label>المسمى الوظيفي</label><input id="editJobTitle"><div class="row"><div><label>الدولة</label><input id="editJobCountry"></div><div><label>المدينة</label><input id="editJobCity"></div></div><label>التخصص</label><input id="editJobSpecialty"><label>نوع العمل</label><select id="editJobType"><option>دوام كامل</option><option>دوام جزئي</option><option>عقد</option><option>مناوبة</option></select><div class="row"><div><label>الراتب الأدنى</label><input id="editJobSalaryMin" type="number" min="0"></div><div><label>الراتب الأعلى</label><input id="editJobSalaryMax" type="number" min="0"></div><div><label>العملة</label><select id="editJobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option><option value="KWD">دينار كويتي</option></select></div></div><label>آخر موعد للتقديم</label><input id="editJobExpires" type="date"><label>الوصف</label><textarea id="editJobDescription"></textarea><label>المتطلبات</label><textarea id="editJobRequirements"></textarea><div class="row"><button id="saveJobEdit">حفظ التعديلات</button><button class="secondary" id="cancelJobEdit">إلغاء</button></div></div>';
+  box.querySelectorAll("[data-editjob]").forEach(btn=>btn.onclick=()=>{
+   const j=data.find(x=>x.id===btn.dataset.editjob);if(!j)return;
+   $("editJobId").value=j.id;$("editJobTitle").value=j.title||"";$("editJobCountry").value=j.country||"";$("editJobCity").value=j.city||"";$("editJobSpecialty").value=j.specialty||"";$("editJobType").value=j.employment_type||"دوام كامل";$("editJobSalaryMin").value=j.salary_min??"";$("editJobSalaryMax").value=j.salary_max??"";$("editJobCurrency").value=j.currency||"ر.ي";$("editJobExpires").value=j.expires_at?new Date(j.expires_at).toISOString().slice(0,10):"";$("editJobDescription").value=j.description||"";$("editJobRequirements").value=j.requirements||"";
+   $("jobEditor").classList.remove("hidden");$("jobEditor").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  $("cancelJobEdit").onclick=()=>$("jobEditor").classList.add("hidden");
+  $("saveJobEdit").onclick=async()=>{
+   const id=$("editJobId").value,min=$("editJobSalaryMin").value,max=$("editJobSalaryMax").value;
+   if(!$("editJobTitle").value.trim()||!$("editJobDescription").value.trim()){msg("المسمى والوصف مطلوبان.","error");return;}
+   if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الأعلى.","error");return;}
+   const changes={title:$("editJobTitle").value.trim(),country:$("editJobCountry").value.trim()||null,city:$("editJobCity").value.trim()||null,specialty:$("editJobSpecialty").value.trim()||null,employment_type:$("editJobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("editJobCurrency").value,expires_at:$("editJobExpires").value?new Date($("editJobExpires").value+"T23:59:59").toISOString():null,description:$("editJobDescription").value.trim(),requirements:$("editJobRequirements").value.trim()||null};
+   $("saveJobEdit").disabled=true;const {error}=await db.from("jobs").update(changes).eq("id",id);$("saveJobEdit").disabled=false;
+   if(error){msg("تعذر حفظ تعديلات الإعلان: "+error.message,"error");return;}
+   msg("تم حفظ تعديلات الإعلان.","success");adminJobs();adminStats();loadJobs();
+  };
+  box.querySelectorAll("[data-savejob]").forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.savejob,status=box.querySelector('[data-jobstatus="'+id+'"]').value;
+   btn.disabled=true;
+   const {error}=await db.from("jobs").update({status,published_at:status==="published"?new Date().toISOString():undefined}).eq("id",id);
+   btn.disabled=false;
+   if(error){msg("تعذر تحديث الوظيفة: "+error.message,"error");return;}
+   msg("تم تحديث حالة الوظيفة.","success");adminJobs();adminStats();loadJobs();
+  });
+  box.querySelectorAll("[data-deletejob]").forEach(btn=>btn.onclick=async()=>{
+   if(!confirm("هل أنت متأكد من حذف الإعلان؟ لا يمكن التراجع عن الحذف."))return;
+   btn.disabled=true;const {error}=await db.from("jobs").delete().eq("id",btn.dataset.deletejob);btn.disabled=false;
+   if(error){msg("تعذر حذف الإعلان. قد يكون مرتبطاً بطلبات تقديم: "+error.message,"error");return;}
+   msg("تم حذف الإعلان.","success");adminJobs();adminStats();loadJobs();
+  });
+ }
+ async function adminStats(){
+  const box=$("adminStats");box.innerHTML='<div class="card muted">جارٍ حساب الإحصائيات…</div>';
+  const [jobs,apps,users,orgs,refs]=await Promise.all([
+   db.from("jobs").select("id,status",{count:"exact"}),
+   db.from("applications").select("id",{count:"exact",head:true}),
+   db.from("profiles").select("id",{count:"exact",head:true}).eq("role","candidate"),
+   db.from("organizations").select("id,verification_status",{count:"exact"}),
+   db.from("blind_referrals").select("id",{count:"exact",head:true})
+  ]);
+  const errors=[jobs,apps,users,orgs,refs].filter(x=>x.error);
+  if(errors.length){box.textContent="تعذر تحميل بعض الإحصائيات: "+errors.map(x=>x.error.message).join(" | ");return;}
+  const jobRows=jobs.data||[],count=(s)=>jobRows.filter(x=>x.status===s).length;
+  const cards=[["إجمالي الوظائف",jobs.count??jobRows.length],["وظائف شاغرة",count("published")],["تحت الحجز",count("reserved")],["مشغولة",count("occupied")],["طلبات التقديم",apps.count??0],["ملفات المرشحين",users.count??0],["الجهات المسجلة",orgs.count??0],["الترشيحات المجهولة",refs.count??0]];
+  box.innerHTML=cards.map(([label,value])=>'<div class="card" style="text-align:center"><div class="muted">'+label+'</div><div style="font-size:28px;font-weight:bold;color:var(--blue)">'+value+'</div></div>').join("");
+ }
+ async function adminOrganizations(){
+  const box=$("adminOrganizations");box.textContent="جارٍ تحميل الجهات…";
+  const {data,error}=await db.from("organizations").select("id,name,organization_type,country,city,verification_status,internal_notes,created_at").order("created_at",{ascending:false});
+  if(error){box.textContent="تعذر تحميل الجهات: "+error.message;return;}
+  if(!data?.length){box.textContent="لا توجد جهات مسجلة حتى الآن.";return;}
+  const typeName={hospital:"مستشفى",clinic:"عيادة",medical_center:"مركز طبي",company:"شركة",recruitment_office:"مكتب توظيف",other:"أخرى"};
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>اسم الجهة</th><th>النوع والموقع</th><th>الحالة الحالية</th><th>ملاحظات داخلية</th><th>حفظ الحالة</th></tr>'+data.map(o=>'<tr><td>'+esc(o.name)+'</td><td>'+esc(typeName[o.organization_type]||o.organization_type)+'<br>'+esc([o.city,o.country].filter(Boolean).join("، "))+'</td><td>'+esc(o.verification_status)+'</td><td><input data-notes="'+o.id+'" value="'+esc(o.internal_notes||"")+'" placeholder="ملاحظات للإدارة فقط"></td><td><select data-orgstatus="'+o.id+'"><option value="pending" '+(o.verification_status==="pending"?"selected":"")+'>قيد المراجعة</option><option value="verified" '+(o.verification_status==="verified"?"selected":"")+'>معتمدة</option><option value="rejected" '+(o.verification_status==="rejected"?"selected":"")+'>مرفوضة</option><option value="suspended" '+(o.verification_status==="suspended"?"selected":"")+'>موقوفة</option></select><button class="secondary" data-saveorg="'+o.id+'" style="margin-top:6px">حفظ</button></td></tr>').join("")+'</table></div>';
+  box.querySelectorAll("[data-saveorg]").forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.saveorg,status=box.querySelector('[data-orgstatus="'+id+'"]').value,notes=box.querySelector('[data-notes="'+id+'"]').value.trim();
+   if(!confirm("تأكيد تحديث حالة الجهة؟"))return;
+   btn.disabled=true;
+   const {error}=await db.from("organizations").update({verification_status:status,internal_notes:notes}).eq("id",id);
+   btn.disabled=false;
+   if(error){msg("تعذر تحديث الجهة: "+error.message,"error");return;}
+   msg(status==="verified"?"تم اعتماد الجهة. أصبحت مؤهلة للترشيحات المجهولة.":"تم تحديث حالة الجهة.","success");adminOrganizations();loadReferralChoices();
+  });
+ }
+ async function adminApps(){
+  const {data,error}=await db.from("applications").select("id,status,submitted_at,candidate_id,job_id,jobs(title)").order("submitted_at",{ascending:false});
+  if(error){$("adminApps").textContent="تعذر تحميل الطلبات.";return;}
+  $("adminApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td>${esc(a.status)}</td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table>`:"لا توجد طلبات.";
+ }
+ async function loadReferralChoices(){
+  const app=$("refApplication"),org=$("refOrganization");
+  app.innerHTML='<option value="">جارٍ تحميل الطلبات…</option>';
+  org.innerHTML='<option value="">جارٍ تحميل الجهات…</option>';
+  const [a,o]=await Promise.all([
+   db.from("applications").select("id,status,submitted_at,jobs(title)").order("submitted_at",{ascending:false}),
+   db.from("organizations").select("id,name").eq("verification_status","verified").order("name")
+  ]);
+  if(a.error){app.innerHTML='<option value="">تعذر تحميل الطلبات</option>';msg("تعذر تحميل الطلبات: "+a.error.message,"error");}
+  else app.innerHTML='<option value="">اختر طلباً</option>'+(a.data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.jobs?.title||"وظيفة")} — ${esc(x.id.slice(0,8))} — ${esc(x.status)}</option>`).join("");
+  if(o.error){org.innerHTML='<option value="">تعذر تحميل الجهات</option>';msg("تعذر تحميل الجهات: "+o.error.message,"error");}
+  else org.innerHTML='<option value="">اختر جهة معتمدة</option>'+(o.data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+ }
+ async function createBlindReferral(){
+  const application_id=$("refApplication").value,organization_id=$("refOrganization").value,anonymized_summary=$("refSummary").value.trim();
+  if(!application_id||!organization_id||anonymized_summary.length<20){msg("اختر الطلب والجهة واكتب ملخصاً مهنياً لا يقل عن 20 حرفاً.","error");return;}
+  if(!confirm("تأكيد أن الملخص لا يتضمن الاسم أو الهاتف أو البريد أو بيانات تكشف الهوية؟"))return;
+  $("createReferralBtn").disabled=true;$("referralResult").textContent="جارٍ التحقق من الموافقة واعتماد الجهة…";
+  try{
+   const {data,error}=await db.functions.invoke("admin-create-blind-referral",{body:{application_id,organization_id,anonymized_summary}});
+   if(error)throw error;
+   $("referralResult").textContent="نجح إنشاء الترشيح المجهول: "+(data?.anonymous_code||data?.referral?.anonymous_code||"تم بنجاح")+".";
+   $("refSummary").value="";
+  }catch(e){$("referralResult").textContent="لم يتم إنشاء الترشيح: "+(e?.message||"خطأ غير معروف");}
+  finally{$("createReferralBtn").disabled=false;}
+ }
+async function submitPartnerRequest(){const office_name=$("partnerOfficeName").value.trim(),contact_person=$("partnerContact").value.trim(),phone=$("partnerPhone").value.trim(),email=$("partnerEmail").value.trim();if(!office_name||!contact_person||!phone||!email){msg("أكمل الحقول الأساسية لطلب الشراكة.","error");return;}const old=await db.from("partner_office_requests").select("id,status").eq("user_id",currentUser.id).in("status",["pending","approved"]).maybeSingle();if(old.error){msg(old.error.message,"error");return;}if(old.data){$("partnerRequestStatus").textContent="لديك طلب سابق: "+old.data.status;return;}const {error}=await db.from("partner_office_requests").insert({user_id:currentUser.id,office_name,contact_person,phone,email,country:$("partnerCountry").value.trim()||null,city:$("partnerCity").value.trim()||null,license_number:$("partnerLicense").value.trim()||null,service_regions:$("partnerRegions").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:$("partnerExperience").value.trim()||null});if(error){msg("تعذر إرسال الطلب: "+error.message,"error");return;}$("partnerRequestStatus").textContent="تم استلام طلبك، وهو قيد مراجعة الإدارة المركزية.";msg("تم إرسال طلب الشراكة.","success");}
+async function adminPartnerRequests(){const box=$("adminPartnerRequests");box.textContent="جارٍ تحميل الطلبات…";const {data,error}=await db.from("partner_office_requests").select("*").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}if(!data?.length){box.textContent="لا توجد طلبات حتى الآن.";return;}box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب والمسؤول</th><th>التواصل والموقع</th><th>الترخيص والخبرة</th><th>الحالة</th><th>القرار</th></tr>'+data.map(r=>'<tr><td>'+esc(r.office_name)+'<br>'+esc(r.contact_person)+'</td><td>'+esc(r.email)+'<br>'+esc(r.phone)+'<br>'+esc([r.city,r.country].filter(Boolean).join("، "))+'</td><td>'+esc(r.license_number||"—")+'<br>'+esc(r.experience_summary||"—")+'</td><td>'+esc(r.status)+'</td><td>'+(r.status==="pending"?'<button data-approve="'+r.id+'">قبول مبدئي</button> <button class="danger" data-reject="'+r.id+'">رفض</button>':"—")+'</td></tr>').join("")+'</table></div>';box.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approvePartnerRequest(b.dataset.approve));box.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>rejectPartnerRequest(b.dataset.reject));}
+async function approvePartnerRequest(id){if(!confirm("قبول المكتب مبدئياً؟ سيظل بانتظار التحقق من الترخيص قبل الترشيح."))return;const {data:r,error}=await db.from("partner_office_requests").select("*").eq("id",id).single();if(error||!r){msg("تعذر تحميل الطلب.","error");return;}const old=await db.from("organizations").select("id").eq("owner_user_id",r.user_id).eq("organization_type","recruitment_office").maybeSingle();if(old.error){msg(old.error.message,"error");return;}if(!old.data){const made=await db.from("organizations").insert({owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending",internal_notes:"مقبول مبدئياً؛ يلزم التحقق من الترخيص والوثائق."});if(made.error){msg("تعذر إنشاء سجل المكتب: "+made.error.message,"error");return;}}const p=await db.from("profiles").update({role:"agency",account_status:"active",full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}).eq("id",r.user_id);if(p.error){msg("تعذر تفعيل حساب الشريك: "+p.error.message,"error");return;}const u=await db.from("partner_office_requests").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(u.error){msg("تم إنشاء الحساب لكن تعذر تحديث الطلب: "+u.error.message,"error");return;}msg("تم قبول المكتب مبدئياً. اعتمد الجهة بعد فحص وثائقها.","success");adminPartnerRequests();adminOrganizations();}
+async function rejectPartnerRequest(id){if(!confirm("تأكيد رفض طلب الشراكة؟"))return;const {error}=await db.from("partner_office_requests").update({status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error){msg(error.message,"error");return;}adminPartnerRequests();}
+async function loadAgencyStatus(){const box=$("agencyVerificationStatus");const {data,error}=await db.from("organizations").select("name,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error){box.textContent="تعذر تحميل حالة المكتب: "+error.message;return;}if(!data){box.textContent="لا يوجد سجل مكتب مرتبط بهذا الحساب. تواصل مع الإدارة.";return;}const state={pending:"بانتظار التحقق من الوثائق",verified:"المكتب معتمد",rejected:"الاعتماد مرفوض",suspended:"الاعتماد موقوف"};box.textContent="المكتب: "+data.name+" — "+(state[data.verification_status]||data.verification_status);}
+
+ async function submitAgencyJob(){const title=$("agencyJobTitle").value.trim(),description=$("agencyJobDescription").value.trim(),min=$("agencyJobMin").value,max=$("agencyJobMax").value;if(!title||!description){msg("أدخل المسمى والوصف.","error");return;}if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى أكبر من الأعلى.","error");return;}const org=await db.from("organizations").select("id,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(org.error||!org.data||org.data.verification_status!=="verified"){msg("يجب اعتماد المكتب من الإدارة قبل إرسال طلبات الوظائف.","error");return;}const {error}=await db.from("partner_job_submissions").insert({submitted_by:currentUser.id,organization_id:org.data.id,title,specialty:$("agencyJobSpecialty").value.trim()||null,description,requirements:$("agencyJobRequirements").value.trim()||null,country:$("agencyJobCountry").value.trim()||null,city:$("agencyJobCity").value.trim()||null,employment_type:$("agencyJobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("agencyJobCurrency").value});if(error){msg("تعذر إرسال طلب الوظيفة: "+error.message,"error");return;}msg("تم إرسال الوظيفة للمراجعة المركزية.","success");$("agencyJobMessage").textContent="تم الاستلام. لن يظهر الإعلان للباحثين عن عمل إلا بعد موافقة الإدارة.";["agencyJobTitle","agencyJobSpecialty","agencyJobCity","agencyJobMin","agencyJobMax","agencyJobDescription","agencyJobRequirements"].forEach(id=>$(id).value="");loadAgencyJobHistory();}
+async function loadAgencyJobHistory(){const box=$("agencyJobHistory");const {data,error}=await db.from("partner_job_submissions").select("id,title,status,admin_notes,created_at").eq("submitted_by",currentUser.id).order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}box.innerHTML=data?.length?'<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>الحالة</th><th>ملاحظات الإدارة</th><th>التاريخ</th></tr>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.admin_notes||"—")+'</td><td>'+new Date(x.created_at).toLocaleDateString("ar")+'</td></tr>').join("")+'</table></div>':"لم ترسل أي طلبات وظائف بعد.";}
+async function getOwnedPartnerOrganization(){const {data,error}=await db.from("organizations").select("id,name").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error)throw error;if(!data)throw new Error("لم يتم العثور على مكتب مرتبط بحسابك.");return data;}
+async function sendPartnerMessage(){const subject=$("partnerMessageSubject").value.trim(),message=$("partnerMessageBody").value.trim();if(subject.length<2||message.length<2){$("partnerMessageStatus").textContent="اكتب عنوان الرسالة وتفاصيلها.";return;}try{const org=await getOwnedPartnerOrganization();const {error}=await db.from("partner_admin_messages").insert({organization_id:org.id,sender_user_id:currentUser.id,sender_role:"partner",subject,message});if(error)throw error;$("partnerMessageSubject").value="";$("partnerMessageBody").value="";$("partnerMessageStatus").textContent="تم إرسال رسالتك إلى الإدارة المركزية.";await loadPartnerMessages();}catch(e){$("partnerMessageStatus").textContent="تعذر الإرسال: "+e.message;}}
+async function loadPartnerMessages(){const box=$("partnerMessages");if(!currentUser)return;box.textContent="جارٍ تحميل المراسلات…";try{const org=await getOwnedPartnerOrganization();const {data,error}=await db.from("partner_admin_messages").select("id,sender_role,subject,message,created_at").eq("organization_id",org.id).order("created_at",{ascending:false});if(error)throw error;box.innerHTML=data?.length?data.map(x=>'<article class="card" style="margin:8px 0"><b>'+(x.sender_role==="admin"?"رد الإدارة":"رسالة المكتب")+' — '+esc(x.subject)+'</b><p>'+esc(x.message)+'</p><small class="muted">'+new Date(x.created_at).toLocaleString("ar")+'</small></article>').join(""):"لا توجد مراسلات بعد.";}catch(e){box.textContent="تعذر تحميل المراسلات: "+e.message;}}
+async function adminPartnerMessages(){const box=$("adminPartnerMessages");box.textContent="جارٍ تحميل المراسلات…";const {data,error}=await db.from("partner_admin_messages").select("id,organization_id,sender_role,subject,message,created_at,organizations(name)").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل المراسلات: "+error.message;return;}box.innerHTML=data?.length?data.map(x=>'<article class="card" style="margin:8px 0"><b>'+esc(x.organizations?.name||"مكتب شريك")+' — '+(x.sender_role==="admin"?"رد الإدارة":"رسالة واردة")+'</b><p><b>'+esc(x.subject)+'</b></p><p>'+esc(x.message)+'</p><small class="muted">'+new Date(x.created_at).toLocaleString("ar")+'</small>'+(x.sender_role==="partner"?'<p><button data-partner-reply="'+x.organization_id+'">الرد على المكتب</button></p>':"")+'</article>').join(""):"لا توجد مراسلات من المكاتب.";box.querySelectorAll("[data-partner-reply]").forEach(b=>b.onclick=async()=>{const subject=prompt("عنوان الرد:");if(!subject||subject.trim().length<2)return;const message=prompt("اكتب رد الإدارة:");if(!message||message.trim().length<2)return;const {error}=await db.from("partner_admin_messages").insert({organization_id:b.dataset.partnerReply,sender_user_id:currentUser.id,sender_role:"admin",subject:subject.trim(),message:message.trim()});if(error){msg("تعذر إرسال الرد: "+error.message,"error");return;}msg("تم إرسال الرد إلى المكتب.","success");adminPartnerMessages();});}
+async function adminPartnerJobs(){const box=$("adminPartnerJobs");box.textContent="جارٍ تحميل الطلبات…";const {data,error}=await db.from("partner_job_submissions").select("*,organizations(name)").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}if(!data?.length){box.textContent="لا توجد طلبات وظائف واردة.";return;}box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب</th><th>الوظيفة</th><th>التفاصيل</th><th>الحالة</th><th>الإجراء</th></tr>'+data.map(x=>'<tr><td>'+esc(x.organizations?.name||"مكتب شريك")+'</td><td>'+esc(x.title)+'<br>'+esc(x.specialty||"")+'</td><td>'+esc(x.description)+'<br>'+esc(x.requirements||"")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، "))+'</td><td>'+esc(x.status)+'</td><td>'+(x.status==="pending"||x.status==="under_review"?'<button data-publish-partner-job="'+x.id+'">موافقة ونشر</button> <button class="danger" data-reject-partner-job="'+x.id+'">رفض</button>':'—')+'</td></tr>').join("")+'</table></div>';box.querySelectorAll("[data-publish-partner-job]").forEach(b=>b.onclick=()=>publishPartnerJob(b.dataset.publishPartnerJob));box.querySelectorAll("[data-reject-partner-job]").forEach(b=>b.onclick=()=>rejectPartnerJob(b.dataset.rejectPartnerJob));}
+async function publishPartnerJob(id){if(!confirm("نشر الوظيفة على المنصة باسم الإدارة المركزية؟"))return;const {data:x,error}=await db.from("partner_job_submissions").select("*").eq("id",id).single();if(error||!x){msg("تعذر تحميل الطلب.","error");return;}const created=await db.from("jobs").insert({title:x.title,specialty:x.specialty,description:x.description,requirements:x.requirements,country:x.country,city:x.city,employment_type:x.employment_type,salary_min:x.salary_min,salary_max:x.salary_max,currency:x.currency,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id,organization_id:x.organization_id});if(created.error){msg("تعذر نشر الوظيفة: "+created.error.message,"error");return;}const upd=await db.from("partner_job_submissions").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(upd.error){msg("نُشرت الوظيفة لكن تعذر تحديث حالة الطلب: "+upd.error.message,"error");return;}msg("تمت الموافقة ونشر الوظيفة.","success");adminPartnerJobs();adminJobs();loadJobs();adminStats();}
+async function rejectPartnerJob(id){const note=prompt("اكتب سبب الرفض أو الملاحظات التي ستظهر للمكتب:");if(note===null)return;const {error}=await db.from("partner_job_submissions").update({status:"rejected",admin_notes:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تحديث الطلب: "+error.message,"error");return;}adminPartnerJobs();}
+
+async function adminInbox(){
+  const {data,error}=await db.from("admin_inbox").select("*").order("created_at",{ascending:false});
+  if(error){$("adminInbox").textContent="تعذر تحميل الرسائل.";return;}
+  $("adminInbox").innerHTML=data?.length?`<table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>${data.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.message)}</td><td>${esc(m.sender_type)}</td><td>${esc(m.status)}</td></tr>`).join("")}</table>`:"لا توجد رسائل.";
+ }
+ $("heroJobsBtn").onclick=()=> $("jobsSection").scrollIntoView({behavior:"smooth"});
+ function openCandidateSignup(){
+  show("authPanel");
+  signupMode=true;
+  show("signupFields");
+  show("showSignupBtn",false);
+  show("signupBtn");
+  $("loginBtn").classList.add("hidden");
+  $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ $("heroRegisterBtn").onclick=openCandidateSignup;
+ $("candidateRegisterNav").onclick=openCandidateSignup;
+ document.querySelectorAll("[data-home-action]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const action=button.dataset.homeAction;
+   if(action==="candidate"){openCandidateSignup();return;}
+   if(action==="jobs"){$("jobsSection").scrollIntoView({behavior:"smooth",block:"start"});return;}
+   if(action==="partners"){$("contactPanel").scrollIntoView({behavior:"smooth",block:"start"});$("contactPanel").setAttribute("tabindex","-1");$("contactPanel").focus({preventScroll:true});return;}
+  });
+ });
+ $("saveAnnouncementBtn").onclick=saveAnnouncement;
+ $("cancelAnnouncementEdit").onclick=resetAnnouncementForm;
+ $("refreshAnnouncements").onclick=loadAnnouncements;
+ $("authBtn").onclick=()=>show("authPanel");
+ $("saveProfileBtn").onclick=saveProfile;
+ $("cameraPhotoBtn").onclick=()=>$("cameraPhotoInput").click();
+ $("galleryPhotoBtn").onclick=()=>$("galleryPhotoInput").click();
+ $("cameraPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
+ $("galleryPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
+ $("signupCameraBtn").onclick=()=>$("signupCameraInput").click();
+ $("signupGalleryBtn").onclick=()=>$("signupGalleryInput").click();
+ $("signupCameraInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
+ $("signupGalleryInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
+ $("showSignupBtn").onclick=()=>{signupMode=true;show("signupFields");show("showSignupBtn",false);show("signupBtn");$("loginBtn").classList.add("hidden");};
+ $("loginBtn").onclick=login;$("signupBtn").onclick=signup;$("resendConfirmationBtn").onclick=resendConfirmation;
+ $("logoutBtn").addEventListener("click",async()=>{
+  const button=$("logoutBtn");
+  if(button.dataset.busy==="1")return;
+  button.dataset.busy="1";button.disabled=true;button.textContent="جارٍ تسجيل الخروج…";
+  try{
+   let signedOut=false;
+   try{
+    const result=await withTimeout(db.auth.signOut({scope:"local"}),7000,"تأخر رد خدمة تسجيل الدخول");
+    if(result.error)throw result.error;
+    signedOut=true;
+   }catch(signOutError){
+    // Recover a stuck local sign-out by clearing only this project's browser session.
+    try{localStorage.removeItem("sb-ivjkcfeijykqnivyvhrp-auth-token");}catch(storageError){}
+    console.warn("Supabase signOut fallback:",signOutError);
+   }
+   currentUser=null;profile=null;isAdmin=false;isAgency=false;
+   $("authBtn").classList.remove("hidden");$("dashBtn").classList.add("hidden");
+   $("logoutBtn").classList.add("hidden");
+   show("candidatePanel",false);show("agencyPanel",false);show("adminPanel",false);
+   msg(signedOut?"تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مجدداً.":"تم إنهاء الجلسة المحلية. أعد تحميل الصفحة إذا بقيت بيانات قديمة ظاهرة.","success");
+  }catch(error){
+   msg("تعذر تسجيل الخروج: "+(error?.message||"تحقق من اتصال الإنترنت ثم أعد المحاولة."),"error");
+   button.textContent="تسجيل الخروج";
+  }finally{
+   button.disabled=false;delete button.dataset.busy;
+  }
+ });
+ $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
+ $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+ $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
+ $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
+ $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
+ const bootDiagnostic=$("sessionDiagnostics");
+ bootDiagnostic.className="notice";
+ bootDiagnostic.textContent="جارٍ التحقق من حسابك…";
+ bootDiagnostic.classList.remove("hidden");
+ db.auth.onAuthStateChange((event,session)=>{
+  // Use the session supplied by Supabase; do not call getSession from inside its auth callback.
+  setTimeout(()=>refreshSession(session).catch(error=>{
+   bootDiagnostic.className="notice error";
+   bootDiagnostic.textContent="تعذر تحميل بيانات الحساب: "+(error?.message||"خطأ غير معروف");
+   bootDiagnostic.classList.remove("hidden");
+  }),0);
+ });
+ window.addEventListener("error",event=>{
+  bootDiagnostic.className="notice error";
+  bootDiagnostic.textContent="حدث خطأ في الواجهة. أعد تحميل الصفحة، وإذا تكرر أرسل صورة.";
+  bootDiagnostic.classList.remove("hidden");
+ });
+ window.addEventListener("unhandledrejection",event=>{
+  const reason=event.reason;
+  bootDiagnostic.className="notice error";
+  bootDiagnostic.textContent="تعذر إكمال العملية: "+(reason?.message||String(reason||"خطأ غير معروف"));
+  bootDiagnostic.classList.remove("hidden");
+ });
+ updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
+ loadJobs().catch(error=>console.error("loadJobs:",error));
+})();
+</script>
+</body></html>
