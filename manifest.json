@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "منصة الحميري الدولية للتوظيف الطبي والإداري",
+  "short_name": "الحميري",
+  "description": "منصة توظيف طبية وإدارية في اليمن والخليج بإدارة مركزية تحفظ الخصوصية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5f9",
+  "theme_color": "#102c5b",
+  "icons": [{"src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
