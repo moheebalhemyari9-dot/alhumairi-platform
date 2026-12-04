@@ -53,6 +53,13 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
 
 
 
+/* Clear access to candidate registration */
+#candidateRegisterNav{background:linear-gradient(135deg,#f2d58e,#c99a3e);color:#14294a;border:1px solid #e8c878;font-weight:800}
+#authPanel{scroll-margin-top:18px}
+#signupFields label{display:block;margin:10px 0 5px;font-weight:700;color:#213b60}
+#signupFields input,#signupFields select,#signupFields textarea{width:100%;box-sizing:border-box}
+@media(max-width:760px){header .top{align-items:stretch;flex-wrap:wrap}header nav{display:flex;flex-wrap:wrap;gap:8px}#candidateRegisterNav,header nav button{min-height:42px}}
+
 /* Premium readable Arabic typography and spacing */
 body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.9;color:#18263d}
 p{font-size:15px;line-height:2;margin:9px 0 14px}
@@ -147,7 +154,7 @@ footer{border-top:1px solid #e2e8f0;margin-top:28px}
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="authBtn">دخول / حساب جديد</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="secondary hidden" id="logoutBtn">خروج</button></nav>
+ <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="secondary hidden" id="logoutBtn">خروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero">
@@ -615,7 +622,17 @@ async function adminInbox(){
   $("adminInbox").innerHTML=data?.length?`<table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>${data.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.message)}</td><td>${esc(m.sender_type)}</td><td>${esc(m.status)}</td></tr>`).join("")}</table>`:"لا توجد رسائل.";
  }
  $("heroJobsBtn").onclick=()=> $("jobsSection").scrollIntoView({behavior:"smooth"});
- $("heroRegisterBtn").onclick=()=>{show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth"});};
+ function openCandidateSignup(){
+  show("authPanel");
+  signupMode=true;
+  show("signupFields");
+  show("showSignupBtn",false);
+  show("signupBtn");
+  $("loginBtn").classList.add("hidden");
+  $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ $("heroRegisterBtn").onclick=openCandidateSignup;
+ $("candidateRegisterNav").onclick=openCandidateSignup;
  $("saveAnnouncementBtn").onclick=saveAnnouncement;
  $("cancelAnnouncementEdit").onclick=resetAnnouncementForm;
  $("refreshAnnouncements").onclick=loadAnnouncements;
