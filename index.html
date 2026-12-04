@@ -571,9 +571,21 @@ header nav button{white-space:nowrap}
  }
  async function login(){
   clearMsg();const email=$("email").value.trim(),password=$("password").value;
-  const {error}=await db.auth.signInWithPassword({email,password});
-  if(error){msg("تعذر تسجيل الدخول: "+error.message,"error");return;}
-  show("authPanel",false);await refreshSession();if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);msg("تم تسجيل الدخول بنجاح.","success");
+  if(!email||!password){msg("أدخل البريد الإلكتروني وكلمة المرور.","error");return;}
+  const button=$("loginBtn");button.disabled=true;button.textContent="جارٍ تسجيل الدخول…";
+  try{
+   const {data,error}=await withTimeout(db.auth.signInWithPassword({email,password}),15000,"انتهت مهلة تسجيل الدخول. تحقق من الاتصال ثم حاول مجدداً.");
+   if(error)throw error;
+   if(!data?.session?.user)throw new Error("تم قبول الطلب لكن لم تُستلم جلسة دخول. أعد المحاولة.");
+   await refreshSession(data.session);
+   show("authPanel",false);
+   if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);
+   msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
+   if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+   else if(isAgency){$("agencyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+   else{$("candidatePanel").scrollIntoView({behavior:"smooth",block:"start"});}
+  }catch(error){msg("تعذر تسجيل الدخول: "+(error?.message||"تحقق من البيانات والاتصال."),"error");}
+  finally{button.disabled=false;button.textContent="دخول الحساب";}
  }
  function registrationData(){
   return {
