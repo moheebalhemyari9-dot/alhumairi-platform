@@ -309,6 +309,7 @@ header nav button{white-space:nowrap}
   <div class="card" style="margin-top:12px"><h3>الصورة الشخصية</h3><p class="muted">التقاط بالكاميرا أو اختيار من المعرض/إدارة الملفات. JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت.</p><div class="row"><button type="button" id="signupCameraBtn">التقاط بالكاميرا</button><button type="button" class="secondary" id="signupGalleryBtn">اختيار صورة</button></div><input id="signupCameraInput" class="hidden" type="file" accept="image/*" capture="user"><input id="signupGalleryInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><span id="signupPhotoName" class="muted">لم يتم اختيار صورة بعد.</span></div>
  </div>
  <div class="row" style="margin-top:14px"><button id="loginBtn">تسجيل الدخول</button><button id="showSignupBtn" class="secondary">إنشاء حساب مرشح</button><button id="signupBtn" class="hidden">إنشاء الحساب</button></div>
+ <div style="margin-top:10px"><button type="button" id="resendConfirmationBtn" class="secondary">إعادة إرسال رسالة تأكيد البريد</button></div>
  <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
 </section>
 <section id="jobsSection">
@@ -555,6 +556,17 @@ header nav button{white-space:nowrap}
    if(error){msg("تعذر حفظ الموافقة: "+error.message,"error");return;} msg("تم تسجيل موافقتك على الترشيح المجهول.","success");b.disabled=true;b.textContent="تمت الموافقة";
   });
  }
+ async function resendConfirmation(){
+  clearMsg();const email=$("email").value.trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني نفسه الذي استخدمته عند إنشاء الحساب.","error");$("email").focus();return;}
+  const button=$("resendConfirmationBtn");button.disabled=true;button.textContent="جارٍ إرسال الطلب…";
+  try{
+   const {error}=await db.auth.resend({type:"signup",email});
+   if(error)throw error;
+   msg("إذا كان هذا البريد مسجلاً ولم يُؤكَّد بعد، فستصلك رسالة تأكيد جديدة. انتظر قليلاً ثم افحص الوارد وSpam.","success");
+  }catch(error){msg("تعذر طلب إعادة الإرسال الآن. انتظر قليلاً ثم حاول مرة أخرى.","error");console.warn("resend confirmation:",error.message);}
+  finally{button.disabled=false;button.textContent="إعادة إرسال رسالة تأكيد البريد";}
+ }
  async function login(){
   clearMsg();const email=$("email").value.trim(),password=$("password").value;
   const {error}=await db.auth.signInWithPassword({email,password});
@@ -777,7 +789,7 @@ async function adminInbox(){
  $("signupCameraInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
  $("signupGalleryInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
  $("showSignupBtn").onclick=()=>{signupMode=true;show("signupFields");show("showSignupBtn",false);show("signupBtn");$("loginBtn").classList.add("hidden");};
- $("loginBtn").onclick=login;$("signupBtn").onclick=signup;
+ $("loginBtn").onclick=login;$("signupBtn").onclick=signup;$("resendConfirmationBtn").onclick=resendConfirmation;
  $("logoutBtn").onclick=async()=>{await db.auth.signOut();await refreshSession();msg("تم تسجيل الخروج.","success");};
  $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
