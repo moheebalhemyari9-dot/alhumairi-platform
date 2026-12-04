@@ -299,6 +299,16 @@ body.admin-route #adminGateNotice{display:block!important}
 @media(max-width:650px){.clock-bezel{width:202px;height:202px}.clock-bezel .hour-hand{height:44px}.clock-bezel .minute-hand{height:62px}.clock-bezel .second-hand{height:70px}.clock-digital{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none!important}}
 </style>
+<style id="ticker-reading-direction-fix">
+/* Keep the announcement sequence stable while each Arabic sentence reads naturally */
+.ticker-track{direction:ltr!important}
+.ticker-group{direction:ltr!important}
+.ticker-group>span{direction:rtl!important;unicode-bidi:plaintext;display:inline-block;text-align:right}
+.ticker-track[data-direction="left"]{animation-name:tickerRight!important}
+.ticker-track[data-direction="right"]{animation-name:tickerLeft!important}
+@keyframes tickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes tickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
@@ -411,7 +421,7 @@ body.admin-route #adminGateNotice{display:block!important}
    <div><label>لون نص العنوان</label><input id="tickerLabelText" type="color" value="#152746"></div>
    <div><label>لون الإطار</label><input id="tickerBorder" type="color" value="#c9a34e"></div>
    <div><label>سرعة الحركة (بالثواني)</label><input id="tickerSpeed" type="number" min="8" max="120" step="1" value="32"></div>
-   <div><label>اتجاه / نمط الحركة</label><select id="tickerDirection"><option value="left">من اليمين إلى اليسار</option><option value="right">من اليسار إلى اليمين</option><option value="static">ثابت بدون حركة</option></select></div>
+   <div><label>اتجاه / نمط الحركة</label><select id="tickerDirection"><option value="left">من اليسار إلى اليمين</option><option value="right">من اليمين إلى اليسار</option><option value="static">ثابت بدون حركة</option></select></div>
   </div>
   <button id="saveTickerSettingsBtn" type="button">حفظ إعدادات الشريط</button>
   <p class="muted">تظهر التغييرات لجميع زوار المنصة بعد الحفظ.</p>
@@ -555,7 +565,7 @@ body.admin-route #adminGateNotice{display:block!important}
   track.style.setProperty("--ticker-speed",seconds+"s");
   const direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
   track.dataset.direction=direction;
-  track.style.animation=direction==="static"?"none":(direction==="right"?"tickerRight":"tickerLeft")+" "+seconds+"s linear infinite";
+  track.style.animation=direction==="static"?"none":(direction==="left"?"tickerRight":"tickerLeft")+" "+seconds+"s linear infinite";
   track.style.width=direction==="static"?"100%":"max-content";
   if(label)label.textContent=settings.label||"رسائل الحميري";
   shell.style.display=settings.is_enabled?"flex":"none";
