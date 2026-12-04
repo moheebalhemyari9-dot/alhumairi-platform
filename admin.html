@@ -282,7 +282,7 @@ body.admin-route #adminGateNotice{display:block!important}
  <div class="process-privacy"><div class="privacy-symbol">✓</div><h3>خصوصيتك أولوية</h3><p>لا تُعرض بيانات الاتصال المباشر للأطراف الأخرى في مرحلة التقديم الأولية. وتُدار مشاركة المعلومات والترشيحات وفق إجراءات المنصة وموافقة صاحب البيانات عند الحاجة.</p><div class="privacy-foot">الحميري • إدارة مركزية • وساطة منظمة</div></div>
 </section>
 <div id="message" class="notice hidden" role="status"></div>
-<section id="authPanel" class="card hidden"><div id="adminGateNotice" class="notice">هذه البوابة مخصصة للمديرين المعتمدين فقط. سجّل الدخول بحساب مدير معتمد.</div>
+<section id="authPanel" class="card"><div id="adminGateNotice" class="notice">هذه البوابة مخصصة للمديرين المعتمدين فقط. سجّل الدخول بحساب مدير معتمد.</div>
  <h3>تسجيل الدخول أو إنشاء حساب</h3>
  <div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
@@ -862,6 +862,8 @@ async function adminInbox(){
    bootDiagnostic.classList.remove("hidden");
   }),0);
  });
+  // Explicit initial session check ensures the standalone admin page always initializes.
+  db.auth.getSession().then(({data,error})=>{if(error)throw error;return refreshSession(data?.session||null);}).catch(error=>{bootDiagnostic.className="notice error";bootDiagnostic.textContent="تعذر التحقق من الجلسة: "+(error?.message||"أعد تحميل الصفحة.");bootDiagnostic.classList.remove("hidden");});
  window.addEventListener("error",event=>{
   bootDiagnostic.className="notice error";
   bootDiagnostic.textContent="حدث خطأ في الواجهة. أعد تحميل الصفحة، وإذا تكرر أرسل صورة.";
