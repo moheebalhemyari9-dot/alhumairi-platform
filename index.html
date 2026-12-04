@@ -737,7 +737,7 @@ async function adminInbox(){
    const action=button.dataset.homeAction;
    if(action==="candidate"){openCandidateSignup();return;}
    if(action==="jobs"){$("jobsSection").scrollIntoView({behavior:"smooth",block:"start"});return;}
-   if(action==="partners"){show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth",block:"start"});return;}
+   if(action==="partners"){$("contactPanel").scrollIntoView({behavior:"smooth",block:"start"});$("contactPanel").setAttribute("tabindex","-1");$("contactPanel").focus({preventScroll:true});return;}
   });
  });
  $("saveAnnouncementBtn").onclick=saveAnnouncement;
