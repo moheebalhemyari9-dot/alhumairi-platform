@@ -648,7 +648,8 @@ header nav button{white-space:nowrap}
  async function loadMyApps(){
   const {data,error}=await db.from("applications").select("id,status,submitted_at,job_id,jobs(title)").order("submitted_at",{ascending:false});
   if(error){$("myApps").textContent="تعذر تحميل الطلبات.";return;}
-  $("myApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>الحالة</th><th>تاريخ التقديم</th><th>موافقة الترشيح</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"وظيفة")}</td><td>${esc(a.status)}</td><td>${date(a.submitted_at)}</td><td><button class="secondary" data-consent="${a.id}">الموافقة على الترشيح المجهول</button></td></tr>`).join("")}</table>`:"لا توجد طلبات حتى الآن.";
+  const statusLabels={submitted:"وصل طلبك",under_review:"طلبك قيد المراجعة",shortlisted:"تم ترشيحك مبدئياً",rejected:"لم يتم اختيار الطلب",withdrawn:"تم الانسحاب من الطلب",hired:"تم التوظيف"};
+  $("myApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>حالة الطلب</th><th>تاريخ التقديم</th><th>موافقة الترشيح</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"وظيفة")}</td><td>${esc(statusLabels[a.status]||a.status||"قيد المراجعة")}</td><td>${date(a.submitted_at)}</td><td><button class="secondary" data-consent="${a.id}">الموافقة على الترشيح المجهول</button></td></tr>`).join("")}</table>`:"لا توجد طلبات حتى الآن.";
   $("myApps").querySelectorAll("[data-consent]").forEach(b=>b.onclick=async()=>{
    if(!confirm("أوافق على إحالة طلبي إلى جهة مناسبة بملخص مهني لا يكشف اسمي أو بيانات اتصالي في مرحلة الترشيح الأولي."))return;
    const {error}=await db.from("candidate_referral_consents").insert({application_id:b.dataset.consent,candidate_id:currentUser.id,consent_text_version:"v1"});
