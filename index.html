@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#102c5b">
 <title>منصة الحميري الدولية للتوظيف</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.49.4"></script>
 <style>
 :root{--navy:#102c5b;--blue:#174a91;--gold:#d7ad54;--bg:#f4f6fa;--card:#fff;--ink:#17243a;--muted:#68758a;--line:#e5e9f0;--good:#16845b;--bad:#b64242}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
@@ -161,6 +162,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
 (() => {
  const SUPABASE_URL = "https://ivjkcfeijykqnivyvhrp.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
+ if(!window.supabase?.createClient){const d=document.getElementById("sessionDiagnostics");if(d){d.classList.remove("hidden");d.className="notice error";d.textContent="تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";}return;}
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
  let currentUser = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null;
