@@ -314,6 +314,14 @@ header nav button{white-space:nowrap}
 .ticker-track[data-language="en"]{animation-name:tickerLeft!important}
 @keyframes tickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @keyframes tickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+<style id="ticker-language-motion-final">
+/* Arabic travels left-to-right; English travels right-to-left */
+@keyframes tickerArabicLTR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes tickerEnglishRTL{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.ticker-track[data-language="ar"]{animation-name:tickerArabicLTR!important}
+.ticker-track[data-language="en"]{animation-name:tickerEnglishRTL!important}
+</style>
 </style>
 </head>
 <body>
@@ -600,6 +608,13 @@ header nav button{white-space:nowrap}
   return {id:true,is_enabled:$("tickerEnabled").checked,label:$("tickerLabel").value.trim()||"رسائل الحميري",background_color:$("tickerBg").value,text_color:$("tickerTextColor").value,label_background_color:$("tickerLabelBg").value,label_text_color:$("tickerLabelText").value,border_color:$("tickerBorder").value,speed_seconds:Math.max(8,Math.min(120,Number($("tickerSpeed").value)||32)),direction:["left","right","static"].includes($("tickerDirection").value)?$("tickerDirection").value:"left"};
  }
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
+ function setTickerLanguageMotion(track,seconds){
+  if(!track||track.dataset.direction==="static")return;
+  const language=track.dataset.language||"ar";
+  track.style.animation="none";
+  void track.offsetWidth;
+  track.style.animation=(language==="ar"?"tickerArabicLTR":"tickerEnglishRTL")+" "+seconds+"s linear infinite";
+ }
  function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
   if(!shell||!track||!settings)return;
@@ -612,7 +627,7 @@ header nav button{white-space:nowrap}
   track.style.setProperty("--ticker-speed",seconds+"s");
   const direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
   track.dataset.direction=direction;
-  track.style.animation=direction==="static"?"none":(direction==="left"?"tickerRight":"tickerLeft")+" "+seconds+"s linear infinite";
+  if(direction==="static")track.style.animation="none";else setTickerLanguageMotion(track,seconds);
   track.style.width=direction==="static"?"100%":"max-content";
   if(label)label.textContent=settings.label||"رسائل الحميري";
   shell.style.display=settings.is_enabled?"flex":"none";
@@ -638,7 +653,8 @@ header nav button{white-space:nowrap}
   track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
   const firstMessage=active[0]?.message||"";
   track.dataset.language=/[\u0600-\u06FF]/.test(firstMessage)?"ar":"en";
-  track.style.animationName=track.dataset.language==="ar"?"tickerRight":"tickerLeft";
+  const tickerSeconds=Math.max(8,Math.min(120,Number(settings?.speed_seconds)||32));
+  setTickerLanguageMotion(track,tickerSeconds);
   if(isAdmin)renderAnnouncementAdminList(rows);
  }
  async function saveTickerSettings(){
