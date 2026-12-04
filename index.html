@@ -648,14 +648,36 @@ header nav button{white-space:nowrap}
   };fileInput.click();
  }
  async function loadMyApps(){
+  const box=$("myApps");
+  box.textContent="جارٍ تحميل طلباتك وتحديثات الترشيح…";
   const {data,error}=await db.from("applications").select("id,status,submitted_at,job_id,jobs(title)").order("submitted_at",{ascending:false});
-  if(error){$("myApps").textContent="تعذر تحميل الطلبات.";return;}
-  const statusLabels={submitted:"وصل طلبك",under_review:"طلبك قيد المراجعة",shortlisted:"تم ترشيحك مبدئياً",rejected:"لم يتم اختيار الطلب",withdrawn:"تم الانسحاب من الطلب",hired:"تم التوظيف"};
-  $("myApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>حالة الطلب</th><th>تاريخ التقديم</th><th>موافقة الترشيح</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"وظيفة")}</td><td>${esc(statusLabels[a.status]||a.status||"قيد المراجعة")}</td><td>${date(a.submitted_at)}</td><td><button class="secondary" data-consent="${a.id}">الموافقة على الترشيح المجهول</button></td></tr>`).join("")}</table>`:"لا توجد طلبات حتى الآن.";
-  $("myApps").querySelectorAll("[data-consent]").forEach(b=>b.onclick=async()=>{
+  if(error){box.textContent="تعذر تحميل الطلبات.";return;}
+  let progress={referrals:[],consents:[]};
+  if(data?.length){
+   const result=await db.functions.invoke("candidate-referral-progress");
+   if(result.error){box.textContent="تعذر تحميل تحديثات الترشيح بأمان. حدّث الصفحة وحاول مجدداً.";return;}
+   progress=result.data||progress;
+  }
+  const referralMap=new Map((progress.referrals||[]).map(r=>[r.application_id,r]));
+  const consentMap=new Map((progress.consents||[]).map(x=>[x.application_id,x]));
+  const appLabels={submitted:"وصل طلبك",under_review:"طلبك قيد المراجعة",shortlisted:"تم ترشيحك مبدئياً",rejected:"لم يتم اختيار الطلب",withdrawn:"تم الانسحاب من الطلب",hired:"تم التوظيف"};
+  const referralLabels={prepared:"ملف الترشيح قيد التجهيز لدى الإدارة",sent:"تم إرسال ترشيحك المجهول إلى جهة مناسبة",interview:"هناك مقابلة ضمن إجراءات الترشيح",accepted:"تم قبول الترشيح",declined:"لم يتم قبول الترشيح من الجهة",cancelled:"تم إغلاق الترشيح"};
+  const statusOrder={prepared:1,sent:2,interview:3,accepted:4,declined:4,cancelled:4};
+  box.innerHTML=data?.length?'<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>حالة الطلب</th><th>تاريخ التقديم</th><th>متابعة الترشيح المجهول</th><th>الموافقة</th></tr>'+data.map(a=>{
+   const r=referralMap.get(a.id),consent=consentMap.get(a.id);
+   const history=r?.history||[];
+   const historyHtml=history.length?'<details style="margin-top:8px"><summary>عرض مراحل المتابعة</summary>'+history.map(h=>'<div class="muted" style="padding:5px 0;border-top:1px solid var(--border,#ddd)">'+esc(referralLabels[h.new_status]||"تم تحديث حالة الترشيح")+' — '+date(h.created_at)+'</div>').join("")+'</details>':"";
+   let referralHtml=r?'<b>'+esc(referralLabels[r.status]||"تحديث قيد المعالجة")+'</b><div class="muted">رقم المتابعة: '+esc(r.anonymous_code||"—")+'</div><div class="muted">آخر تحديث: '+date(r.updated_at||r.created_at)+'</div>'+historyHtml:'<span class="muted">لم يبدأ ترشيح مجهول لهذا الطلب بعد.</span>';
+   let consentHtml=consent?(consent.withdrawn_at?'<span class="muted">تم سحب الموافقة</span>':'<span>تمت الموافقة</span><div class="muted">'+date(consent.consented_at)+'</div>'):'<button class="secondary" data-consent="'+esc(a.id)+'">الموافقة على الترشيح المجهول</button>';
+   return '<tr><td>'+esc(a.jobs?.title||"وظيفة")+'</td><td>'+esc(appLabels[a.status]||a.status||"قيد المراجعة")+'</td><td>'+date(a.submitted_at)+'</td><td>'+referralHtml+'</td><td>'+consentHtml+'</td></tr>';
+  }).join("")+'</table></div><p class="muted">تظهر لك مراحل ترشيحك فقط. لا نعرض اسم الجهة أو بيانات اتصالها، وتظل جميع الاتصالات عبر إدارة منصة الحميري.</p>':"لا توجد طلبات حتى الآن.";
+  box.querySelectorAll("[data-consent]").forEach(b=>b.onclick=async()=>{
    if(!confirm("أوافق على إحالة طلبي إلى جهة مناسبة بملخص مهني لا يكشف اسمي أو بيانات اتصالي في مرحلة الترشيح الأولي."))return;
+   b.disabled=true;
    const {error}=await db.from("candidate_referral_consents").insert({application_id:b.dataset.consent,candidate_id:currentUser.id,consent_text_version:"v1"});
-   if(error){msg("تعذر حفظ الموافقة: "+error.message,"error");return;} msg("تم تسجيل موافقتك على الترشيح المجهول.","success");b.disabled=true;b.textContent="تمت الموافقة";
+   if(error){msg("تعذر حفظ الموافقة: "+error.message,"error");b.disabled=false;return;}
+   msg("تم تسجيل موافقتك على الترشيح المجهول.","success");
+   await loadMyApps();
   });
  }
  async function resendConfirmation(){
