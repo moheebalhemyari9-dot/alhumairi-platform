@@ -798,12 +798,7 @@ async function deleteAnnouncement(id){
     box.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
       b.disabled=true;
       try{
-        const updateResponse=await fetch(SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(b.dataset.user),{
-          method:"PATCH",
-          headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,"Content-Type":"application/json",Prefer:"return=minimal"},
-          body:JSON.stringify({account_status:b.dataset.state})
-        });
-        if(!updateResponse.ok){const detail=await updateResponse.json().catch(()=>null);throw new Error(detail?.message||detail?.details||("HTTP "+updateResponse.status));}
+        await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:b.dataset.user,new_role:"candidate",new_status:b.dataset.state}});
         msg("تم تحديث حالة حساب المرشح.","success");
         await adminUsers();
       }catch(error){msg("تعذر تحديث الحساب: "+error.message,"error");b.disabled=false;}
@@ -972,7 +967,7 @@ async function reviewFacilityRequest(id,status){
  try{
   const {data}=await adminRest("facility_registration_requests?select=user_id&id=eq."+encodeURIComponent(id));
   const req=data?.[0];if(!req)throw new Error("لم يتم العثور على الطلب.");
-  if(status==="approved")await adminRest("profiles?id=eq."+encodeURIComponent(req.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{role:"facility",account_status:"active"}});
+  if(status==="approved")await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:req.user_id,new_role:"facility",new_status:"active"}});
   await adminRest("facility_registration_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});
   msg(status==="approved"?"تم اعتماد المنشأة وتفعيل حسابها.":"تم رفض طلب المنشأة.","success");await adminFacilityRequests();
  }catch(e){msg("تعذر تنفيذ القرار: "+e.message,"error");}
@@ -1034,7 +1029,8 @@ async function approvePartnerRequest(id){
   const {data}=await adminRest("partner_office_requests?select=*&id=eq."+encodeURIComponent(id));const r=data?.[0];if(!r)throw new Error("لم يتم العثور على طلب المكتب.");
   const old=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(r.user_id)+"&organization_type=eq.recruitment_office");
   if(!old.data?.length)await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending",internal_notes:"مقبول مبدئياً؛ يلزم التحقق من الترخيص والوثائق."}});
-  await adminRest("profiles?id=eq."+encodeURIComponent(r.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{role:"agency",account_status:"active",full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}});
+  await adminRest("profiles?id=eq."+encodeURIComponent(r.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}});
+  await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:r.user_id,new_role:"agency",new_status:"active"}});
   await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});
   msg("تم قبول المكتب مبدئياً. اعتمد الجهة بعد فحص وثائقها.","success");await adminPartnerRequests();await adminOrganizations();
  }catch(error){msg("تعذر قبول طلب المكتب: "+error.message,"error");}
