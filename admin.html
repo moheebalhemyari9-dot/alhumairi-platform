@@ -957,6 +957,26 @@ async function createBlindReferral(){
   finally{$("createReferralBtn").disabled=false;}
  }
 async function submitPartnerRequest(){const office_name=$("partnerOfficeName").value.trim(),contact_person=$("partnerContact").value.trim(),phone=$("partnerPhone").value.trim(),email=$("partnerEmail").value.trim();if(!office_name||!contact_person||!phone||!email){msg("أكمل الحقول الأساسية لطلب الشراكة.","error");return;}const old=await db.from("partner_office_requests").select("id,status").eq("user_id",currentUser.id).in("status",["pending","approved"]).maybeSingle();if(old.error){msg(old.error.message,"error");return;}if(old.data){$("partnerRequestStatus").textContent="لديك طلب سابق: "+old.data.status;return;}const {error}=await db.from("partner_office_requests").insert({user_id:currentUser.id,office_name,contact_person,phone,email,country:$("partnerCountry").value.trim()||null,city:$("partnerCity").value.trim()||null,license_number:$("partnerLicense").value.trim()||null,service_regions:$("partnerRegions").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:$("partnerExperience").value.trim()||null});if(error){msg("تعذر إرسال الطلب: "+error.message,"error");return;}$("partnerRequestStatus").textContent="تم استلام طلبك، وهو قيد مراجعة الإدارة المركزية.";msg("تم إرسال طلب الشراكة.","success");}
+async function adminFacilityRequests(){
+ const box=$("adminFacilityRequests");box.textContent="جارٍ تحميل طلبات المنشآت…";
+ try{
+  const {data}=await adminRest("facility_registration_requests?select=*&order=created_at.desc");
+  if(!data?.length){box.textContent="لا توجد طلبات منشآت حتى الآن.";return;}
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المنشأة</th><th>المسؤول والتواصل</th><th>الموقع والترخيص</th><th>التفاصيل</th><th>الحالة</th><th>الإجراء</th></tr>'+data.map(r=>'<tr><td>'+esc(r.facility_name||"—")+'<br>'+esc(r.facility_type||"—")+'</td><td>'+esc(r.contact_person||"—")+'<br>'+esc(r.email||"—")+'<br>'+esc(r.phone||"—")+'</td><td>'+esc([r.city,r.country].filter(Boolean).join("، "))+'<br>'+esc(r.license_number||"—")+'</td><td>'+esc(r.details||"—")+'</td><td>'+esc(r.status||"—")+(r.admin_notes?'<br>'+esc(r.admin_notes):"")+'</td><td>'+(r.status==="pending"?'<button data-facility-approve="'+r.id+'">اعتماد الحساب</button> <button class="danger" data-facility-reject="'+r.id+'">رفض</button>':"—")+'</td></tr>').join("")+'</table></div>';
+  box.querySelectorAll("[data-facility-approve]").forEach(b=>b.onclick=()=>reviewFacilityRequest(b.dataset.facilityApprove,"approved"));
+  box.querySelectorAll("[data-facility-reject]").forEach(b=>b.onclick=()=>reviewFacilityRequest(b.dataset.facilityReject,"rejected"));
+ }catch(e){box.textContent="تعذر تحميل طلبات المنشآت: "+e.message;}
+}
+async function reviewFacilityRequest(id,status){
+ if(!confirm(status==="approved"?"اعتماد المنشأة وتفعيل حسابها؟":"رفض طلب المنشأة؟"))return;
+ try{
+  const {data}=await adminRest("facility_registration_requests?select=user_id&id=eq."+encodeURIComponent(id));
+  const req=data?.[0];if(!req)throw new Error("لم يتم العثور على الطلب.");
+  if(status==="approved")await adminRest("profiles?id=eq."+encodeURIComponent(req.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{role:"facility",account_status:"active"}});
+  await adminRest("facility_registration_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});
+  msg(status==="approved"?"تم اعتماد المنشأة وتفعيل حسابها.":"تم رفض طلب المنشأة.","success");await adminFacilityRequests();
+ }catch(e){msg("تعذر تنفيذ القرار: "+e.message,"error");}
+}
 async function adminPartnerRequests(){
  const box=$("adminPartnerRequests"),button=$("adminPartnerRequestsBtn");
  box.textContent="جارٍ تحميل طلبات المكاتب الشريكة…";
@@ -1104,7 +1124,7 @@ async function adminInbox(){
  $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
- $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
+ $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
