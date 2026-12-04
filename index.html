@@ -60,6 +60,19 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
 #signupFields input,#signupFields select,#signupFields textarea{width:100%;box-sizing:border-box}
 @media(max-width:760px){header .top{align-items:stretch;flex-wrap:wrap}header nav{display:flex;flex-wrap:wrap;gap:8px}#candidateRegisterNav,header nav button{min-height:42px}}
 
+/* Clear candidate signup flow */
+.signup-intro{background:linear-gradient(135deg,#f5f8fd,#fff);border:1px solid #e2e9f3;border-right:4px solid var(--gold);border-radius:16px;padding:18px;margin:0 0 16px}
+.signup-intro h3{margin:6px 0;color:#102b50;font-size:21px}
+.signup-intro p{margin:6px 0;color:#52627a}
+.signup-step{font-size:12px;font-weight:800;color:#9a742c}
+.signup-guidance{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.signup-guidance span{background:#eaf0f8;color:#18375e;border-radius:30px;padding:5px 11px;font-size:12px;font-weight:700}
+.signup-intro .signup-privacy{background:#fff8e8;border-radius:10px;padding:9px 12px;color:#6e5725;font-size:13px;margin-top:10px}
+.signup-group-title{font-weight:800;color:#17375e;border-bottom:1px solid #e4eaf2;padding:8px 2px;margin:12px 0}
+#signupFields .card{border-radius:16px}
+#signupFields input,#signupFields select,#signupFields textarea{min-height:44px}
+#signupFields textarea{min-height:100px}
+@media(max-width:600px){.signup-intro{padding:13px}.signup-intro h3{font-size:18px}.signup-guidance{gap:5px}.signup-guidance span{font-size:11px}}
 /* Premium readable Arabic typography and spacing */
 body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.9;color:#18263d}
 p{font-size:15px;line-height:2;margin:9px 0 14px}
@@ -266,6 +279,14 @@ header nav button{white-space:nowrap}
   <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
  </div>
  <div id="signupFields" class="hidden">
+  <div class="signup-intro">
+   <span class="signup-step">إنشاء ملف مهني جديد</span>
+   <h3>تسجيل الكادر الطبي والإداري</h3>
+   <p>أدخل بياناتك بدقة حتى تتمكن إدارة الحميري من مراجعة ملفك ومطابقة مؤهلاتك مع فرص العمل المناسبة.</p>
+   <div class="signup-guidance"><span>١. البيانات الشخصية</span><span>٢. المؤهلات والخبرة</span><span>٣. الصورة الشخصية</span></div>
+   <p class="signup-privacy">🔒 بياناتك ووسائل الاتصال محفوظة لدى إدارة المنصة، ولا تُعرض مباشرة على جهات التوظيف.</p>
+  </div>
+  <div class="signup-group-title">البيانات الشخصية والمهنية</div>
   <div class="grid">
    <div><label>الاسم الكامل *</label><input id="fullName" autocomplete="name" placeholder="الاسم الرباعي"></div>
    <div><label>رقم الهاتف مع مفتاح الدولة *</label><input id="phone" type="tel" placeholder="+967..."></div>
