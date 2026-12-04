@@ -251,6 +251,7 @@ body.admin-route header .top{justify-content:center}
 body.admin-route header .brand{margin:auto}
 body.admin-route #adminGateNotice{display:block!important}
 
+.clock-bezel{transition:filter .25s ease,transform .25s ease}.clock-bezel:hover{filter:drop-shadow(0 12px 16px #0007);transform:translateY(-1px)}.clock-bezel .analog-clock:before{pointer-events:none}.clock-number{font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #0005}
 /* Premium clock finish */
 .clock-bezel{position:relative;isolation:isolate;filter:drop-shadow(0 8px 10px #0005)}
 .clock-bezel:after{content:"";position:absolute;inset:9px;border-radius:50%;pointer-events:none;background:linear-gradient(132deg,#ffffff28 0%,transparent 34%,transparent 68%,#00000018 100%);box-shadow:inset 0 0 0 1px #fff3;z-index:6}
@@ -1121,7 +1122,7 @@ async function adminInbox(){
   });
  });
  $("saveAnnouncementBtn").onclick=saveAnnouncement;$("saveTickerSettingsBtn").onclick=saveTickerSettings;
- ["tickerEnabled","tickerLabel","tickerBg","tickerTextColor","tickerLabelBg","tickerLabelText","tickerBorder","tickerSpeed","tickerDirection"].forEach(id=>{const el=$(id);if(el)el.addEventListener("input",previewTickerSettings);if(el&&el.tagName==="SELECT")el.addEventListener("change",previewTickerSettings);});
+ ["tickerEnabled","tickerLabel","tickerBg","tickerTextColor","tickerLabelBg","tickerLabelText","tickerBorder","tickerSpeed","tickerDirection"].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener("input",previewTickerSettings);el.addEventListener("change",previewTickerSettings);});
  $("cancelAnnouncementEdit").onclick=resetAnnouncementForm;
  $("refreshAnnouncements").onclick=loadAnnouncements;
  $("authBtn").onclick=()=>show("authPanel");
