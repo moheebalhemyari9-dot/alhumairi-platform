@@ -773,21 +773,48 @@ body.admin-route #adminGateNotice{display:block!important}
   box.innerHTML=cards.map(([label,value])=>'<div class="card" style="text-align:center"><div class="muted">'+label+'</div><div style="font-size:28px;font-weight:bold;color:var(--blue)">'+value+'</div></div>').join("");
  }
  async function adminOrganizations(){
-  const box=$("adminOrganizations");box.textContent="جارٍ تحميل الجهات…";
-  const {data,error}=await db.from("organizations").select("id,name,organization_type,country,city,verification_status,internal_notes,created_at").order("created_at",{ascending:false});
-  if(error){box.textContent="تعذر تحميل الجهات: "+error.message;return;}
-  if(!data?.length){box.textContent="لا توجد جهات مسجلة حتى الآن.";return;}
-  const typeName={hospital:"مستشفى",clinic:"عيادة",medical_center:"مركز طبي",company:"شركة",recruitment_office:"مكتب توظيف",other:"أخرى"};
-  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>اسم الجهة</th><th>النوع والموقع</th><th>الحالة الحالية</th><th>ملاحظات داخلية</th><th>حفظ الحالة</th></tr>'+data.map(o=>'<tr><td>'+esc(o.name)+'</td><td>'+esc(typeName[o.organization_type]||o.organization_type)+'<br>'+esc([o.city,o.country].filter(Boolean).join("، "))+'</td><td>'+esc(o.verification_status)+'</td><td><input data-notes="'+o.id+'" value="'+esc(o.internal_notes||"")+'" placeholder="ملاحظات للإدارة فقط"></td><td><select data-orgstatus="'+o.id+'"><option value="pending" '+(o.verification_status==="pending"?"selected":"")+'>قيد المراجعة</option><option value="verified" '+(o.verification_status==="verified"?"selected":"")+'>معتمدة</option><option value="rejected" '+(o.verification_status==="rejected"?"selected":"")+'>مرفوضة</option><option value="suspended" '+(o.verification_status==="suspended"?"selected":"")+'>موقوفة</option></select><button class="secondary" data-saveorg="'+o.id+'" style="margin-top:6px">حفظ</button></td></tr>').join("")+'</table></div>';
-  box.querySelectorAll("[data-saveorg]").forEach(btn=>btn.onclick=async()=>{
-   const id=btn.dataset.saveorg,status=box.querySelector('[data-orgstatus="'+id+'"]').value,notes=box.querySelector('[data-notes="'+id+'"]').value.trim();
-   if(!confirm("تأكيد تحديث حالة الجهة؟"))return;
-   btn.disabled=true;
-   const {error}=await db.from("organizations").update({verification_status:status,internal_notes:notes}).eq("id",id);
-   btn.disabled=false;
-   if(error){msg("تعذر تحديث الجهة: "+error.message,"error");return;}
-   msg(status==="verified"?"تم اعتماد الجهة. أصبحت مؤهلة للترشيحات المجهولة.":"تم تحديث حالة الجهة.","success");adminOrganizations();loadReferralChoices();
-  });
+  const box=$("adminOrganizations"),button=$("adminOrganizationsBtn");
+  box.textContent="جارٍ تحميل الجهات والمؤسسات…";
+  if(button)button.disabled=true;
+  try{
+   if(!currentSession?.access_token){
+    const sessionResult=await db.auth.getSession();
+    currentSession=sessionResult.data?.session||null;
+   }
+   if(!currentSession?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+   const controller=new AbortController();
+   const request=fetch(SUPABASE_URL+"/rest/v1/organizations?select=id,name,organization_type,country,city,verification_status,internal_notes,created_at&order=created_at.desc",{
+    method:"GET",
+    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json"},
+    signal:controller.signal
+   });
+   let response;
+   try{response=await withTimeout(request,12000,"انتهت مهلة تحميل الجهات بعد 12 ثانية.");}
+   catch(error){controller.abort();throw error;}
+   const payload=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(payload?.message||payload?.details||("تعذر تحميل الجهات (HTTP "+response.status+")."));
+   const data=Array.isArray(payload)?payload:[];
+   if(!data.length){box.textContent="لا توجد جهات أو مؤسسات مسجلة حتى الآن.";return;}
+   const typeName={hospital:"مستشفى",clinic:"عيادة",medical_center:"مركز طبي",company:"شركة",recruitment_office:"مكتب توظيف",other:"أخرى"};
+   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>اسم الجهة</th><th>النوع والموقع</th><th>الحالة الحالية</th><th>ملاحظات داخلية</th><th>حفظ الحالة</th></tr>'+data.map(o=>'<tr><td>'+esc(o.name||"—")+'</td><td>'+esc(typeName[o.organization_type]||o.organization_type||"—")+'<br>'+esc([o.city,o.country].filter(Boolean).join("، "))+'</td><td>'+esc(o.verification_status||"—")+'</td><td><input data-notes="'+o.id+'" value="'+esc(o.internal_notes||"")+'" placeholder="ملاحظات للإدارة فقط"></td><td><select data-orgstatus="'+o.id+'"><option value="pending" '+(o.verification_status==="pending"?"selected":"")+'>قيد المراجعة</option><option value="verified" '+(o.verification_status==="verified"?"selected":"")+'>معتمدة</option><option value="rejected" '+(o.verification_status==="rejected"?"selected":"")+'>مرفوضة</option><option value="suspended" '+(o.verification_status==="suspended"?"selected":"")+'>موقوفة</option></select><button class="secondary" data-saveorg="'+o.id+'" style="margin-top:6px">حفظ</button></td></tr>').join("")+'</table></div>';
+   box.querySelectorAll("[data-saveorg]").forEach(btn=>btn.onclick=async()=>{
+    const id=btn.dataset.saveorg,status=box.querySelector('[data-orgstatus="'+id+'"]').value,notes=box.querySelector('[data-notes="'+id+'"]').value.trim();
+    if(!confirm("تأكيد تحديث حالة الجهة؟"))return;
+    btn.disabled=true;
+    try{
+     const response=await fetch(SUPABASE_URL+"/rest/v1/organizations?id=eq."+encodeURIComponent(id),{
+      method:"PATCH",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({verification_status:status,internal_notes:notes})
+     });
+     if(!response.ok){const detail=await response.json().catch(()=>null);throw new Error(detail?.message||detail?.details||("HTTP "+response.status));}
+     msg(status==="verified"?"تم اعتماد الجهة. أصبحت مؤهلة للترشيحات المجهولة.":"تم تحديث حالة الجهة.","success");
+     await adminOrganizations();loadReferralChoices();
+    }catch(error){msg("تعذر تحديث الجهة: "+error.message,"error");btn.disabled=false;}
+   });
+  }catch(error){
+   box.textContent="تعذر تحميل الجهات والمؤسسات: "+(error?.message||"خطأ غير معروف");
+   console.error("adminOrganizations:",error);
+  }finally{if(button)button.disabled=false;}
  }
  async function adminApps(){
   const box=$("adminApps"),button=$("adminAppsBtn");
