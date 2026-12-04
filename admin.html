@@ -996,14 +996,15 @@ async function adminOrganizations(){
   const statusLabels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"مقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"};
   const statusOptions=["prepared","sent","interview","accepted","declined","cancelled"];
   try{
-   const [referrals,organizations,events]=await Promise.all([
+   const [referrals,organizations,eventResult]=await Promise.all([
     adminRest("blind_referrals?select=id,application_id,organization_id,anonymous_code,summary_for_employer,status,candidate_consent_at,identity_disclosed_at,created_at,updated_at&order=created_at.desc"),
     adminRest("organizations?select=id,name,verification_status"),
-    adminRest("blind_referral_events?select=id,referral_id,actor_id,old_status,new_status,note,created_at&order=created_at.desc")
+    db.functions.invoke("admin-update-blind-referral-status",{body:{action:"list_events"}})
    ]);
+   if(eventResult.error)throw eventResult.error;
    const orgs=new Map((organizations.data||[]).map(o=>[o.id,o]));
    const eventMap=new Map();
-   (events.data||[]).forEach(e=>{if(!eventMap.has(e.referral_id))eventMap.set(e.referral_id,[]);eventMap.get(e.referral_id).push(e);});
+   (eventResult.data?.events||[]).forEach(e=>{if(!eventMap.has(e.referral_id))eventMap.set(e.referral_id,[]);eventMap.get(e.referral_id).push(e);});
    const rows=referrals.data||[];
    if(!rows.length){box.textContent="لا توجد ترشيحات مجهولة حتى الآن.";return;}
    box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الرمز المجهول</th><th>الجهة</th><th>ملخص الترشيح</th><th>الحالة الحالية</th><th>تاريخ الإنشاء</th><th>كشف الهوية</th><th>إدارة الحالة</th></tr>'+rows.map(r=>{
