@@ -558,7 +558,7 @@ header nav button{white-space:nowrap}
  }
  async function resendConfirmation(){
   clearMsg();const email=$("email").value.trim();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني نفسه الذي استخدمته عند إنشاء الحساب.","error");$("email").focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني نفسه الذي استخدمته عند إنشاء الحساب.","error");$("email").focus();return;}
   const button=$("resendConfirmationBtn");button.disabled=true;button.textContent="جارٍ إرسال الطلب…";
   try{
    const {error}=await db.auth.resend({type:"signup",email});
