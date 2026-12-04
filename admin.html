@@ -923,28 +923,25 @@ async function adminOrganizations(){
  }
  async function adminApps(){
   const box=$("adminApps"),button=$("adminAppsBtn");
-  box.textContent="جارٍ الاتصال بقاعدة البيانات…";
+  box.textContent="جارٍ تحميل طلبات التقديم…";
   if(button)button.disabled=true;
+  const statusLabels={submitted:"وصل حديثاً",under_review:"قيد المراجعة",shortlisted:"مرشح مبدئياً",rejected:"مرفوض",withdrawn:"منسحب",hired:"تم التوظيف"};
   try{
-   if(!currentSession?.access_token){
-    const sessionResult=await db.auth.getSession();
-    currentSession=sessionResult.data?.session||null;
-   }
-   if(!currentSession?.access_token)throw new Error("لم نعثر على جلسة المدير النشطة. سجّل الدخول مجدداً ثم أعد المحاولة.");
-   const controller=new AbortController();
-   const request=fetch(SUPABASE_URL+"/rest/v1/applications?select=id,status,submitted_at,job_id,jobs(title)&order=submitted_at.desc",{
-    method:"GET",
-    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json"},
-    signal:controller.signal
+   const {data}=await adminRest("applications?select=id,status,submitted_at,jobs(title)&order=submitted_at.desc");
+   if(!data?.length){box.textContent="لا توجد طلبات تقديم حتى الآن. ستظهر الطلبات هنا بعد أن يتقدم أحد المرشحين إلى وظيفة منشورة.";return;}
+   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>حالة الطلب</th><th>تاريخ التقديم</th><th>الإجراء</th></tr>'+data.map(a=>'<tr><td>'+esc(a.jobs?.title||"—")+'</td><td>'+esc(a.id.slice(0,8))+'</td><td><select data-appstatus="'+a.id+'"><option value="submitted" '+(a.status==="submitted"?"selected":"")+'>وصل حديثاً</option><option value="under_review" '+(a.status==="under_review"?"selected":"")+'>قيد المراجعة</option><option value="shortlisted" '+(a.status==="shortlisted"?"selected":"")+'>مرشح مبدئياً</option><option value="rejected" '+(a.status==="rejected"?"selected":"")+'>مرفوض</option><option value="withdrawn" '+(a.status==="withdrawn"?"selected":"")+'>منسحب</option><option value="hired" '+(a.status==="hired"?"selected":"")+'>تم التوظيف</option></select><div class="muted">'+esc(statusLabels[a.status]||a.status||"—")+'</div></td><td>'+date(a.submitted_at)+'</td><td><button data-saveapp="'+a.id+'">حفظ الحالة</button></td></tr>').join("")+'</table></div><p class="muted">تظهر هنا بيانات متابعة الطلب فقط؛ ولا تُعرض بيانات اتصال المرشح للمنشآت أو المكاتب الشريكة.</p>';
+   box.querySelectorAll("[data-saveapp]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.saveapp,select=box.querySelector('[data-appstatus="'+id+'"]'),status=select?.value;
+    if(!status)return;
+    b.disabled=true;b.textContent="جارٍ الحفظ…";
+    try{
+     const {data:updated}=await adminRest("applications?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:{status,updated_at:new Date().toISOString()}});
+     if(Array.isArray(updated)&&!updated.length)throw new Error("لم يتم تحديث الطلب. تحقق من صلاحية المدير ثم أعد المحاولة.");
+     msg("تم تحديث حالة طلب التقديم بنجاح.");
+     await adminApps();
+     await loadReferralChoices();
+    }catch(error){msg("تعذر حفظ حالة الطلب: "+error.message,"error");b.disabled=false;b.textContent="حفظ الحالة";}
    });
-   let response;
-   try{response=await withTimeout(request,12000,"انتهت مهلة الاتصال بقاعدة البيانات بعد 12 ثانية.");}
-   catch(error){controller.abort();throw error;}
-   const payload=await response.json().catch(()=>null);
-   if(!response.ok)throw new Error(payload?.message||payload?.details||("تعذر تحميل الطلبات (HTTP "+response.status+")."));
-   const data=Array.isArray(payload)?payload:[];
-   if(!data.length){box.textContent="لا توجد طلبات تقديم حتى الآن. ستظهر الطلبات هنا بعد أن يتقدم أحد المرشحين إلى وظيفة منشورة.";return;}
-   box.innerHTML=`<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td>${esc(a.status||"قيد المراجعة")}</td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table></div>`;
   }catch(error){
    box.textContent="تعذر تحميل طلبات التقديم: "+(error?.message||"خطأ غير معروف");
    console.error("adminApps:",error);
