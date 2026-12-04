@@ -282,8 +282,7 @@ body.admin-route #adminGateNotice{display:block!important}
  <div class="process-privacy"><div class="privacy-symbol">✓</div><h3>خصوصيتك أولوية</h3><p>لا تُعرض بيانات الاتصال المباشر للأطراف الأخرى في مرحلة التقديم الأولية. وتُدار مشاركة المعلومات والترشيحات وفق إجراءات المنصة وموافقة صاحب البيانات عند الحاجة.</p><div class="privacy-foot">الحميري • إدارة مركزية • وساطة منظمة</div></div>
 </section>
 <div id="message" class="notice hidden" role="status"></div>
-<div id="adminGateNotice" class="notice" style="display:none">هذه البوابة مخصصة للمديرين المعتمدين فقط.</div>
-<section id="authPanel" class="card hidden">
+<section id="authPanel" class="card hidden"><div id="adminGateNotice" class="notice">هذه البوابة مخصصة للمديرين المعتمدين فقط. سجّل الدخول بحساب مدير معتمد.</div>
  <h3>تسجيل الدخول أو إنشاء حساب</h3>
  <div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
@@ -506,6 +505,7 @@ body.admin-route #adminGateNotice{display:block!important}
    diagnostic.classList.remove("hidden");
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.remove("hidden");
+  if(document.body.classList.contains("admin-route")){show("authPanel",!isAdmin);const adminPagePanel=$("adminPanel");if(adminPagePanel)adminPagePanel.classList.toggle("admin-authorized",isAdmin);}
   $("dashBtn").classList.toggle("hidden",!currentUser);
   show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin);
   if(isAdmin)loadAnnouncements();
