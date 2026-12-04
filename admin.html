@@ -419,6 +419,11 @@ body.admin-route #adminGateNotice{display:block!important}
 <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة تقييمات المنصة</h3><button class="secondary" id="adminReviewsBtn">تحديث التقييمات</button></div><p class="muted">يمكن للإدارة تعديل نص التعليق وتقييم النجوم أو إخفاء التقييم أو حذفه نهائياً.</p><div id="adminReviews" class="muted">اضغط تحديث لعرض التقييمات.</div></div>
 <div class="card" style="margin-top:16px"><div class="section-title"><h3>مراجعة الوظائف الواردة من المكاتب الشريكة</h3><button class="secondary" id="adminPartnerJobsBtn">تحديث الطلبات</button></div><div id="adminPartnerJobs" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>مراسلات مكاتب التوظيف الشريكة</h3><button class="secondary" id="refreshAdminPartnerMessages">تحديث المراسلات</button></div><div id="adminPartnerMessages" class="muted">اضغط تحديث لعرض المراسلات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>رسائل الإدارة</h3><button class="secondary" id="adminInboxBtn">تحديث</button></div><div id="adminInbox" class="muted">اضغط تحديث.</div></div>
  <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>المطابقة والترشيح الذكي</h3><button class="secondary" id="runSmartMatching">تشغيل المطابقة</button></div>
+  <p class="muted">يقارن النظام طلبات التقديم بمؤهلات المرشحين والتخصص والخبرة والموقع. يعرض المرشحين الذين وافقوا على الترشيح المجهول فقط، دون إظهار الاسم أو الهاتف أو البريد.</p>
+  <div id="smartMatchSummary" class="muted">اضغط «تشغيل المطابقة» لبدء تحليل الطلبات المؤهلة.</div><div id="smartMatchResults"></div>
+ </div>
+ <div class="card" style="margin-top:16px">
   <div class="section-title"><h3>إنشاء ترشيح مجهول</h3><button class="secondary" id="refreshReferralChoices">تحديث القوائم</button></div>
   <p class="muted">يجب أن تكون موافقة المرشح فعالة والجهة معتمدة. لا تكتب اسماً أو هاتفاً أو بريداً أو أي معلومة تكشف الهوية.</p>
   <label>طلب التقديم</label><select id="refApplication"><option value="">اختر طلباً</option></select>
@@ -949,6 +954,36 @@ async function adminOrganizations(){
    console.error("adminApps:",error);
   }finally{if(button)button.disabled=false;}
  }
+ function normalizeMatchText(value){return String(value||"").toLocaleLowerCase("ar").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/[\u064B-\u065F]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();}
+ function scoreCandidateForJob(job,person){
+  let score=0,reasons=[];const wanted=normalizeMatchText([job.specialty,job.title,job.requirements].filter(Boolean).join(" "));const specialty=normalizeMatchText([person.specialty,person.sub_specialty,person.professional_category].filter(Boolean).join(" "));
+  if(wanted&&specialty){if(wanted.includes(specialty)||specialty.includes(wanted)){score+=55;reasons.push("توافق التخصص");}else{const tokens=specialty.split(" ").filter(t=>t.length>2),hits=tokens.filter(t=>wanted.includes(t)).length;if(hits){score+=Math.min(45,Math.round(45*hits/Math.max(tokens.length,1)));reasons.push("تقارب التخصص");}}}
+  const country=normalizeMatchText(job.country),personCountry=normalizeMatchText(person.country),city=normalizeMatchText(job.city),personCity=normalizeMatchText(person.city);
+  if(city&&personCity&&city===personCity){score+=15;reasons.push("نفس المدينة");}else if(country&&personCountry&&country===personCountry){score+=10;reasons.push("نفس الدولة");}
+  const req=normalizeMatchText(job.requirements||""),expMatch=req.match(/(\d+(?:\.\d+)?)\s*(?:سنوات|سنه|years?)/),requiredYears=expMatch?Number(expMatch[1]):null,actualYears=Number(person.experience_years||0);
+  if(requiredYears!==null){if(actualYears>=requiredYears){score+=15;reasons.push("الخبرة تحقق الحد المطلوب");}else if(actualYears>0){score+=Math.round(15*actualYears/requiredYears);reasons.push("خبرة أقل من المطلوب");}}else if(actualYears>0){score+=8;reasons.push("خبرة مسجلة");}
+  const qualification=normalizeMatchText(person.qualification);if(qualification&&req&&req.includes(qualification)){score+=10;reasons.push("توافق المؤهل");}
+  if(normalizeMatchText(person.availability_status).includes("متاح")){score+=5;reasons.push("متاح للعمل");}
+  return {score:Math.min(100,score),reasons};
+ }
+ async function runSmartMatching(){
+  const button=$("runSmartMatching"),summary=$("smartMatchSummary"),box=$("smartMatchResults");button.disabled=true;button.textContent="جارٍ التحليل…";summary.textContent="جارٍ تحميل الوظائف والطلبات وموافقات المرشحين…";box.innerHTML="";
+  try{
+   const [jobsRes,appsRes,profilesRes,consentsRes]=await Promise.all([
+    adminRest("jobs?select=id,title,specialty,requirements,country,city,status&status=eq.published"),
+    adminRest("applications?select=id,job_id,candidate_id,status,submitted_at&order=submitted_at.desc"),
+    adminRest("profiles?select=id,role,account_status,professional_category,specialty,sub_specialty,qualification,experience_years,country,city,availability_status&role=eq.candidate&account_status=eq.active"),
+    adminRest("candidate_referral_consents?select=application_id,withdrawn_at")
+   ]);
+   const jobs=jobsRes.data||[],apps=appsRes.data||[],profiles=profilesRes.data||[],jobById=new Map(jobs.map(j=>[j.id,j])),profileById=new Map(profiles.map(p=>[p.id,p])),consented=new Set((consentsRes.data||[]).filter(x=>!x.withdrawn_at).map(x=>x.application_id));
+   const matches=apps.filter(a=>consented.has(a.id)&&!["rejected","withdrawn","hired"].includes(a.status||"")).map(a=>{const job=jobById.get(a.job_id),person=profileById.get(a.candidate_id);if(!job||!person)return null;return {application:a,job,person,...scoreCandidateForJob(job,person)};}).filter(Boolean).sort((a,b)=>b.score-a.score);
+   summary.textContent="اكتملت المطابقة: "+matches.length+" طلباً مستوفياً لموافقة الترشيح المجهول، من أصل "+apps.length+" طلب تقديم. النتيجة مساعدة للإدارة وليست قرار توظيف آلياً.";
+   if(!matches.length){box.innerHTML='<p class="muted">لا توجد نتائج مؤهلة حالياً. تأكد من وجود طلبات تقديم وموافقة فعالة من المرشحين.</p>';return;}
+   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رمز المرشح</th><th>التخصص والمؤهل</th><th>الخبرة والموقع</th><th>نسبة المطابقة</th><th>أسباب المطابقة</th><th>الإجراء</th></tr>'+matches.map(m=>'<tr><td>'+esc(m.job.title)+'</td><td><b>مرشح-'+m.application.id.replace(/-/g,"").slice(-6).toUpperCase()+'</b><div class="muted">طلب '+esc(m.application.id.slice(0,8))+'</div></td><td>'+esc(m.person.specialty||m.person.professional_category||"غير محدد")+'<br>'+esc(m.person.qualification||"المؤهل غير مسجل")+'</td><td>'+esc(m.person.experience_years??"—")+' سنة<br>'+esc([m.person.city,m.person.country].filter(Boolean).join("، ")||"غير محدد")+'</td><td><b>'+m.score+'%</b></td><td>'+esc(m.reasons.join("، ")||"بيانات مطابقة محدودة")+'</td><td><button class="secondary" data-use-match="'+m.application.id+'">متابعة الترشيح</button></td></tr>').join("")+'</table></div><p class="muted">الرموز المعروضة مجهولة، ولا تظهر بيانات اتصال. لا يتم إرسال أي بيانات إلى المنشأة تلقائياً.</p>';
+   box.querySelectorAll("[data-use-match]").forEach(b=>b.onclick=()=>{$("refApplication").value=b.dataset.useMatch;$("refSummary").value="ملخص مهني مجهول: يرجى مراجعة التخصص والخبرة والمؤهل داخلياً قبل الإرسال."; $("refApplication").scrollIntoView({behavior:"smooth",block:"center"});msg("تم اختيار الطلب. اختر الجهة المعتمدة وأكمل الملخص المجهول بعد مراجعته.","success");});
+  }catch(error){summary.textContent="تعذر تشغيل المطابقة: "+(error?.message||"خطأ غير معروف");console.error("runSmartMatching:",error);}
+  finally{button.disabled=false;button.textContent="تشغيل المطابقة";}
+ }
  async function loadReferralChoices(){
  const app=$("refApplication"),org=$("refOrganization");app.innerHTML='<option value="">جارٍ تحميل الطلبات…</option>';org.innerHTML='<option value="">جارٍ تحميل الجهات…</option>';
  try{const [a,o]=await Promise.all([adminRest("applications?select=id,status,submitted_at,jobs(title)&order=submitted_at.desc"),adminRest("organizations?select=id,name&verification_status=eq.verified&order=name.asc")]);
@@ -1167,6 +1202,7 @@ async function adminInbox(){
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("adminReviewsBtn").onclick=adminReviews;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
+ $("runSmartMatching").onclick=runSmartMatching;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
