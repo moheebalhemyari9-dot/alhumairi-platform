@@ -270,6 +270,35 @@ body.admin-route #adminGateNotice{display:block!important}
 .clock-pin{background:radial-gradient(circle at 35% 30%,#fff2bd,#d5a947 55%,#79551c);box-shadow:0 1px 4px #0009}
 .clock-digital{font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #e2bd6844}
 </style>
+<style id="royal-clock-ticker-fix">
+.clock-card{background:radial-gradient(circle at 50% 0%,#173d69 0%,#0a2344 48%,#06162e 100%);border:1px solid #d9b96f;box-shadow:inset 0 1px #ffffff25,0 18px 38px #020d20a8}
+.clock-card-heading{color:#f2d991;font-weight:800;letter-spacing:.6px}
+.clock-live-dot{box-shadow:0 0 0 4px #d9b96f22,0 0 12px #7ee1ae}
+.clock-bezel{width:218px;height:218px;padding:9px;background:conic-gradient(from 12deg,#8a6425,#ffe9a2,#a77c30,#fff0b5,#8a6425,#f3d47f,#8a6425);box-shadow:0 14px 28px #0009,inset 0 2px 3px #fff9,0 0 0 2px #f7e2a4,0 0 0 6px #ffffff0d}
+.clock-bezel:before{content:"";position:absolute;inset:3px;border:1px solid #fff8;border-radius:50%;pointer-events:none}
+.clock-bezel:after{inset:11px;background:linear-gradient(135deg,#ffffff32,transparent 36%,transparent 70%,#0005);box-shadow:inset 0 0 0 1px #f8e8bd66}
+.clock-bezel .analog-clock{border:2px solid #b58b3e;background:radial-gradient(circle at 34% 23%,#23476c 0%,#102d50 42%,#071a34 78%,#041126 100%);box-shadow:inset 0 0 0 3px #d7b96c,inset 0 0 0 6px #ffffff18,inset 0 0 28px #000c,0 0 0 1px #f7dfa0}
+.clock-bezel .clock-minute-track{inset:12px;background:repeating-conic-gradient(from 0deg,#f1d58e 0deg 1deg,transparent 1deg 6deg)}
+.clock-bezel .clock-inner-ring{inset:24px;border:1px solid #d9b96f;box-shadow:0 0 0 1px #ffffff20,inset 0 0 0 1px #ffffff18}
+.clock-bezel .clock-number{color:#f8e9bf;font:700 13px Georgia,serif;text-shadow:0 2px 4px #000}
+.clock-bezel .clock-brand{top:29%;color:#e8ca80;font-size:8px;letter-spacing:2.2px;text-shadow:0 1px 3px #000}
+.clock-bezel .clock-emblem{top:59%;width:23px;height:23px;color:#102746;background:linear-gradient(145deg,#fff1bd,#c89c43);border:1px solid #f7e2a4;box-shadow:0 2px 8px #0008}
+.clock-bezel .hour-hand{height:48px;width:6px;background:linear-gradient(90deg,#9b702b,#fff0b6 48%,#a77b31);box-shadow:0 1px 4px #0009}
+.clock-bezel .minute-hand{height:68px;width:4px;background:linear-gradient(90deg,#9b702b,#fff4cf 48%,#9b702b);box-shadow:0 1px 4px #0009}
+.clock-bezel .second-hand{height:77px;width:2px;background:linear-gradient(90deg,#a32e32,#ffaaa0);box-shadow:0 0 5px #ff8c80}
+.clock-bezel .clock-pin{width:12px;height:12px;border:2px solid #fff0b4;background:radial-gradient(circle at 35% 30%,#fff7d8,#d0a34b 60%,#74501d);box-shadow:0 2px 5px #000a}
+.clock-digital{font-size:25px;letter-spacing:2px;color:#ffe5a0;padding:2px 17px;border:1px solid #d4b46a66;border-radius:30px;background:#04152b80;box-shadow:inset 0 1px 8px #0006}
+.clock-weekday{font-size:15px;color:#f5dfaa;font-weight:800}
+.clock-date{font-size:13px;color:#d7e3f3}
+.clock-city{font-size:11px;color:#afc3dc}
+.ticker-track{gap:0;animation-duration:var(--ticker-speed,32s)}
+.ticker-group{display:flex;align-items:center;gap:60px;flex:none;padding-inline-end:60px}
+.ticker-track[data-direction="static"] .ticker-group{width:100%;justify-content:center;flex-wrap:wrap;gap:10px;padding:0}
+@keyframes tickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:650px){.clock-bezel{width:202px;height:202px}.clock-bezel .hour-hand{height:44px}.clock-bezel .minute-hand{height:62px}.clock-bezel .second-hand{height:70px}.clock-digital{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none!important}}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
@@ -514,7 +543,7 @@ body.admin-route #adminGateNotice{display:block!important}
   return {id:true,is_enabled:$("tickerEnabled").checked,label:$("tickerLabel").value.trim()||"رسائل الحميري",background_color:$("tickerBg").value,text_color:$("tickerTextColor").value,label_background_color:$("tickerLabelBg").value,label_text_color:$("tickerLabelText").value,border_color:$("tickerBorder").value,speed_seconds:Math.max(8,Math.min(120,Number($("tickerSpeed").value)||32)),direction:["left","right","static"].includes($("tickerDirection").value)?$("tickerDirection").value:"left"};
  }
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
- async function applyTickerSettings(settings,fillForm=false){
+ function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
   if(!shell||!track||!settings)return;
   shell.style.setProperty("--ticker-bg",settings.background_color||"#091d3b");
@@ -522,19 +551,20 @@ body.admin-route #adminGateNotice{display:block!important}
   shell.style.setProperty("--ticker-label-bg",settings.label_background_color||"#d8b15c");
   shell.style.setProperty("--ticker-label-text",settings.label_text_color||"#152746");
   shell.style.setProperty("--ticker-border",settings.border_color||"#c9a34e");
-  track.style.setProperty("--ticker-speed",Math.max(8,Math.min(120,Number(settings.speed_seconds)||32))+"s");
-  const selectedDirection=["left","right","static"].includes(settings.direction)?settings.direction:"left";
-   track.dataset.direction=selectedDirection;
-  track.style.animation="none";void track.offsetWidth;track.style.animation="";
-  track.style.animationName=selectedDirection==="right"?"tickerRight":selectedDirection==="left"?"tickerLeft":"none";
+  const seconds=Math.max(8,Math.min(120,Number(settings.speed_seconds)||32));
+  track.style.setProperty("--ticker-speed",seconds+"s");
+  const direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
+  track.dataset.direction=direction;
+  track.style.animation=direction==="static"?"none":(direction==="right"?"tickerRight":"tickerLeft")+" "+seconds+"s linear infinite";
+  track.style.width=direction==="static"?"100%":"max-content";
   if(label)label.textContent=settings.label||"رسائل الحميري";
   shell.style.display=settings.is_enabled?"flex":"none";
   if(fillForm&&$("tickerEnabled")){
    $("tickerEnabled").checked=!!settings.is_enabled;$("tickerLabel").value=settings.label||"رسائل الحميري";
    $("tickerBg").value=settings.background_color||"#091d3b";$("tickerTextColor").value=settings.text_color||"#f5e5bd";
    $("tickerLabelBg").value=settings.label_background_color||"#d8b15c";$("tickerLabelText").value=settings.label_text_color||"#152746";
-   $("tickerBorder").value=settings.border_color||"#c9a34e";$("tickerSpeed").value=settings.speed_seconds||32;
-   $("tickerDirection").value=settings.direction||"left";
+   $("tickerBorder").value=settings.border_color||"#c9a34e";$("tickerSpeed").value=seconds;
+   $("tickerDirection").value=direction;
   }
  }
  async function loadAnnouncements(){
@@ -559,7 +589,7 @@ body.admin-route #adminGateNotice{display:block!important}
    if(settings)await applyTickerSettings(settings,isAdmin);
    const active=rows.filter(x=>x.is_active);
    const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
-   track.innerHTML=messages+messages;
+   track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
    if(isAdmin)renderAnnouncementAdminList(rows);
   }catch(error){
    console.error("loadAnnouncements:",error);
@@ -571,14 +601,12 @@ body.admin-route #adminGateNotice{display:block!important}
   const button=$("saveTickerSettingsBtn"),payload=readTickerFormSettings();
   if(button){button.disabled=true;button.textContent="جارٍ الحفظ…";}
   try{
-   const updated=await adminRest("site_ticker_settings?id=eq.true",{method:"PATCH",headers:{Prefer:"return=representation"},body:{...payload,updated_at:new Date().toISOString()}});
-   let saved=Array.isArray(updated.data)?updated.data[0]:null;
-   if(!saved)await adminRest("site_ticker_settings?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:{...payload,updated_at:new Date().toISOString()}});
-   const verify=await adminRest("site_ticker_settings?select=*&id=eq.true");
-   saved=Array.isArray(verify.data)?verify.data[0]:null;
-   if(!saved)throw new Error("لم يصل تأكيد حفظ الإعدادات من قاعدة البيانات.");
+   const savedResult=await adminRest("site_ticker_settings?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:{...payload,updated_at:new Date().toISOString()}});
+   let saved=Array.isArray(savedResult.data)?savedResult.data[0]:null;
+   if(!saved){const verify=await adminRest("site_ticker_settings?select=*&id=eq.true");saved=Array.isArray(verify.data)?verify.data[0]:null;}
+   if(!saved)throw new Error("لم يصل تأكيد حفظ إعدادات الشريط من قاعدة البيانات.");
    applyTickerSettings(saved,true);
-   msg("تم حفظ إعدادات الشريط والتحقق منها بنجاح.","success");
+   msg("تم حفظ إعدادات الشريط وتأكيدها بنجاح.","success");
   }catch(error){msg("تعذر حفظ إعدادات الشريط: "+(error?.message||"خطأ غير معروف"),"error");}
   finally{if(button){button.disabled=false;button.textContent="حفظ إعدادات الشريط";}}
  }
