@@ -310,8 +310,8 @@ header nav button{white-space:nowrap}
 .ticker-track{direction:ltr!important}
 .ticker-group{direction:ltr!important}
 .ticker-group>span{direction:rtl!important;unicode-bidi:plaintext;display:inline-block;text-align:right}
-.ticker-track[data-direction="left"]{animation-name:tickerRight!important}
-.ticker-track[data-direction="right"]{animation-name:tickerLeft!important}
+.ticker-track[data-language="ar"]{animation-name:tickerRight!important}
+.ticker-track[data-language="en"]{animation-name:tickerLeft!important}
 @keyframes tickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @keyframes tickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
@@ -636,6 +636,9 @@ header nav button{white-space:nowrap}
   const rows=announcementResult.data||[],active=rows.filter(x=>x.is_active);
   const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
   track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
+  const firstMessage=active[0]?.message||"";
+  track.dataset.language=/[\\u0600-\\u06FF]/.test(firstMessage)?"ar":"en";
+  track.style.animationName=track.dataset.language==="ar"?"tickerRight":"tickerLeft";
   if(isAdmin)renderAnnouncementAdminList(rows);
  }
  async function saveTickerSettings(){
