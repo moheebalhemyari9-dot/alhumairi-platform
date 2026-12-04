@@ -601,7 +601,7 @@ body.admin-route #adminGateNotice{display:block!important}
    const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
    track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
   const firstMessage=active[0]?.message||"";
-  track.dataset.language=/[\\u0600-\\u06FF]/.test(firstMessage)?"ar":"en";
+  track.dataset.language=/[\u0600-\u06FF]/.test(firstMessage)?"ar":"en";
   track.style.animationName=track.dataset.language==="ar"?"tickerRight":"tickerLeft";
    if(isAdmin)renderAnnouncementAdminList(rows);
   }catch(error){
