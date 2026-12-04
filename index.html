@@ -342,6 +342,7 @@ header nav button{white-space:nowrap}
  </div>
  <div class="card" style="margin-top:16px"><h3>التسجيل كمكتب توظيف شريك</h3><p class="muted">يعمل المكتب تحت إشراف الإدارة المركزية. لا يُسمح بالتواصل المباشر مع المرشحين أو المؤسسات.</p><div class="grid"><div><label>اسم المكتب *</label><input id="partnerOfficeName"></div><div><label>اسم المسؤول *</label><input id="partnerContact"></div><div><label>هاتف المكتب *</label><input id="partnerPhone"></div><div><label>البريد الرسمي *</label><input id="partnerEmail" type="email"></div><div><label>الدولة</label><input id="partnerCountry" value="اليمن"></div><div><label>المدينة</label><input id="partnerCity"></div><div><label>رقم الترخيص</label><input id="partnerLicense"></div><div><label>مناطق العمل</label><input id="partnerRegions" placeholder="اليمن، السعودية، الإمارات"></div></div><label>نبذة عن خبرة المكتب</label><textarea id="partnerExperience" maxlength="1500"></textarea><button id="submitPartnerRequest">إرسال طلب الشراكة</button><p id="partnerRequestStatus" class="muted"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلباتي</h3><button class="secondary" id="refreshApps">تحديث</button></div><div id="myApps" class="muted">لا توجد طلبات معروضة.</div></div>
 </section>
+<section id="facilityPanel" class="hidden"><div class="section-title"><h2>مساحة المنشأة الطبية</h2><span class="status">إدارة مركزية</span></div><div class="card"><h3>حالة التسجيل</h3><div id="facilityVerificationStatus" class="notice">جارٍ تحميل حالة المنشأة…</div><p>تُرسل جميع احتياجات التوظيف إلى إدارة الحميري، ولا يتم التواصل المباشر مع الكوادر عبر المنصة.</p></div></section>
 <section id="agencyPanel" class="hidden"><div class="section-title"><h2>مساحة مكتب التوظيف الشريك</h2><span class="status">تحت إشراف الحميري</span></div><div class="card"><h3>حساب المكتب</h3><p>يخضع المكتب لإشراف الإدارة المركزية. لا يمكنه الاطلاع على بيانات المرشحين أو التواصل معهم مباشرة.</p><div id="agencyVerificationStatus" class="notice">جارٍ تحميل حالة المكتب…</div></div><div class="card" style="margin-top:16px"><h3>إرسال طلب نشر وظيفة</h3><p class="muted">يمكن للمكتب المعتمد إرسال تفاصيل الوظيفة للمراجعة. لا تُنشر تلقائياً؛ الإدارة المركزية تراجعها وتنشرها بعد الموافقة.</p><div class="grid"><div><label>المسمى الوظيفي *</label><input id="agencyJobTitle" maxlength="180"></div><div><label>التخصص</label><input id="agencyJobSpecialty"></div><div><label>الدولة</label><input id="agencyJobCountry" value="اليمن"></div><div><label>المدينة</label><input id="agencyJobCity"></div><div><label>نوع العمل</label><select id="agencyJobType"><option>دوام كامل</option><option>دوام جزئي</option><option>عقد</option><option>مناوبة</option></select></div><div><label>العملة</label><select id="agencyJobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option></select></div><div><label>الحد الأدنى للراتب</label><input id="agencyJobMin" type="number" min="0"></div><div><label>الحد الأعلى للراتب</label><input id="agencyJobMax" type="number" min="0"></div></div><label>وصف الوظيفة *</label><textarea id="agencyJobDescription" maxlength="6000"></textarea><label>المتطلبات</label><textarea id="agencyJobRequirements" maxlength="4000"></textarea><button id="submitAgencyJob">إرسال للإدارة للمراجعة</button><p id="agencyJobMessage" class="muted" aria-live="polite"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف المرسلة</h3><button class="secondary" id="refreshAgencyJobs">تحديث</button></div><div id="agencyJobHistory" class="muted">لا توجد بيانات محملة.</div></div><div class="card" style="margin-top:16px"><h3>مراسلة الإدارة المركزية</h3><p class="muted">هذه المراسلات خاصة بين مكتبك وإدارة الحميري فقط.</p><label>عنوان الرسالة</label><input id="partnerMessageSubject" maxlength="180"><label>تفاصيل الرسالة</label><textarea id="partnerMessageBody" maxlength="5000"></textarea><button id="sendPartnerMessage">إرسال للإدارة</button><p id="partnerMessageStatus" class="muted" aria-live="polite"></p><div class="section-title"><h3>مراسلات المكتب</h3><button class="secondary" id="refreshPartnerMessages">تحديث</button></div><div id="partnerMessages" class="muted">لا توجد مراسلات محملة.</div></div></section><section id="adminPanel" class="hidden">
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
  <div class="card ticker-admin-card"><div class="section-title"><h3>إدارة الشريط المتحرك</h3><button class="secondary" id="refreshAnnouncements">تحديث القائمة</button></div>
@@ -518,7 +519,7 @@ header nav button{white-space:nowrap}
  async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
 
  async function refreshSession(session){
-  currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false;
+  currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false; isFacility=false;
   let profileError=null;
   if(currentUser){
    // Read the profile with the authenticated REST request directly, avoiding a possible auth-js client lock after sign-in.
@@ -533,12 +534,12 @@ header nav button{white-space:nowrap}
     profile=Array.isArray(profilePayload)?(profilePayload[0]||null):null;
     profileError=null;
    }catch(profileFetchError){profile=null;profileError=profileFetchError;}
-   if(profile&&profile.role!=="admin"&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
-    const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
+   if(profile&&profile.role==="candidate"&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
+    const meta={...currentUser.user_metadata};delete meta.registration_profile_version;delete meta.account_type;
     const synced=await db.from("profiles").update(meta).eq("id",currentUser.id);
     if(!synced.error){const again=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();profile=again.data;profileError=again.error;}
    }
-   isAdmin=profile?.role==="admin"&&profile?.account_status==="active"; isAgency=profile?.role==="agency"&&profile?.account_status==="active";
+   isAdmin=profile?.role==="admin"&&profile?.account_status==="active"; isAgency=profile?.role==="agency"&&profile?.account_status==="active"; isFacility=profile?.role==="facility"&&profile?.account_status==="active";
    if(profile&&!isAdmin){fillProfileForm();loadProfilePhoto();}
   }
   const diagnostic=$("sessionDiagnostics");
@@ -557,10 +558,10 @@ header nav button{white-space:nowrap}
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.remove("hidden");
   $("dashBtn").classList.toggle("hidden",!currentUser);
-  show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin&&document.body.classList.contains("admin-route"));
+  show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency&&!isFacility&&profile?.role==="candidate"); show("agencyPanel",isAgency); show("facilityPanel",isFacility); show("adminPanel",isAdmin&&document.body.classList.contains("admin-route"));
   if(isAdmin)loadAnnouncements();
   if(currentUser&&!isAdmin&&!isAgency){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
-  if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin&&document.body.classList.contains("admin-route")){adminStats();adminJobs();}
+  if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(isFacility){loadFacilityStatus();} if(currentUser&&!isAdmin)ensureAccountRequest(currentUser); if(currentUser&&isAdmin&&document.body.classList.contains("admin-route")){adminStats();adminJobs();}
  }
  function fillProfileForm(){
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
@@ -648,7 +649,8 @@ header nav button{white-space:nowrap}
    msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
    if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});}
    else if(isAgency){$("agencyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
-   else{$("candidatePanel").scrollIntoView({behavior:"smooth",block:"start"});}
+   else if(isFacility){$("facilityPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+   else if(profile?.role==="candidate"){$("candidatePanel").scrollIntoView({behavior:"smooth",block:"start"});}
   }catch(error){msg("تعذر تسجيل الدخول: "+(error?.message||"تحقق من البيانات والاتصال."),"error");}
   finally{button.disabled=false;button.textContent="دخول الحساب";}
  }
@@ -690,6 +692,7 @@ async function ensureAccountRequest(user=currentUser){
  if(m.account_type==="facility"&&m.facility_name){const q=await db.from("facility_registration_requests").select("id").eq("user_id",user.id).maybeSingle();if(!q.error&&!q.data){const x=await db.from("facility_registration_requests").insert({user_id:user.id,facility_name:m.facility_name,facility_type:m.facility_type||"other",contact_person:m.facility_contact||m.full_name||"—",phone:m.phone||"",email:user.email||"",country:m.facility_country||null,city:m.facility_city||null,license_number:m.facility_license||null,details:m.facility_details||null});if(x.error)console.warn("facility request",x.error.message);}}
  if(m.account_type==="agency"&&m.office_name){const q=await db.from("partner_office_requests").select("id").eq("user_id",user.id).maybeSingle();if(!q.error&&!q.data){const x=await db.from("partner_office_requests").insert({user_id:user.id,office_name:m.office_name,contact_person:m.office_contact||m.full_name||"—",phone:m.phone||"",email:user.email||"",country:m.office_country||null,city:m.office_city||null,license_number:m.office_license||null,service_regions:(m.office_regions||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:m.office_experience||null});if(x.error)console.warn("office request",x.error.message);}}
 }
+async function loadFacilityStatus(){const box=$("facilityVerificationStatus");if(!box||!currentUser)return;const {data,error}=await db.from("facility_registration_requests").select("facility_name,status,admin_notes").eq("user_id",currentUser.id).maybeSingle();if(error){box.textContent="تعذر تحميل الطلب: "+error.message;return;}box.textContent=data?(data.facility_name+" — "+({pending:"قيد المراجعة",approved:"معتمدة",rejected:"مرفوضة"}[data.status]||data.status)+(data.admin_notes?" — "+data.admin_notes:"")):"لم يتم العثور على طلب المنشأة.";}
 async function addJob(){
   const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
   if(!title||!description){msg("أدخل المسمى والوصف على الأقل.","error");return;}
@@ -846,6 +849,9 @@ async function adminInbox(){
   $("otherSignupFields").classList.toggle("hidden",type==="candidate"||!register);
   $("facilitySignupFields").classList.toggle("hidden",type!=="facility"||!register);
   $("agencySignupFields").classList.toggle("hidden",type!=="agency"||!register);
+  $("otherSignupFields").classList.toggle("hidden",type==="candidate"||!register);
+  $("facilitySignupFields").classList.toggle("hidden",type!=="facility"||!register);
+  $("agencySignupFields").classList.toggle("hidden",type!=="agency"||!register);
   signupMode=register;$("showSignupBtn").classList.toggle("hidden",register);$("signupBtn").classList.toggle("hidden",!register);$("loginBtn").classList.toggle("hidden",register);
   $("loginBtn").textContent="دخول "+names[type];$("showSignupBtn").textContent="إنشاء حساب "+names[type];
   show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
@@ -853,7 +859,7 @@ async function adminInbox(){
  function openCandidateSignup(){chooseAccountType("candidate",true);}
  $("heroRegisterBtn").onclick=()=>chooseAccountType("candidate",true);
  $("candidateRegisterNav").onclick=()=>chooseAccountType("candidate",false);
- document.querySelectorAll("[data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,true)));
+ document.querySelectorAll("[data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,false)));
  document.querySelectorAll("[data-home-action]").forEach(button=>{
   button.addEventListener("click",()=>{
    const action=button.dataset.homeAction;
@@ -895,7 +901,7 @@ async function adminInbox(){
    currentUser=null;profile=null;isAdmin=false;isAgency=false;
    $("authBtn").classList.remove("hidden");$("dashBtn").classList.add("hidden");
    $("logoutBtn").classList.add("hidden");
-   show("candidatePanel",false);show("agencyPanel",false);show("adminPanel",false);
+   show("candidatePanel",false);show("agencyPanel",false);show("facilityPanel",false);show("adminPanel",false);
    msg(signedOut?"تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مجدداً.":"تم إنهاء الجلسة المحلية. أعد تحميل الصفحة إذا بقيت بيانات قديمة ظاهرة.","success");
   }catch(error){
    msg("تعذر تسجيل الخروج: "+(error?.message||"تحقق من اتصال الإنترنت ثم أعد المحاولة."),"error");
@@ -904,7 +910,7 @@ async function adminInbox(){
    button.disabled=false;delete button.dataset.busy;
   }
  });
- $("dashBtn").onclick=()=>{if(isAdmin){window.location.href="/admin.html";return;}(isAgency?$("agencyPanel"):$("candidatePanel")).scrollIntoView({behavior:"smooth"});};
+ $("dashBtn").onclick=()=>{if(isAdmin){window.location.href="/admin.html";return;}(isAgency?$("agencyPanel"):isFacility?$("facilityPanel"):$("candidatePanel")).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
