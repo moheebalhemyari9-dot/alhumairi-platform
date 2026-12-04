@@ -259,6 +259,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.toggle("hidden",!currentUser);
   $("dashBtn").classList.toggle("hidden",!currentUser);
   show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin);
+  if(isAdmin)loadAnnouncements();
   if(currentUser&&!isAdmin&&!isAgency){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
   if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin){adminStats();adminJobs();}
  }
