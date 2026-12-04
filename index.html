@@ -673,6 +673,8 @@ header nav button{white-space:nowrap}
   const notificationsBox=$("candidateNotifications");
   if(notificationsBox){
    const notes=progress.notifications||[];
+   const unreadCount=notes.filter(n=>!n.read_at).length;
+   const countLabel=$("unreadNotificationCount");if(countLabel)countLabel.textContent=unreadCount+" غير مقروء";
    notificationsBox.innerHTML=notes.length?'<h4>الإشعارات</h4>'+notes.map(n=>'<article class="notice" style="margin:8px 0;'+(n.read_at?'opacity:.75':'border-inline-start:4px solid #bd913e')+'"><b>'+esc(n.title)+'</b><p>'+esc(n.message)+'</p><small class="muted">'+date(n.created_at)+'</small>'+(n.read_at?'':' <button class="secondary" data-notification-read="'+esc(n.id)+'">تعليم كمقروء</button>')+'</article>').join(""):'<p class="muted">لا توجد إشعارات حتى الآن.</p>';
    notificationsBox.querySelectorAll("[data-notification-read]").forEach(button=>button.onclick=async()=>{
     button.disabled=true;
