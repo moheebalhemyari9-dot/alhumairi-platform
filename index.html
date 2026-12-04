@@ -22,6 +22,31 @@ main{max-width:1150px;margin:24px auto;padding:0 16px}.hero{background:linear-gr
 input,textarea,select{width:100%;border:1px solid #d6dce6;border-radius:9px;padding:11px;background:#fff;font:inherit;color:var(--ink)}
 textarea{min-height:90px;resize:vertical}.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.hidden{display:none!important}
 .job{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.job h3{margin:0;color:var(--navy)}.tag{display:inline-block;background:#edf3fb;color:var(--blue);padding:3px 9px;border-radius:20px;font-size:12px;margin:4px 3px}
+.job-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:stretch}
+.job{position:relative;display:flex;flex-direction:column;gap:12px;border:1px solid #e5d5ad;border-radius:20px;padding:19px;background:linear-gradient(160deg,#fff 0%,#fbfcff 75%,#f7f2e7 100%);box-shadow:0 12px 28px #0c25420d;overflow:hidden;min-width:0}
+.job:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#c79a43,#f1d891,#c79a43)}
+.job h3{margin:0;color:#102c50;font-size:19px;line-height:1.5}
+.job-meta{display:flex;flex-wrap:wrap;gap:7px}
+.job-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:30px;background:#edf3fa;color:#23456c;font-size:12px;font-weight:700}
+.job-experience{background:#fff6df;color:#77561a}
+.job-summary{color:#58677b;line-height:1.8;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.job-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px solid #e8edf4}
+.job-published,.job-views{font-size:12px;color:#65748a;display:inline-flex;align-items:center;gap:5px}
+.job-actions{display:flex;gap:8px;flex-wrap:wrap}
+.job-actions button{flex:1;min-width:120px}
+.job-share{display:flex;gap:7px;flex-wrap:wrap}
+.job-share a{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:700;background:#edf3fa;color:#1b416b;border:1px solid #dce6f2}
+.job-modal{position:fixed;inset:0;z-index:1000;background:#06152dcc;display:flex;align-items:center;justify-content:center;padding:16px}
+.job-modal.hidden{display:none}
+.job-modal-panel{width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #d7b45d;border-radius:20px;padding:22px;box-shadow:0 25px 70px #0004}
+.job-modal-close{display:block;margin-inline-start:auto}
+.job-detail-block{padding:13px;background:#f5f8fc;border-radius:12px;margin:10px 0;line-height:1.9;white-space:pre-wrap}
+.candidate-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.candidate-professional-card{border:1px solid #e5d5ad;border-radius:18px;padding:16px;background:linear-gradient(150deg,#fff,#f7f9fd);box-shadow:0 9px 22px #102b550b}
+.candidate-professional-card h3{margin:0;color:#102c50}
+.candidate-professional-card .candidate-avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #d7b45d}
+@media(max-width:600px){.job{padding:15px}.job-modal-panel{padding:16px}.job-actions button{min-width:100%}}
+
 .status{padding:3px 8px;border-radius:20px;font-size:12px;background:#fff3d8;color:#8a6419}.notice{padding:11px 13px;border-radius:10px;background:#edf5ff;color:#1b4d82;margin:10px 0}.error{background:#fff0f0;color:#a53232}.success{background:#eaf8f1;color:#176b4b}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}.section-title{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px;gap:10px}
 footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
@@ -339,7 +364,8 @@ header nav button{white-space:nowrap}
 </section>
 <section id="jobsSection">
  <div class="section-title"><h2>الوظائف المنشورة</h2><button class="secondary" id="refreshJobs">تحديث القائمة</button></div>
- <div id="jobsList" class="grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
+ <div id="jobsList" class="job-grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
+ <div id="jobDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle"><div class="job-modal-panel"><button type="button" class="secondary job-modal-close" id="closeJobDetails">إغلاق ✕</button><div id="jobDetailsContent"></div></div></div>
 </section>
 <section id="candidatePanel" class="hidden">
  <div class="section-title"><h2>مساحة المرشح</h2><span id="candidateStatus" class="status"></span></div>
@@ -457,20 +483,62 @@ header nav button{white-space:nowrap}
   return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})]).finally(()=>clearTimeout(timer));
  }
  async function loadJobs(){
-  const box=$("jobsList"); box.innerHTML='<div class="card muted">جارٍ تحميل الوظائف…</div>';
+  const box=$("jobsList");box.innerHTML='<div class="card muted">جارٍ تحميل الوظائف…</div>';
   try{
    const result=await withTimeout(db.from("jobs").select("*").eq("status","published").order("published_at",{ascending:false}),15000,"انتهت مهلة تحميل الوظائف");
    if(result.error)throw result.error;
    const data=result.data||[];
    if(!data.length){box.innerHTML='<div class="card muted">لا توجد وظائف منشورة حالياً. تابعنا قريباً.</div>';return;}
-   box.innerHTML=data.map(j=>`<article class="job"><h3>${esc(j.title)}</h3><div><span class="tag">${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="tag">${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="tag">${esc(j.employment_type||"")}</span></div><p>${esc(j.description)}</p>${j.requirements?`<p class="muted"><b>المتطلبات:</b> ${esc(j.requirements)}</p>`:""}<p class="muted">تاريخ النشر: ${date(j.published_at||j.created_at)}</p><button data-apply="${j.id}">التقديم على الوظيفة</button></article>`).join("");
+   const countsResult=await db.rpc("get_public_job_view_counts");
+   const viewMap=new Map((countsResult.data||[]).map(x=>[x.job_id,Number(x.views)||0]));
+   box.innerHTML=data.map(j=>{
+    const published=j.published_at||j.created_at;
+    const salary=(j.salary_min||j.salary_max)?(j.salary_min??"—")+" - "+(j.salary_max??"—")+" "+(j.currency||""):"يحدد بعد المقابلة";
+    const experience=j.required_experience_years!==null&&j.required_experience_years!==undefined?Number(j.required_experience_years)+" سنة":"حسب متطلبات الوظيفة";
+    const shareUrl=location.origin+"/#jobsSection";
+    const shareText="فرصة وظيفية عبر منصة الحميري: "+j.title+" — "+(j.specialty||"تخصصات متنوعة")+" — "+[j.city,j.country].filter(Boolean).join("، ");
+    const wa="https://wa.me/?text="+encodeURIComponent(shareText+" "+shareUrl);
+    const fb="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl);
+    const tg="https://t.me/share/url?url="+encodeURIComponent(shareUrl)+"&text="+encodeURIComponent(shareText);
+    return `<article class="job" data-job-card="${j.id}">
+      <div class="job-meta"><span class="job-chip">✦ فرصة مهنية</span><span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
+      <h3>${esc(j.title)}</h3>
+      <div class="job-meta"><span class="job-chip">▣ ${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip job-experience">◷ خبرة: ${esc(experience)}</span></div>
+      <p class="job-summary">${esc(j.description||"فرصة مهنية متاحة عبر منصة الحميري.")}</p>
+      <div class="job-footer"><span class="job-published">◷ نُشرت: ${date(published)}</span><span class="job-views" data-view-count="${j.id}">◉ ${viewMap.get(j.id)||0} مشاهدة</span></div>
+      <div class="job-actions"><button type="button" data-job-details="${j.id}">عرض التفاصيل</button><button type="button" class="secondary" data-apply="${j.id}">التقديم</button></div>
+      <div class="job-share"><a target="_blank" rel="noopener" href="${wa}" aria-label="مشاركة واتساب">واتساب</a><a target="_blank" rel="noopener" href="${fb}" aria-label="مشاركة فيسبوك">فيسبوك</a><a target="_blank" rel="noopener" href="${tg}" aria-label="مشاركة تيليجرام">تيليجرام</a></div>
+    </article>`;
+   }).join("");
    box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
+   box.querySelectorAll("[data-job-details]").forEach(b=>b.addEventListener("click",()=>showJobDetails(data.find(j=>j.id===b.dataset.jobDetails))));
   }catch(error){
    console.error("loadJobs:",error);
    box.innerHTML='<div class="card muted">تعذر تحميل الوظائف الآن. تحقق من الاتصال ثم حاول مجدداً.<br><button type="button" id="retryJobsBtn">إعادة تحميل الوظائف</button></div>';
    $("retryJobsBtn").onclick=loadJobs;
   }
  }
+ async function showJobDetails(job){
+  if(!job)return;
+  const view=$("jobDetailsModal"),content=$("jobDetailsContent");
+  const {data:viewCount,error:viewError}=await db.rpc("record_public_job_view",{p_job_id:job.id});
+  if(!viewError){const counter=document.querySelector('[data-view-count="'+job.id+'"]');if(counter)counter.textContent="◉ "+(Number(viewCount)||0)+" مشاهدة";}
+  const published=job.published_at||job.created_at;
+  const salary=(job.salary_min||job.salary_max)?(job.salary_min??"—")+" - "+(job.salary_max??"—")+" "+(job.currency||""):"يحدد بعد المقابلة";
+  content.innerHTML=`<span class="job-chip">وساطة عمياء عبر إدارة الحميري</span><h2 id="jobModalTitle">${esc(job.title)}</h2>
+   <div class="job-meta"><span class="job-chip">${esc(job.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">${esc([job.city,job.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip">الخبرة المطلوبة: ${job.required_experience_years??"غير محددة"} سنة</span></div>
+   <div class="job-detail-block"><b>الوصف الوظيفي</b><br>${esc(job.description||"غير محدد")}</div>
+   <div class="job-detail-block"><b>المتطلبات</b><br>${esc(job.requirements||"تحدد من خلال إدارة المنصة")}</div>
+   <div class="job-detail-block"><b>نوع العمل والراتب</b><br>${esc(job.employment_type||"غير محدد")} — ${esc(salary)}</div>
+   <div class="job-detail-block"><b>تاريخ النشر</b><br>${date(published)}</div>
+   <div class="notice">تتم جميع إجراءات الترشيح والتواصل عبر إدارة منصة الحميري فقط، ولا تُعرض بيانات اتصال المنشأة أو المرشح.</div>
+   <button type="button" data-modal-apply="${job.id}">التقديم على الوظيفة</button>`;
+  content.querySelector("[data-modal-apply]").onclick=()=>apply(job.id);
+  view.classList.remove("hidden");
+ }
+ $("closeJobDetails").onclick=()=>$("jobDetailsModal").classList.add("hidden");
+ $("jobDetailsModal").addEventListener("click",e=>{if(e.target.id==="jobDetailsModal")e.currentTarget.classList.add("hidden");});
+
 
  let editingAnnouncementId=null;
  function updateRoyalClock(){
