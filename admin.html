@@ -479,7 +479,8 @@ body.admin-route #adminGateNotice{display:block!important}
   currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false;
   let profileError=null;
   if(currentUser){
-   const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),15000,"انتهت مهلة تحميل بيانات الحساب.");
+   const profileFields=document.body.classList.contains("admin-route")?"id,role,account_status":"*";
+   const first=await withTimeout(db.from("profiles").select(profileFields).eq("id",currentUser.id).maybeSingle(),30000,"انتهت مهلة تحميل بيانات الحساب بعد 30 ثانية. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
    profile=first.data; profileError=first.error;
    if(profile&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
     const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
@@ -854,16 +855,16 @@ async function adminInbox(){
  bootDiagnostic.className="notice";
  bootDiagnostic.textContent="جارٍ التحقق من حسابك…";
  bootDiagnostic.classList.remove("hidden");
+ let initialSessionHandled=false;
  db.auth.onAuthStateChange((event,session)=>{
-  // Use the session supplied by Supabase; do not call getSession from inside its auth callback.
+  // Use Supabase INITIAL_SESSION once; avoid racing getSession against the auth event.
+  if(event==="INITIAL_SESSION"){if(initialSessionHandled)return;initialSessionHandled=true;}
   setTimeout(()=>refreshSession(session).catch(error=>{
    bootDiagnostic.className="notice error";
    bootDiagnostic.textContent="تعذر تحميل بيانات الحساب: "+(error?.message||"خطأ غير معروف");
    bootDiagnostic.classList.remove("hidden");
   }),0);
  });
-  // Explicit initial session check ensures the standalone admin page always initializes.
-  db.auth.getSession().then(({data,error})=>{if(error)throw error;return refreshSession(data?.session||null);}).catch(error=>{bootDiagnostic.className="notice error";bootDiagnostic.textContent="تعذر التحقق من الجلسة: "+(error?.message||"أعد تحميل الصفحة.");bootDiagnostic.classList.remove("hidden");});
  window.addEventListener("error",event=>{
   bootDiagnostic.className="notice error";
   bootDiagnostic.textContent="حدث خطأ في الواجهة. أعد تحميل الصفحة، وإذا تكرر أرسل صورة.";
