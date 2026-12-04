@@ -680,14 +680,45 @@ body.admin-route #adminGateNotice{display:block!important}
   msg("تم حفظ الجهة بحالة غير معتمدة. لا يمكن إحالة مرشحين إليها قبل اعتمادها.","success");$("orgName").value="";
  }
  async function adminUsers(){
-  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,account_status,created_at,professional_category,specialty,qualification,experience_years,country,city,profile_photo_path").eq("role","candidate").order("created_at",{ascending:false});
-  if(error){$("adminUsers").textContent="تعذر تحميل الحسابات: "+error.message;return;}
-  const rows=await Promise.all((data||[]).map(async p=>{let photo="";if(p.profile_photo_path){const s=await db.storage.from("candidate-photos").createSignedUrl(p.profile_photo_path,1800);if(!s.error)photo=s.data.signedUrl;}return {...p,photo};}));
-  $("adminUsers").innerHTML=rows.length?'<div style="overflow-x:auto"><table><tr><th>الصورة</th><th>الاسم والتواصل</th><th>التصنيف والتخصص</th><th>المؤهل والخبرة</th><th>الموقع</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(p=>'<tr><td>'+(p.photo?'<img src="'+p.photo+'" alt="صورة المرشح" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':'—')+'</td><td>'+esc(p.full_name||"—")+'<br><span class="muted">'+esc(p.phone||"—")+'</span></td><td>'+esc(p.professional_category||"—")+'<br>'+esc(p.specialty||"—")+'</td><td>'+esc(p.qualification||"—")+'<br>'+esc(p.experience_years??"—")+' سنة</td><td>'+esc([p.city,p.country].filter(Boolean).join("، ")||"—")+'</td><td>'+esc(p.account_status)+'</td><td><button data-user="'+p.id+'" data-state="'+(p.account_status==="active"?"pending":"active")+'">'+(p.account_status==="active"?"تعليق":"تفعيل")+'</button></td></tr>').join("")+'</table></div>':"لا توجد حسابات مرشحين.";
-  $("adminUsers").querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
-   const {error}=await db.from("profiles").update({account_status:b.dataset.state}).eq("id",b.dataset.user);
-   if(error){msg("تعذر تحديث الحساب: "+error.message,"error");return;}adminUsers();
-  });
+  const box=$("adminUsers"),button=$("adminUsersBtn");
+  box.textContent="جارٍ تحميل حسابات المرشحين…";
+  if(button)button.disabled=true;
+  try{
+    if(!currentSession?.access_token){
+      const sessionResult=await db.auth.getSession();
+      currentSession=sessionResult.data?.session||null;
+    }
+    if(!currentSession?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+    const controller=new AbortController();
+    const request=fetch(SUPABASE_URL+"/rest/v1/profiles?select=id,full_name,phone,role,account_status,created_at,professional_category,specialty,qualification,experience_years,country,city&role=eq.candidate&order=created_at.desc",{
+      method:"GET",
+      headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json"},
+      signal:controller.signal
+    });
+    let response;
+    try{response=await withTimeout(request,12000,"انتهت مهلة تحميل حسابات المرشحين بعد 12 ثانية.");}
+    catch(error){controller.abort();throw error;}
+    const payload=await response.json().catch(()=>null);
+    if(!response.ok)throw new Error(payload?.message||payload?.details||("تعذر تحميل الحسابات (HTTP "+response.status+")."));
+    const rows=Array.isArray(payload)?payload:[];
+    box.innerHTML=rows.length?'<div style="overflow-x:auto"><table><tr><th>الاسم والتواصل</th><th>التصنيف والتخصص</th><th>المؤهل والخبرة</th><th>الموقع</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(p=>'<tr><td>'+esc(p.full_name||"—")+'<br><span class="muted">'+esc(p.phone||"—")+'</span></td><td>'+esc(p.professional_category||"—")+'<br>'+esc(p.specialty||"—")+'</td><td>'+esc(p.qualification||"—")+'<br>'+esc(p.experience_years??"—")+' سنة</td><td>'+esc([p.city,p.country].filter(Boolean).join("، ")||"—")+'</td><td>'+esc(p.account_status||"—")+'</td><td><button data-user="'+p.id+'" data-state="'+(p.account_status==="active"?"pending":"active")+'">'+(p.account_status==="active"?"تعليق":"تفعيل")+'</button></td></tr>').join("")+'</table></div>':"لا توجد حسابات مرشحين مسجلة حتى الآن.";
+    box.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
+      b.disabled=true;
+      try{
+        const updateResponse=await fetch(SUPABASE_URL+"/rest/v1/profiles?id=eq."+encodeURIComponent(b.dataset.user),{
+          method:"PATCH",
+          headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,"Content-Type":"application/json",Prefer:"return=minimal"},
+          body:JSON.stringify({account_status:b.dataset.state})
+        });
+        if(!updateResponse.ok){const detail=await updateResponse.json().catch(()=>null);throw new Error(detail?.message||detail?.details||("HTTP "+updateResponse.status));}
+        msg("تم تحديث حالة حساب المرشح.","success");
+        await adminUsers();
+      }catch(error){msg("تعذر تحديث الحساب: "+error.message,"error");b.disabled=false;}
+    });
+  }catch(error){
+    box.textContent="تعذر تحميل حسابات المرشحين: "+(error?.message||"خطأ غير معروف");
+    console.error("adminUsers:",error);
+  }finally{if(button)button.disabled=false;}
  }
  async function adminJobs(){
   const box=$("adminJobs");box.textContent="جارٍ تحميل الوظائف…";
