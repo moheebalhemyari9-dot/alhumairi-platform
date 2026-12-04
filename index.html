@@ -1086,6 +1086,7 @@ header nav button{white-space:nowrap}
   if(isAdmin)loadAnnouncements();
   if(profile?.role==="candidate"){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
   if(profile?.role==="agency")loadAgencyStatus();if(isAgency){loadAgencyJobHistory();loadPartnerMessages();} if(profile?.role==="facility")loadFacilityStatus(); if(currentUser&&!isAdmin)ensureAccountRequest(currentUser); if(currentUser&&isAdmin&&document.body.classList.contains("admin-route")){adminStats();adminJobs();}
+  loadPlatformReviews();
  }
  function fillProfileForm(){
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
@@ -1383,7 +1384,7 @@ async function adminInbox(){
   const {error}=await db.from("platform_reviews").insert({user_id:currentUser.id,member_role:profile.role,rating,comment});
   button.disabled=false;
   if(error){status.textContent=error.code==="23505"?"هذا الحساب سبق أن قيّم المنصة.":"تعذر إرسال التقييم: "+error.message;return;}
-  $("reviewComment").value="";status.textContent="وصل تقييمك، وسيظهر للجميع بعد المراجعة.";await loadPlatformReviews();
+  $("reviewComment").value="";status.textContent="تم نشر تقييمك للجميع.";await loadPlatformReviews();
  }
  function chooseAccountType(type,register=true){
   if(!["candidate","facility","agency"].includes(type))return;
