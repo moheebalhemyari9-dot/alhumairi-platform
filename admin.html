@@ -423,6 +423,16 @@ body.admin-route #adminGateNotice{display:block!important}
   let timer;
   return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms);})]).finally(()=>clearTimeout(timer));
  }
+ async function adminRest(path,options={}){
+  if(!currentSession?.access_token){const sr=await db.auth.getSession();currentSession=sr.data?.session||null;}
+  if(!currentSession?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+  const controller=new AbortController();
+  const request=fetch(SUPABASE_URL+"/rest/v1/"+path,{method:options.method||"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})},body:options.body?JSON.stringify(options.body):undefined,signal:controller.signal});
+  let response;try{response=await withTimeout(request,12000,"انتهت مهلة الاتصال بقاعدة البيانات بعد 12 ثانية.");}catch(error){controller.abort();throw error;}
+  const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch(e){data=raw;}
+  if(!response.ok)throw new Error(data?.message||data?.details||data?.hint||("تعذر تنفيذ الطلب (HTTP "+response.status+")."));
+  return {data,response};
+ }
  async function loadJobs(){
   const box=$("jobsList"); box.innerHTML='<div class="card muted">جارٍ تحميل الوظائف…</div>';
   try{
@@ -758,21 +768,13 @@ body.admin-route #adminGateNotice{display:block!important}
   });
  }
  async function adminStats(){
-  const box=$("adminStats");box.innerHTML='<div class="card muted">جارٍ حساب الإحصائيات…</div>';
-  const [jobs,apps,users,orgs,refs]=await Promise.all([
-   db.from("jobs").select("id,status",{count:"exact"}),
-   db.from("applications").select("id",{count:"exact",head:true}),
-   db.from("profiles").select("id",{count:"exact",head:true}).eq("role","candidate"),
-   db.from("organizations").select("id,verification_status",{count:"exact"}),
-   db.from("blind_referrals").select("id",{count:"exact",head:true})
-  ]);
-  const errors=[jobs,apps,users,orgs,refs].filter(x=>x.error);
-  if(errors.length){box.textContent="تعذر تحميل بعض الإحصائيات: "+errors.map(x=>x.error.message).join(" | ");return;}
-  const jobRows=jobs.data||[],count=(s)=>jobRows.filter(x=>x.status===s).length;
-  const cards=[["إجمالي الوظائف",jobs.count??jobRows.length],["وظائف شاغرة",count("published")],["تحت الحجز",count("reserved")],["مشغولة",count("occupied")],["طلبات التقديم",apps.count??0],["ملفات المرشحين",users.count??0],["الجهات المسجلة",orgs.count??0],["الترشيحات المجهولة",refs.count??0]];
-  box.innerHTML=cards.map(([label,value])=>'<div class="card" style="text-align:center"><div class="muted">'+label+'</div><div style="font-size:28px;font-weight:bold;color:var(--blue)">'+value+'</div></div>').join("");
- }
- async function adminOrganizations(){
+ const box=$("adminStats"),button=$("refreshStatsBtn");box.innerHTML='<div class="card muted">جارٍ حساب الإحصائيات…</div>';if(button)button.disabled=true;
+ try{const paths=["jobs?select=id,status","applications?select=id","profiles?select=id&role=eq.candidate","organizations?select=id,verification_status","blind_referrals?select=id"];const results=await Promise.all(paths.map(p=>adminRest(p)));const [jobs,apps,users,orgs,refs]=results.map(x=>x.data||[]);const count=v=>jobs.filter(x=>x.status===v).length;
+ const cards=[["إجمالي الوظائف",jobs.length],["وظائف شاغرة",count("published")],["تحت الحجز",count("reserved")],["مشغولة",count("occupied")],["طلبات التقديم",apps.length],["ملفات المرشحين",users.length],["الجهات المسجلة",orgs.length],["الترشيحات المجهولة",refs.length]];
+ box.innerHTML=cards.map(([label,value])=>'<div class="card" style="text-align:center"><div class="muted">'+label+'</div><div style="font-size:28px;font-weight:bold;color:var(--blue)">'+value+'</div></div>').join("");
+ }catch(error){box.textContent="تعذر تحميل الإحصائيات: "+error.message;console.error("adminStats:",error);}finally{if(button)button.disabled=false;}
+}
+async function adminOrganizations(){
   const box=$("adminOrganizations"),button=$("adminOrganizationsBtn");
   box.textContent="جارٍ تحميل الجهات والمؤسسات…";
   if(button)button.disabled=true;
@@ -846,19 +848,13 @@ body.admin-route #adminGateNotice{display:block!important}
   }finally{if(button)button.disabled=false;}
  }
  async function loadReferralChoices(){
-  const app=$("refApplication"),org=$("refOrganization");
-  app.innerHTML='<option value="">جارٍ تحميل الطلبات…</option>';
-  org.innerHTML='<option value="">جارٍ تحميل الجهات…</option>';
-  const [a,o]=await Promise.all([
-   db.from("applications").select("id,status,submitted_at,jobs(title)").order("submitted_at",{ascending:false}),
-   db.from("organizations").select("id,name").eq("verification_status","verified").order("name")
-  ]);
-  if(a.error){app.innerHTML='<option value="">تعذر تحميل الطلبات</option>';msg("تعذر تحميل الطلبات: "+a.error.message,"error");}
-  else app.innerHTML='<option value="">اختر طلباً</option>'+(a.data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.jobs?.title||"وظيفة")} — ${esc(x.id.slice(0,8))} — ${esc(x.status)}</option>`).join("");
-  if(o.error){org.innerHTML='<option value="">تعذر تحميل الجهات</option>';msg("تعذر تحميل الجهات: "+o.error.message,"error");}
-  else org.innerHTML='<option value="">اختر جهة معتمدة</option>'+(o.data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
- }
- async function createBlindReferral(){
+ const app=$("refApplication"),org=$("refOrganization");app.innerHTML='<option value="">جارٍ تحميل الطلبات…</option>';org.innerHTML='<option value="">جارٍ تحميل الجهات…</option>';
+ try{const [a,o]=await Promise.all([adminRest("applications?select=id,status,submitted_at,jobs(title)&order=submitted_at.desc"),adminRest("organizations?select=id,name&verification_status=eq.verified&order=name.asc")]);
+ app.innerHTML='<option value="">اختر طلباً</option>'+(a.data||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.jobs?.title||"وظيفة")+' — '+esc(x.id.slice(0,8))+' — '+esc(x.status||"")+'</option>').join("");
+ org.innerHTML='<option value="">اختر جهة معتمدة</option>'+(o.data||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ }catch(error){app.innerHTML='<option value="">تعذر تحميل الطلبات</option>';org.innerHTML='<option value="">تعذر تحميل الجهات</option>';msg("تعذر تحميل قوائم الترشيح: "+error.message,"error");}
+}
+async function createBlindReferral(){
   const application_id=$("refApplication").value,organization_id=$("refOrganization").value,anonymized_summary=$("refSummary").value.trim();
   if(!application_id||!organization_id||anonymized_summary.length<20){msg("اختر الطلب والجهة واكتب ملخصاً مهنياً لا يقل عن 20 حرفاً.","error");return;}
   if(!confirm("تأكيد أن الملخص لا يتضمن الاسم أو الهاتف أو البريد أو بيانات تكشف الهوية؟"))return;
@@ -905,16 +901,30 @@ async function loadAgencyJobHistory(){const box=$("agencyJobHistory");const {dat
 async function getOwnedPartnerOrganization(){const {data,error}=await db.from("organizations").select("id,name").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error)throw error;if(!data)throw new Error("لم يتم العثور على مكتب مرتبط بحسابك.");return data;}
 async function sendPartnerMessage(){const subject=$("partnerMessageSubject").value.trim(),message=$("partnerMessageBody").value.trim();if(subject.length<2||message.length<2){$("partnerMessageStatus").textContent="اكتب عنوان الرسالة وتفاصيلها.";return;}try{const org=await getOwnedPartnerOrganization();const {error}=await db.from("partner_admin_messages").insert({organization_id:org.id,sender_user_id:currentUser.id,sender_role:"partner",subject,message});if(error)throw error;$("partnerMessageSubject").value="";$("partnerMessageBody").value="";$("partnerMessageStatus").textContent="تم إرسال رسالتك إلى الإدارة المركزية.";await loadPartnerMessages();}catch(e){$("partnerMessageStatus").textContent="تعذر الإرسال: "+e.message;}}
 async function loadPartnerMessages(){const box=$("partnerMessages");if(!currentUser)return;box.textContent="جارٍ تحميل المراسلات…";try{const org=await getOwnedPartnerOrganization();const {data,error}=await db.from("partner_admin_messages").select("id,sender_role,subject,message,created_at").eq("organization_id",org.id).order("created_at",{ascending:false});if(error)throw error;box.innerHTML=data?.length?data.map(x=>'<article class="card" style="margin:8px 0"><b>'+(x.sender_role==="admin"?"رد الإدارة":"رسالة المكتب")+' — '+esc(x.subject)+'</b><p>'+esc(x.message)+'</p><small class="muted">'+new Date(x.created_at).toLocaleString("ar")+'</small></article>').join(""):"لا توجد مراسلات بعد.";}catch(e){box.textContent="تعذر تحميل المراسلات: "+e.message;}}
-async function adminPartnerMessages(){const box=$("adminPartnerMessages");box.textContent="جارٍ تحميل المراسلات…";const {data,error}=await db.from("partner_admin_messages").select("id,organization_id,sender_role,subject,message,created_at,organizations(name)").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل المراسلات: "+error.message;return;}box.innerHTML=data?.length?data.map(x=>'<article class="card" style="margin:8px 0"><b>'+esc(x.organizations?.name||"مكتب شريك")+' — '+(x.sender_role==="admin"?"رد الإدارة":"رسالة واردة")+'</b><p><b>'+esc(x.subject)+'</b></p><p>'+esc(x.message)+'</p><small class="muted">'+new Date(x.created_at).toLocaleString("ar")+'</small>'+(x.sender_role==="partner"?'<p><button data-partner-reply="'+x.organization_id+'">الرد على المكتب</button></p>':"")+'</article>').join(""):"لا توجد مراسلات من المكاتب.";box.querySelectorAll("[data-partner-reply]").forEach(b=>b.onclick=async()=>{const subject=prompt("عنوان الرد:");if(!subject||subject.trim().length<2)return;const message=prompt("اكتب رد الإدارة:");if(!message||message.trim().length<2)return;const {error}=await db.from("partner_admin_messages").insert({organization_id:b.dataset.partnerReply,sender_user_id:currentUser.id,sender_role:"admin",subject:subject.trim(),message:message.trim()});if(error){msg("تعذر إرسال الرد: "+error.message,"error");return;}msg("تم إرسال الرد إلى المكتب.","success");adminPartnerMessages();});}
-async function adminPartnerJobs(){const box=$("adminPartnerJobs");box.textContent="جارٍ تحميل الطلبات…";const {data,error}=await db.from("partner_job_submissions").select("*,organizations(name)").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}if(!data?.length){box.textContent="لا توجد طلبات وظائف واردة.";return;}box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب</th><th>الوظيفة</th><th>التفاصيل</th><th>الحالة</th><th>الإجراء</th></tr>'+data.map(x=>'<tr><td>'+esc(x.organizations?.name||"مكتب شريك")+'</td><td>'+esc(x.title)+'<br>'+esc(x.specialty||"")+'</td><td>'+esc(x.description)+'<br>'+esc(x.requirements||"")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، "))+'</td><td>'+esc(x.status)+'</td><td>'+(x.status==="pending"||x.status==="under_review"?'<button data-publish-partner-job="'+x.id+'">موافقة ونشر</button> <button class="danger" data-reject-partner-job="'+x.id+'">رفض</button>':'—')+'</td></tr>').join("")+'</table></div>';box.querySelectorAll("[data-publish-partner-job]").forEach(b=>b.onclick=()=>publishPartnerJob(b.dataset.publishPartnerJob));box.querySelectorAll("[data-reject-partner-job]").forEach(b=>b.onclick=()=>rejectPartnerJob(b.dataset.rejectPartnerJob));}
+async function adminPartnerMessages(){
+ const box=$("adminPartnerMessages"),button=$("refreshAdminPartnerMessages");box.textContent="جارٍ تحميل مراسلات المكاتب الشريكة…";if(button)button.disabled=true;
+ try{const {data}=await adminRest("partner_admin_messages?select=id,organization_id,sender_role,subject,message,created_at,organizations(name)&order=created_at.desc");
+ box.innerHTML=data?.length?data.map(x=>'<article class="card" style="margin:8px 0"><b>'+esc(x.organizations?.name||"مكتب شريك")+' — '+(x.sender_role==="admin"?"رد الإدارة":"رسالة واردة")+'</b><p><b>'+esc(x.subject||"")+'</b></p><p>'+esc(x.message||"")+'</p><small class="muted">'+new Date(x.created_at).toLocaleString("ar")+'</small>'+(x.sender_role==="partner"?'<p><button data-partner-reply="'+x.organization_id+'">الرد على المكتب</button></p>':"")+'</article>').join(""):"لا توجد مراسلات من المكاتب الشريكة حتى الآن.";
+ box.querySelectorAll("[data-partner-reply]").forEach(b=>b.onclick=async()=>{const subject=prompt("عنوان الرد:");if(!subject||subject.trim().length<2)return;const message=prompt("اكتب رد الإدارة:");if(!message||message.trim().length<2)return;try{await adminRest("partner_admin_messages",{method:"POST",headers:{Prefer:"return=minimal"},body:{organization_id:b.dataset.partnerReply,sender_user_id:currentUser.id,sender_role:"admin",subject:subject.trim(),message:message.trim()}});msg("تم إرسال الرد إلى المكتب.","success");adminPartnerMessages();}catch(error){msg("تعذر إرسال الرد: "+error.message,"error");}});
+ }catch(error){box.textContent="تعذر تحميل مراسلات المكاتب: "+error.message;console.error("adminPartnerMessages:",error);}finally{if(button)button.disabled=false;}
+}
+async function adminPartnerJobs(){
+ const box=$("adminPartnerJobs"),button=$("adminPartnerJobsBtn");box.textContent="جارٍ تحميل الوظائف الواردة من المكاتب…";if(button)button.disabled=true;
+ try{const {data}=await adminRest("partner_job_submissions?select=*,organizations(name)&order=created_at.desc");
+ if(!data?.length){box.textContent="لا توجد طلبات وظائف واردة من المكاتب الشريكة حتى الآن.";return;}
+ box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب</th><th>الوظيفة</th><th>التفاصيل</th><th>الحالة</th><th>الإجراء</th></tr>'+data.map(x=>'<tr><td>'+esc(x.organizations?.name||"مكتب شريك")+'</td><td>'+esc(x.title||"—")+'<br>'+esc(x.specialty||"")+'</td><td>'+esc(x.description||"")+'<br>'+esc(x.requirements||"")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، "))+'</td><td>'+esc(x.status||"—")+'</td><td>'+(x.status==="pending"||x.status==="under_review"?'<button data-publish-partner-job="'+x.id+'">موافقة ونشر</button> <button class="danger" data-reject-partner-job="'+x.id+'">رفض</button>':"—")+'</td></tr>').join("")+'</table></div>';
+ box.querySelectorAll("[data-publish-partner-job]").forEach(b=>b.onclick=()=>publishPartnerJob(b.dataset.publishPartnerJob));box.querySelectorAll("[data-reject-partner-job]").forEach(b=>b.onclick=()=>rejectPartnerJob(b.dataset.rejectPartnerJob));
+ }catch(error){box.textContent="تعذر تحميل الوظائف الواردة: "+error.message;console.error("adminPartnerJobs:",error);}finally{if(button)button.disabled=false;}
+}
 async function publishPartnerJob(id){if(!confirm("نشر الوظيفة على المنصة باسم الإدارة المركزية؟"))return;const {data:x,error}=await db.from("partner_job_submissions").select("*").eq("id",id).single();if(error||!x){msg("تعذر تحميل الطلب.","error");return;}const created=await db.from("jobs").insert({title:x.title,specialty:x.specialty,description:x.description,requirements:x.requirements,country:x.country,city:x.city,employment_type:x.employment_type,salary_min:x.salary_min,salary_max:x.salary_max,currency:x.currency,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id,organization_id:x.organization_id});if(created.error){msg("تعذر نشر الوظيفة: "+created.error.message,"error");return;}const upd=await db.from("partner_job_submissions").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(upd.error){msg("نُشرت الوظيفة لكن تعذر تحديث حالة الطلب: "+upd.error.message,"error");return;}msg("تمت الموافقة ونشر الوظيفة.","success");adminPartnerJobs();adminJobs();loadJobs();adminStats();}
 async function rejectPartnerJob(id){const note=prompt("اكتب سبب الرفض أو الملاحظات التي ستظهر للمكتب:");if(note===null)return;const {error}=await db.from("partner_job_submissions").update({status:"rejected",admin_notes:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تحديث الطلب: "+error.message,"error");return;}adminPartnerJobs();}
 
 async function adminInbox(){
-  const {data,error}=await db.from("admin_inbox").select("*").order("created_at",{ascending:false});
-  if(error){$("adminInbox").textContent="تعذر تحميل الرسائل.";return;}
-  $("adminInbox").innerHTML=data?.length?`<table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>${data.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.message)}</td><td>${esc(m.sender_type)}</td><td>${esc(m.status)}</td></tr>`).join("")}</table>`:"لا توجد رسائل.";
- }
+ const box=$("adminInbox"),button=$("adminInboxBtn");box.textContent="جارٍ تحميل رسائل الإدارة…";if(button)button.disabled=true;
+ try{const {data}=await adminRest("admin_inbox?select=id,subject,message,sender_type,status,created_at&order=created_at.desc");
+ box.innerHTML=data?.length?'<div style="overflow-x:auto"><table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>'+data.map(m=>'<tr><td>'+esc(m.subject||"—")+'</td><td>'+esc(m.message||"—")+'</td><td>'+esc(m.sender_type||"—")+'</td><td>'+esc(m.status||"—")+'</td></tr>').join("")+'</table></div>':"لا توجد رسائل واردة للإدارة حتى الآن.";
+ }catch(error){box.textContent="تعذر تحميل رسائل الإدارة: "+error.message;console.error("adminInbox:",error);}finally{if(button)button.disabled=false;}
+}
  $("heroJobsBtn").onclick=()=> $("jobsSection").scrollIntoView({behavior:"smooth"});
  function openCandidateSignup(){
   show("authPanel");
