@@ -80,6 +80,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><button class="secondary" id="adminUsersBtn">تحديث</button></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>رسائل الإدارة</h3><button class="secondary" id="adminInboxBtn">تحديث</button></div><div id="adminInbox" class="muted">اضغط تحديث.</div></div>
+ <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>إنشاء ترشيح مجهول</h3><button class="secondary" id="refreshReferralChoices">تحديث القوائم</button></div>
+  <p class="muted">يجب أن تكون موافقة المرشح فعالة والجهة معتمدة. لا تكتب اسماً أو هاتفاً أو بريداً أو أي معلومة تكشف الهوية.</p>
+  <label>طلب التقديم</label><select id="refApplication"><option value="">اختر طلباً</option></select>
+  <label>الجهة المعتمدة</label><select id="refOrganization"><option value="">اختر جهة معتمدة</option></select>
+  <label>ملخص مهني مجهول</label><textarea id="refSummary" maxlength="2000" placeholder="التخصص والخبرة والمهارات فقط، دون بيانات تعريفية"></textarea>
+  <button id="createReferralBtn">إنشاء الترشيح المجهول</button>
+  <p id="referralResult" class="muted" aria-live="polite"></p>
+ </div>
 </section>
 <section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع الإدارة</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><p dir="ltr">772689391 — 736313495</p><p class="muted">لا تتواصل الجهات والمرشحون مباشرة عبر هذه الواجهة؛ تتم متابعة الطلبات من خلال الإدارة المركزية.</p></section>
 </main>
@@ -190,6 +199,32 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   if(error){$("adminApps").textContent="تعذر تحميل الطلبات.";return;}
   $("adminApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td>${esc(a.status)}</td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table>`:"لا توجد طلبات.";
  }
+ async function loadReferralChoices(){
+  const app=$("refApplication"),org=$("refOrganization");
+  app.innerHTML='<option value="">جارٍ تحميل الطلبات…</option>';
+  org.innerHTML='<option value="">جارٍ تحميل الجهات…</option>';
+  const [a,o]=await Promise.all([
+   db.from("applications").select("id,status,submitted_at,jobs(title)").order("submitted_at",{ascending:false}),
+   db.from("organizations").select("id,name").eq("verification_status","verified").order("name")
+  ]);
+  if(a.error){app.innerHTML='<option value="">تعذر تحميل الطلبات</option>';msg("تعذر تحميل الطلبات: "+a.error.message,"error");}
+  else app.innerHTML='<option value="">اختر طلباً</option>'+(a.data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.jobs?.title||"وظيفة")} — ${esc(x.id.slice(0,8))} — ${esc(x.status)}</option>`).join("");
+  if(o.error){org.innerHTML='<option value="">تعذر تحميل الجهات</option>';msg("تعذر تحميل الجهات: "+o.error.message,"error");}
+  else org.innerHTML='<option value="">اختر جهة معتمدة</option>'+(o.data||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+ }
+ async function createBlindReferral(){
+  const application_id=$("refApplication").value,organization_id=$("refOrganization").value,anonymized_summary=$("refSummary").value.trim();
+  if(!application_id||!organization_id||anonymized_summary.length<20){msg("اختر الطلب والجهة واكتب ملخصاً مهنياً لا يقل عن 20 حرفاً.","error");return;}
+  if(!confirm("تأكيد أن الملخص لا يتضمن الاسم أو الهاتف أو البريد أو بيانات تكشف الهوية؟"))return;
+  $("createReferralBtn").disabled=true;$("referralResult").textContent="جارٍ التحقق من الموافقة واعتماد الجهة…";
+  try{
+   const {data,error}=await db.functions.invoke("admin-create-blind-referral",{body:{application_id,organization_id,anonymized_summary}});
+   if(error)throw error;
+   $("referralResult").textContent="نجح إنشاء الترشيح المجهول: "+(data?.anonymous_code||data?.referral?.anonymous_code||"تم بنجاح")+".";
+   $("refSummary").value="";
+  }catch(e){$("referralResult").textContent="لم يتم إنشاء الترشيح: "+(e?.message||"خطأ غير معروف");}
+  finally{$("createReferralBtn").disabled=false;}
+ }
  async function adminInbox(){
   const {data,error}=await db.from("admin_inbox").select("*").order("created_at",{ascending:false});
   if(error){$("adminInbox").textContent="تعذر تحميل الرسائل.";return;}
@@ -203,7 +238,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;
- $("adminUsersBtn").onclick=adminUsers;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;
+ $("adminUsersBtn").onclick=adminUsers;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  db.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));
  refreshSession();loadJobs();
 })();
