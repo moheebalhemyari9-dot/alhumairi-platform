@@ -977,6 +977,33 @@ async function reviewFacilityRequest(id,status){
   msg(status==="approved"?"تم اعتماد المنشأة وتفعيل حسابها.":"تم رفض طلب المنشأة.","success");await adminFacilityRequests();
  }catch(e){msg("تعذر تنفيذ القرار: "+e.message,"error");}
 }
+async function adminReviews(){
+ const box=$("adminReviews");box.textContent="جارٍ تحميل التقييمات…";
+ try{
+  const {data}=await adminRest("platform_reviews?select=id,rating,comment,member_role,is_visible,admin_reply,created_at&order=created_at.desc");
+  if(!data?.length){box.textContent="لا توجد تقييمات حتى الآن.";return;}
+  const roles={candidate:"كادر طبي",facility:"منشأة طبية",agency:"مكتب توظيف"};
+  box.innerHTML=data.map(r=>'<article class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(roles[r.member_role]||"عضو")+' — '+date(r.created_at)+'</b><span>'+("★".repeat(r.rating))+("☆".repeat(5-r.rating))+'</span></div><label>التقييم</label><select data-review-rating="'+r.id+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===r.rating?"selected":"")+'>'+n+' من 5</option>').join("")+'</select><label>نص التعليق</label><textarea data-review-comment="'+r.id+'" rows="3" maxlength="1200">'+esc(r.comment)+'</textarea><label>رد الإدارة (اختياري)</label><input data-review-reply="'+r.id+'" value="'+esc(r.admin_reply||"")+'" maxlength="1000"><div class="row" style="margin-top:8px"><button data-review-save="'+r.id+'">حفظ التعديل</button><button class="secondary" data-review-visibility="'+r.id+'" data-visible="'+(!r.is_visible)+'">'+(r.is_visible?"إخفاء":"إظهار")+'</button><button class="danger" data-review-delete="'+r.id+'">حذف نهائي</button></div></article>').join("");
+  box.querySelectorAll("[data-review-save]").forEach(b=>b.onclick=()=>savePlatformReview(b.dataset.reviewSave));
+  box.querySelectorAll("[data-review-visibility]").forEach(b=>b.onclick=()=>setReviewVisibility(b.dataset.reviewVisibility,b.dataset.visible==="true"));
+  box.querySelectorAll("[data-review-delete]").forEach(b=>b.onclick=()=>deletePlatformReview(b.dataset.reviewDelete));
+ }catch(e){box.textContent="تعذر تحميل التقييمات: "+e.message;}
+}
+async function savePlatformReview(id){
+ const rating=Number(document.querySelector('[data-review-rating="'+id+'"]').value),comment=document.querySelector('[data-review-comment="'+id+'"]').value.trim(),admin_reply=document.querySelector('[data-review-reply="'+id+'"]').value.trim();
+ if(comment.length<3){msg("التعليق يجب ألا يقل عن 3 أحرف.","error");return;}
+ try{await adminRest("platform_reviews?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{rating,comment,admin_reply:admin_reply||null,updated_at:new Date().toISOString()}});msg("تم حفظ تعديل التقييم.","success");await adminReviews();}
+ catch(e){msg("تعذر تعديل التقييم: "+e.message,"error");}
+}
+async function setReviewVisibility(id,visible){
+ try{await adminRest("platform_reviews?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{is_visible:visible,updated_at:new Date().toISOString()}});msg(visible?"تم إظهار التقييم للجميع.":"تم إخفاء التقييم عن الزوار.","success");await adminReviews();}
+ catch(e){msg("تعذر تغيير ظهور التقييم: "+e.message,"error");}
+}
+async function deletePlatformReview(id){
+ if(!confirm("حذف هذا التقييم نهائياً؟"))return;
+ try{await adminRest("platform_reviews?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{Prefer:"return=minimal"}});msg("تم حذف التقييم.","success");await adminReviews();}
+ catch(e){msg("تعذر حذف التقييم: "+e.message,"error");}
+}
 async function adminPartnerRequests(){
  const box=$("adminPartnerRequests"),button=$("adminPartnerRequestsBtn");
  box.textContent="جارٍ تحميل طلبات المكاتب الشريكة…";
@@ -1124,7 +1151,7 @@ async function adminInbox(){
  $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
- $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
+ $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("adminReviewsBtn").onclick=adminReviews;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
