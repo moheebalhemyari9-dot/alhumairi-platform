@@ -500,25 +500,44 @@ body.admin-route #adminGateNotice{display:block!important}
  }
  async function loadAnnouncements(){
   const track=$("tickerTrack");
-  const [announcementResult,settingsResult]=await Promise.all([
-   db.from("site_announcements").select("id,message,sort_order,is_active").order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
-   db.from("site_ticker_settings").select("*").eq("id",true).maybeSingle()
-  ]);
-  if(settingsResult.data)await applyTickerSettings(settingsResult.data,isAdmin);
-  else if(settingsResult.error)console.warn("ticker settings:",settingsResult.error.message);
-  if(announcementResult.error){track.innerHTML="<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>";if(isAdmin)$("announcementAdminList").textContent="تعذر تحميل الإعلانات: "+announcementResult.error.message;return;}
-  const rows=announcementResult.data||[],active=rows.filter(x=>x.is_active);
-  const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
-  track.innerHTML=messages+messages;
-  if(isAdmin)renderAnnouncementAdminList(rows);
+  try{
+   let rows=[],settings=null;
+   if(isAdmin){
+    const [announcements,settingsResult]=await Promise.all([
+     adminRest("site_announcements?select=id,message,sort_order,is_active,created_at&order=sort_order.asc&order=created_at.desc"),
+     adminRest("site_ticker_settings?select=*&id=eq.true")
+    ]);
+    rows=announcements.data||[];settings=settingsResult.data?.[0]||null;
+   }else{
+    const [announcements,settingsResult]=await Promise.all([
+     db.from("site_announcements").select("id,message,sort_order,is_active").order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
+     db.from("site_ticker_settings").select("*").eq("id",true).maybeSingle()
+    ]);
+    if(announcements.error)throw announcements.error;
+    if(settingsResult.error)console.warn("ticker settings:",settingsResult.error.message);
+    rows=announcements.data||[];settings=settingsResult.data||null;
+   }
+   if(settings)await applyTickerSettings(settings,isAdmin);
+   const active=rows.filter(x=>x.is_active);
+   const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
+   track.innerHTML=messages+messages;
+   if(isAdmin)renderAnnouncementAdminList(rows);
+  }catch(error){
+   console.error("loadAnnouncements:",error);
+   if(isAdmin)$("announcementAdminList").textContent="تعذر تحديث الإعلانات: "+(error?.message||"خطأ غير معروف");
+   msg("تعذر تحديث الشريط: "+(error?.message||"خطأ غير معروف"),"error");
+  }
  }
  async function saveTickerSettings(){
   const button=$("saveTickerSettingsBtn"),speed=Math.max(8,Math.min(120,Number($("tickerSpeed").value)||32));
   const payload={id:true,is_enabled:$("tickerEnabled").checked,label:$("tickerLabel").value.trim()||"رسائل الحميري",background_color:$("tickerBg").value,text_color:$("tickerTextColor").value,label_background_color:$("tickerLabelBg").value,label_text_color:$("tickerLabelText").value,border_color:$("tickerBorder").value,speed_seconds:speed,direction:$("tickerDirection").value,updated_at:new Date().toISOString()};
-  if(button)button.disabled=true;
-  try{const {error}=await db.from("site_ticker_settings").upsert(payload,{onConflict:"id"});if(error)throw error;msg("تم حفظ إعدادات الشريط وتطبيقها للزوار.","success");await loadAnnouncements();}
-  catch(error){msg("تعذر حفظ إعدادات الشريط: "+(error?.message||"خطأ غير معروف"),"error");}
-  finally{if(button)button.disabled=false;}
+  if(button){button.disabled=true;button.textContent="جارٍ الحفظ…";}
+  try{
+   await adminRest("site_ticker_settings?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:payload});
+   await loadAnnouncements();
+   msg("تم حفظ إعدادات الشريط وتحديثها.","success");
+  }catch(error){msg("تعذر حفظ إعدادات الشريط: "+(error?.message||"خطأ غير معروف"),"error");}
+  finally{if(button){button.disabled=false;button.textContent="حفظ إعدادات الشريط";}}
  }
  function renderAnnouncementAdminList(rows){
   const box=$("announcementAdminList");
