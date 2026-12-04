@@ -561,7 +561,7 @@ header nav button{white-space:nowrap}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني نفسه الذي استخدمته عند إنشاء الحساب.","error");$("email").focus();return;}
   const button=$("resendConfirmationBtn");button.disabled=true;button.textContent="جارٍ إرسال الطلب…";
   try{
-   const {error}=await db.auth.resend({type:"signup",email});
+   const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app"}});
    if(error)throw error;
    msg("إذا كان هذا البريد مسجلاً ولم يُؤكَّد بعد، فستصلك رسالة تأكيد جديدة. انتظر قليلاً ثم افحص الوارد وSpam.","success");
   }catch(error){msg("تعذر طلب إعادة الإرسال الآن. انتظر قليلاً ثم حاول مرة أخرى.","error");console.warn("resend confirmation:",error.message);}
@@ -599,7 +599,7 @@ header nav button{white-space:nowrap}
   if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");$("password").focus();return;}
   if(!fields.full_name||!fields.phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}
   if(fields.phone.replace(/\D/g,"").length<7){msg("تحقق من رقم الهاتف وأدخله مع مفتاح الدولة إن أمكن.","error");$("phone").focus();return;}
-  const {data,error}=await db.auth.signUp({email,password,options:{data:{...fields,registration_profile_version:"v1"}}});
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:{...fields,registration_profile_version:"v1"}}});
   if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
   if(data.user && data.session){
    currentUser=data.user;
