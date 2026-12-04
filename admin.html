@@ -617,7 +617,7 @@ body.admin-route #adminGateNotice{display:block!important}
    track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
   const firstMessage=active[0]?.message||"";
   track.dataset.language=/[\u0600-\u06FF]/.test(firstMessage)?"ar":"en";
-  const tickerSeconds=Math.max(8,Math.min(120,Number(settings?.speed_seconds)||32));
+  const tickerSeconds=Math.max(8,Math.min(120,Number(String(track.style.getPropertyValue("--ticker-speed")).replace("s",""))||32));
   setTickerLanguageMotion(track,tickerSeconds);
    if(isAdmin)renderAnnouncementAdminList(rows);
   }catch(error){
