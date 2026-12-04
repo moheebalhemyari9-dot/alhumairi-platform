@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102c5b">
+<meta name="theme-color" content="#102c5b"><meta name="description" content="منصة الحميري الدولية للتوظيف الطبي والإداري في اليمن والخليج، بوساطة مركزية تحفظ خصوصية الأطراف.">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/app-icon.svg">
 <title>منصة الحميري الدولية للتوظيف</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2.49.4"></script>
@@ -318,7 +319,7 @@ header nav button{white-space:nowrap}
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -1178,5 +1179,14 @@ async function adminInbox(){
  updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
  loadJobs().catch(error=>console.error("loadJobs:",error));
 })();
+ // Installable Android app (PWA): only the safe app shell is cached; account and job data stay online.
+ let deferredInstallPrompt=null;
+ const installAppButton=document.getElementById("installAppBtn");
+ if(installAppButton){
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;installAppButton.classList.remove("hidden");});
+  installAppButton.addEventListener("click",async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice?.outcome==="accepted")installAppButton.classList.add("hidden");deferredInstallPrompt=null;});
+  window.addEventListener("appinstalled",()=>{installAppButton.classList.add("hidden");deferredInstallPrompt=null;});
+ }
+ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("تعذر تسجيل وضع التطبيق:",error)));}
 </script>
 </body></html>
