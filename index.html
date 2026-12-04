@@ -53,6 +53,26 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
 
 
 
+/* Premium readable Arabic typography and spacing */
+body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.9;color:#18263d}
+p{font-size:15px;line-height:2;margin:9px 0 14px}
+h1,h2,h3{line-height:1.55;letter-spacing:0}
+h1{font-size:clamp(17px,2vw,22px)}
+main{max-width:1180px}
+.section-title{margin:34px 0 16px}
+.section-title h2,.section-title h3{font-size:22px;font-weight:800;color:#102b55}
+.card{padding:22px;border-radius:18px}
+.card h3{font-size:18px;line-height:1.7}
+button,.btn{font-family:inherit;font-size:15px;min-height:44px;padding:10px 18px}
+input,textarea,select{font-family:inherit;font-size:16px;min-height:46px}
+.muted{font-size:14px;line-height:1.85}
+.job{padding:20px;margin-bottom:14px}
+.job h3{font-size:19px;margin-bottom:10px}
+.job p{font-size:15px}
+.notice{font-size:15px;line-height:1.9;padding:14px 16px}
+footer{font-size:13px;line-height:1.9}
+@media(max-width:650px){body{font-size:16px}main{padding-inline:14px}.card{padding:17px}.section-title h2,.section-title h3{font-size:20px}.royal-hero p{font-size:15px}}
+
 /* Mobile viewport safety and tablet layout */
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 body{min-width:0}
@@ -314,10 +334,8 @@ footer{border-top:1px solid #e2e8f0;margin-top:28px}
  async function toggleAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;const {error}=await db.from("site_announcements").update({is_active:!x.is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تغيير حالة الإعلان: "+error.message,"error");return;}await loadAnnouncements();}
  async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
 
- async function refreshSession(){
-  const sessionResult=await withTimeout(db.auth.getSession(),15000,"انتهت مهلة فحص جلسة الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
-  const sessionError=sessionResult.error;
-  currentUser=sessionResult.data?.session?.user||null; profile=null; isAdmin=false; isAgency=false;
+ async function refreshSession(session){
+  currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false;
   let profileError=null;
   if(currentUser){
    const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),15000,"انتهت مهلة تحميل بيانات الحساب.");
@@ -331,13 +349,18 @@ footer{border-top:1px solid #e2e8f0;margin-top:28px}
    if(profile&&!isAdmin){fillProfileForm();loadProfilePhoto();}
   }
   const diagnostic=$("sessionDiagnostics");
-  diagnostic.classList.remove("hidden");
   if(!currentUser){
+   diagnostic.className="notice";
+   diagnostic.textContent="لم يتم تسجيل الدخول حالياً. يمكنك تسجيل الدخول من الزر أعلى الصفحة.";
+   diagnostic.classList.remove("hidden");
+  }else if(profileError){
    diagnostic.className="notice error";
-   diagnostic.textContent="SESSION: no signed-in user\n"+(sessionError?"Auth error: "+sessionError.message:"سجّل الدخول بحساب الإدارة.");
+   diagnostic.textContent="تم التحقق من جلسة الدخول، لكن تعذر تحميل بيانات الحساب: "+profileError.message;
+   diagnostic.classList.remove("hidden");
   }else{
-   diagnostic.className="notice "+(isAdmin?"success":"error");
-   diagnostic.textContent="SESSION: active\nPROFILE ROLE: "+(profile?.role||"(missing)")+"\nACCOUNT STATUS: "+(profile?.account_status||"(missing)")+"\nPROFILE QUERY ERROR: "+(profileError?.message||"none")+"\nADMIN ACCESS: "+(isAdmin?"GRANTED":"NOT GRANTED");
+   diagnostic.className="notice "+(isAdmin?"success":"notice");
+   diagnostic.textContent=isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":(isAgency?"تم التحقق من حساب المكتب.":"تم تسجيل الدخول بنجاح.");
+   diagnostic.classList.remove("hidden");
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.toggle("hidden",!currentUser);
   $("dashBtn").classList.toggle("hidden",!currentUser);
@@ -614,25 +637,30 @@ async function adminInbox(){
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
- db.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));
  const bootDiagnostic=$("sessionDiagnostics");
- bootDiagnostic.classList.remove("hidden");
  bootDiagnostic.className="notice";
- bootDiagnostic.textContent="تم تشغيل واجهة المنصة. جارٍ فحص جلسة الدخول…";
+ bootDiagnostic.textContent="جارٍ التحقق من حسابك…";
+ bootDiagnostic.classList.remove("hidden");
+ db.auth.onAuthStateChange((event,session)=>{
+  // Use the session supplied by Supabase; do not call getSession from inside its auth callback.
+  setTimeout(()=>refreshSession(session).catch(error=>{
+   bootDiagnostic.className="notice error";
+   bootDiagnostic.textContent="تعذر تحميل بيانات الحساب: "+(error?.message||"خطأ غير معروف");
+   bootDiagnostic.classList.remove("hidden");
+  }),0);
+ });
  window.addEventListener("error",event=>{
   bootDiagnostic.className="notice error";
-  bootDiagnostic.textContent="خطأ في تشغيل الواجهة: "+(event.message||"خطأ JavaScript");
+  bootDiagnostic.textContent="حدث خطأ في الواجهة. أعد تحميل الصفحة، وإذا تكرر أرسل صورة.";
+  bootDiagnostic.classList.remove("hidden");
  });
  window.addEventListener("unhandledrejection",event=>{
   const reason=event.reason;
   bootDiagnostic.className="notice error";
-  bootDiagnostic.textContent="تعذر إكمال فحص الجلسة: "+(reason?.message||String(reason||"خطأ غير معروف"));
+  bootDiagnostic.textContent="تعذر إكمال العملية: "+(reason?.message||String(reason||"خطأ غير معروف"));
+  bootDiagnostic.classList.remove("hidden");
  });
  updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
- refreshSession().catch(error=>{
-  bootDiagnostic.className="notice error";
-  bootDiagnostic.textContent="تعذر فحص جلسة الدخول: "+(error?.message||"خطأ غير معروف");
- });
  loadJobs().catch(error=>console.error("loadJobs:",error));
 })();
 </script>
