@@ -410,7 +410,7 @@ body.admin-route #adminGateNotice{display:block!important}
  if(!window.supabase?.createClient){const d=document.getElementById("sessionDiagnostics");if(d){d.classList.remove("hidden");d.className="notice error";d.textContent="تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";}return;}
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- let currentUser = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null;
+ let currentUser = null, currentSession = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null;
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
@@ -759,12 +759,23 @@ body.admin-route #adminGateNotice{display:block!important}
  }
  async function adminApps(){
   const box=$("adminApps"),button=$("adminAppsBtn");
-  box.textContent="جارٍ تحميل طلبات التقديم…";
+  box.textContent="جارٍ الاتصال بقاعدة البيانات…";
   if(button)button.disabled=true;
   try{
-   const {data,error}=await db.from("applications").select("id,status,submitted_at,job_id,jobs(title)").order("submitted_at",{ascending:false});
-   if(error)throw error;
-   if(!data?.length){box.textContent="لا توجد طلبات تقديم حتى الآن. ستظهر الطلبات هنا بعد أن يتقدم أحد المرشحين إلى وظيفة منشورة.";return;}
+   if(!currentSession?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+   const controller=new AbortController();
+   const request=fetch(SUPABASE_URL+"/rest/v1/applications?select=id,status,submitted_at,job_id,jobs(title)&order=submitted_at.desc",{
+    method:"GET",
+    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json"},
+    signal:controller.signal
+   });
+   let response;
+   try{response=await withTimeout(request,12000,"انتهت مهلة الاتصال بقاعدة البيانات بعد 12 ثانية.");}
+   catch(error){controller.abort();throw error;}
+   const payload=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(payload?.message||payload?.details||("تعذر تحميل الطلبات (HTTP "+response.status+")."));
+   const data=Array.isArray(payload)?payload:[];
+   if(!data.length){box.textContent="لا توجد طلبات تقديم حتى الآن. ستظهر الطلبات هنا بعد أن يتقدم أحد المرشحين إلى وظيفة منشورة.";return;}
    box.innerHTML=`<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td>${esc(a.status||"قيد المراجعة")}</td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table></div>`;
   }catch(error){
    box.textContent="تعذر تحميل طلبات التقديم: "+(error?.message||"خطأ غير معروف");
