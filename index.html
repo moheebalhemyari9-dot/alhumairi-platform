@@ -797,13 +797,21 @@ async function adminInbox(){
   if(button.dataset.busy==="1")return;
   button.dataset.busy="1";button.disabled=true;button.textContent="جارٍ تسجيل الخروج…";
   try{
-   const {error}=await db.auth.signOut({scope:"local"});
-   if(error)throw error;
+   let signedOut=false;
+   try{
+    const result=await withTimeout(db.auth.signOut({scope:"local"}),7000,"تأخر رد خدمة تسجيل الدخول");
+    if(result.error)throw result.error;
+    signedOut=true;
+   }catch(signOutError){
+    // Recover a stuck local sign-out by clearing only this project's browser session.
+    try{localStorage.removeItem("sb-ivjkcfeijykqnivyvhrp-auth-token");}catch(storageError){}
+    console.warn("Supabase signOut fallback:",signOutError);
+   }
    currentUser=null;profile=null;isAdmin=false;isAgency=false;
    $("authBtn").classList.remove("hidden");$("dashBtn").classList.add("hidden");
    $("logoutBtn").classList.add("hidden");
    show("candidatePanel",false);show("agencyPanel",false);show("adminPanel",false);
-   msg("تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مجدداً.","success");
+   msg(signedOut?"تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مجدداً.":"تم إنهاء الجلسة المحلية. أعد تحميل الصفحة إذا بقيت بيانات قديمة ظاهرة.","success");
   }catch(error){
    msg("تعذر تسجيل الخروج: "+(error?.message||"تحقق من اتصال الإنترنت ثم أعد المحاولة."),"error");
    button.textContent="تسجيل الخروج";
