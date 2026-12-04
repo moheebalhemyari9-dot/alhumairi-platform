@@ -424,6 +424,11 @@ body.admin-route #adminGateNotice{display:block!important}
   <div id="smartMatchSummary" class="muted">اضغط «تشغيل المطابقة» لبدء تحليل الطلبات المؤهلة.</div><div id="smartMatchResults"></div>
  </div>
  <div class="card" style="margin-top:16px">
+  <div class="section-title"><h3>متابعة الترشيحات المجهولة</h3><button class="secondary" id="refreshBlindReferrals">تحديث الترشيحات</button></div>
+  <p class="muted">متابعة داخلية للترشيحات التي أُنشئت بعد موافقة المرشح واعتماد الجهة. لا تُعرض بيانات المرشح التعريفية هنا.</p>
+  <div id="blindReferralsList" class="muted">اضغط تحديث لعرض الترشيحات.</div>
+ </div>
+ <div class="card" style="margin-top:16px">
   <div class="section-title"><h3>إنشاء ترشيح مجهول</h3><button class="secondary" id="refreshReferralChoices">تحديث القوائم</button></div>
   <p class="muted">يجب أن تكون موافقة المرشح فعالة والجهة معتمدة. لا تكتب اسماً أو هاتفاً أو بريداً أو أي معلومة تكشف الهوية.</p>
   <label>طلب التقديم</label><select id="refApplication"><option value="">اختر طلباً</option></select>
@@ -984,6 +989,23 @@ async function adminOrganizations(){
   }catch(error){summary.textContent="تعذر تشغيل المطابقة: "+(error?.message||"خطأ غير معروف");console.error("runSmartMatching:",error);}
   finally{button.disabled=false;button.textContent="تشغيل المطابقة";}
  }
+ async function loadBlindReferrals(){
+  const box=$("blindReferralsList"),button=$("refreshBlindReferrals");if(button){button.disabled=true;button.textContent="جارٍ التحديث…";}box.textContent="جارٍ تحميل الترشيحات…";
+  try{
+   const [referrals,organizations]=await Promise.all([
+    adminRest("blind_referrals?select=id,application_id,organization_id,anonymous_code,summary_for_employer,status,candidate_consent_at,identity_disclosed_at,created_at,updated_at&order=created_at.desc"),
+    adminRest("organizations?select=id,name,verification_status")
+   ]);
+   const orgs=new Map((organizations.data||[]).map(o=>[o.id,o]));
+   const rows=referrals.data||[];
+   if(!rows.length){box.textContent="لا توجد ترشيحات مجهولة حتى الآن.";return;}
+   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الرمز المجهول</th><th>الجهة</th><th>ملخص الترشيح</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>حالة كشف الهوية</th></tr>'+rows.map(r=>{
+    const org=orgs.get(r.organization_id),statusLabels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",under_review:"قيد المراجعة",interview:"مقابلة",accepted:"مقبول",rejected:"مرفوض",withdrawn:"مسحوب",completed:"مكتمل"};
+    return '<tr><td><b>'+esc(r.anonymous_code||"—")+'</b><div class="muted">طلب '+esc((r.application_id||"").slice(0,8))+'</div></td><td>'+esc(org?.name||"جهة غير معروفة")+'<div class="muted">'+esc(org?.verification_status||"")+'</div></td><td style="min-width:220px">'+esc(r.summary_for_employer||"—")+'</td><td>'+esc(statusLabels[r.status]||r.status||"—")+'</td><td>'+date(r.created_at)+'</td><td>'+(r.identity_disclosed_at?"تم الكشف بموجب إجراء مسجل":"الهوية محجوبة")+'</td></tr>';
+   }).join("")+'</table></div><p class="muted">هذه شاشة متابعة فقط. لا يتم كشف هوية المرشح أو إرسال بيانات الاتصال من خلالها.</p>';
+  }catch(error){box.textContent="تعذر تحميل الترشيحات: "+(error?.message||"خطأ غير معروف");}
+  finally{if(button){button.disabled=false;button.textContent="تحديث الترشيحات";}}
+ }
  async function loadReferralChoices(){
  const app=$("refApplication"),org=$("refOrganization");app.innerHTML='<option value="">جارٍ تحميل الطلبات…</option>';org.innerHTML='<option value="">جارٍ تحميل الجهات…</option>';
  try{const [a,o]=await Promise.all([adminRest("applications?select=id,status,submitted_at,jobs(title)&order=submitted_at.desc"),adminRest("organizations?select=id,name&verification_status=eq.verified&order=name.asc")]);
@@ -1202,7 +1224,7 @@ async function adminInbox(){
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("adminReviewsBtn").onclick=adminReviews;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
- $("runSmartMatching").onclick=runSmartMatching;
+ $("runSmartMatching").onclick=runSmartMatching;$("refreshBlindReferrals").onclick=loadBlindReferrals;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
