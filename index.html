@@ -419,6 +419,7 @@ header nav button{white-space:nowrap}
    <label>المسمى الوظيفي</label><input id="jobTitle" placeholder="مثال: طبيب أسنان">
    <div class="row"><div><label>الدولة</label><input id="jobCountry" placeholder="اليمن"></div><div><label>المدينة</label><input id="jobCity" placeholder="صنعاء"></div></div>
    <label>التخصص</label><input id="jobSpecialty" placeholder="التخصص الطبي أو الإداري">
+   <label>سنوات الخبرة المطلوبة</label><input id="jobRequiredExperience" type="number" min="0" max="60" step="0.5" placeholder="مثال: 3">
    <label>نوع العمل</label><select id="jobType"><option value="دوام كامل">دوام كامل</option><option value="دوام جزئي">دوام جزئي</option><option value="عقد">عقد</option><option value="مناوبة">مناوبة</option></select>
    <div class="row"><div><label>الحد الأدنى للراتب</label><input id="jobSalaryMin" type="number" min="0" placeholder="اختياري"></div><div><label>الحد الأعلى للراتب</label><input id="jobSalaryMax" type="number" min="0" placeholder="اختياري"></div><div><label>العملة</label><select id="jobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option><option value="KWD">دينار كويتي</option></select></div></div>
    <label>آخر موعد للتقديم</label><input id="jobExpires" type="date">
@@ -871,9 +872,9 @@ async function addJob(){
   const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
   if(!title||!description){msg("أدخل المسمى والوصف على الأقل.","error");return;}
   if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الحد الأعلى.","error");return;}
-  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
+  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,required_experience_years:$("jobRequiredExperience").value?Number($("jobRequiredExperience").value):null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
   if(error){msg("تعذر نشر الوظيفة: "+error.message,"error");return;}
-  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobSalaryMin","jobSalaryMax","jobExpires"].forEach(id=>$(id).value="");loadJobs();adminJobs();adminStats();
+  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobRequiredExperience","jobSalaryMin","jobSalaryMax","jobExpires"].forEach(id=>$(id).value="");loadJobs();adminJobs();adminStats();
  }
  async function addOrg(){
   const name=$("orgName").value.trim();if(!name){msg("أدخل اسم الجهة.","error");return;}
