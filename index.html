@@ -131,6 +131,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
   <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><button class="secondary" id="adminUsersBtn">تحديث</button></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
+ <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>رسائل الإدارة</h3><button class="secondary" id="adminInboxBtn">تحديث</button></div><div id="adminInbox" class="muted">اضغط تحديث.</div></div>
  <div class="card" style="margin-top:16px">
   <div class="section-title"><h3>إنشاء ترشيح مجهول</h3><button class="secondary" id="refreshReferralChoices">تحديث القوائم</button></div>
@@ -319,6 +320,23 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
    if(error){msg("تعذر تحديث الحساب: "+error.message,"error");return;}adminUsers();
   });
  }
+ async function adminOrganizations(){
+  const box=$("adminOrganizations");box.textContent="جارٍ تحميل الجهات…";
+  const {data,error}=await db.from("organizations").select("id,name,organization_type,country,city,verification_status,internal_notes,created_at").order("created_at",{ascending:false});
+  if(error){box.textContent="تعذر تحميل الجهات: "+error.message;return;}
+  if(!data?.length){box.textContent="لا توجد جهات مسجلة حتى الآن.";return;}
+  const typeName={hospital:"مستشفى",clinic:"عيادة",medical_center:"مركز طبي",company:"شركة",recruitment_office:"مكتب توظيف",other:"أخرى"};
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>اسم الجهة</th><th>النوع والموقع</th><th>الحالة الحالية</th><th>ملاحظات داخلية</th><th>حفظ الحالة</th></tr>'+data.map(o=>'<tr><td>'+esc(o.name)+'</td><td>'+esc(typeName[o.organization_type]||o.organization_type)+'<br>'+esc([o.city,o.country].filter(Boolean).join("، "))+'</td><td>'+esc(o.verification_status)+'</td><td><input data-notes="'+o.id+'" value="'+esc(o.internal_notes||"")+'" placeholder="ملاحظات للإدارة فقط"></td><td><select data-orgstatus="'+o.id+'"><option value="pending" '+(o.verification_status==="pending"?"selected":"")+'>قيد المراجعة</option><option value="verified" '+(o.verification_status==="verified"?"selected":"")+'>معتمدة</option><option value="rejected" '+(o.verification_status==="rejected"?"selected":"")+'>مرفوضة</option><option value="suspended" '+(o.verification_status==="suspended"?"selected":"")+'>موقوفة</option></select><button class="secondary" data-saveorg="'+o.id+'" style="margin-top:6px">حفظ</button></td></tr>').join("")+'</table></div>';
+  box.querySelectorAll("[data-saveorg]").forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.saveorg,status=box.querySelector('[data-orgstatus="'+id+'"]').value,notes=box.querySelector('[data-notes="'+id+'"]').value.trim();
+   if(!confirm("تأكيد تحديث حالة الجهة؟"))return;
+   btn.disabled=true;
+   const {error}=await db.from("organizations").update({verification_status:status,internal_notes:notes}).eq("id",id);
+   btn.disabled=false;
+   if(error){msg("تعذر تحديث الجهة: "+error.message,"error");return;}
+   msg(status==="verified"?"تم اعتماد الجهة. أصبحت مؤهلة للترشيحات المجهولة.":"تم تحديث حالة الجهة.","success");adminOrganizations();loadReferralChoices();
+  });
+ }
  async function adminApps(){
   const {data,error}=await db.from("applications").select("id,status,submitted_at,candidate_id,job_id,jobs(title)").order("submitted_at",{ascending:false});
   if(error){$("adminApps").textContent="تعذر تحميل الطلبات.";return;}
@@ -372,7 +390,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;
- $("adminUsersBtn").onclick=adminUsers;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
+ $("adminUsersBtn").onclick=adminUsers;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  db.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));
  refreshSession();loadJobs();
 })();
