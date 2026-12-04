@@ -468,8 +468,18 @@ header nav button{white-space:nowrap}
   currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false;
   let profileError=null;
   if(currentUser){
-   const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),15000,"انتهت مهلة تحميل بيانات الحساب.");
-   profile=first.data; profileError=first.error;
+   // Read the profile with the authenticated REST request directly, avoiding a possible auth-js client lock after sign-in.
+   try{
+    if(!session?.access_token)throw new Error("لم يتم استلام رمز جلسة الدخول.");
+    const profileResponse=await withTimeout(fetch(SUPABASE_URL+"/rest/v1/profiles?select=*&id=eq."+encodeURIComponent(currentUser.id),{
+     method:"GET",
+     headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token,Accept:"application/json"}
+    }),15000,"تأخر اتصال قاعدة البيانات أثناء تحميل بيانات الحساب.");
+    const profilePayload=await profileResponse.json().catch(()=>null);
+    if(!profileResponse.ok)throw new Error(profilePayload?.message||profilePayload?.details||("تعذر تحميل بيانات الحساب (HTTP "+profileResponse.status+")."));
+    profile=Array.isArray(profilePayload)?(profilePayload[0]||null):null;
+    profileError=null;
+   }catch(profileFetchError){profile=null;profileError=profileFetchError;}
    if(profile&&!profile.professional_category&&currentUser.user_metadata?.registration_profile_version==="v1"){
     const meta={...currentUser.user_metadata};delete meta.registration_profile_version;
     const synced=await db.from("profiles").update(meta).eq("id",currentUser.id);
