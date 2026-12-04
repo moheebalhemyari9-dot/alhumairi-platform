@@ -250,6 +250,15 @@ body.admin-route #authPanel{max-width:760px;margin:28px auto}
 body.admin-route header .top{justify-content:center}
 body.admin-route header .brand{margin:auto}
 body.admin-route #adminGateNotice{display:block!important}
+
+/* Premium clock finish */
+.clock-bezel{position:relative;isolation:isolate;filter:drop-shadow(0 8px 10px #0005)}
+.clock-bezel:after{content:"";position:absolute;inset:9px;border-radius:50%;pointer-events:none;background:linear-gradient(132deg,#ffffff28 0%,transparent 34%,transparent 68%,#00000018 100%);box-shadow:inset 0 0 0 1px #fff3;z-index:6}
+.clock-bezel .analog-clock{background:radial-gradient(circle at 35% 24%,#254365 0%,#102b4a 38%,#091d35 72%,#06152a 100%);box-shadow:inset 0 0 0 3px #d9bd78,inset 0 0 0 6px #ffffff16,inset 0 0 28px #000b,0 0 0 1px #e8ca82}
+.clock-hand{transition:transform .22s cubic-bezier(.2,.75,.25,1);will-change:transform}
+.second-hand{filter:drop-shadow(0 0 2px #e0a29a)}
+.clock-pin{background:radial-gradient(circle at 35% 30%,#fff2bd,#d5a947 55%,#79551c);box-shadow:0 1px 4px #0009}
+.clock-digital{font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #e2bd6844}
 </style>
 </head>
 <body class="admin-route">
@@ -480,6 +489,10 @@ body.admin-route #adminGateNotice{display:block!important}
   $("clockWeekday").textContent=now.toLocaleDateString("ar-YE",{weekday:"long",timeZone:"Asia/Aden"});
   $("clockDate").textContent=now.toLocaleDateString("ar-YE",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Aden"});
  }
+ function readTickerFormSettings(){
+  return {id:true,is_enabled:$("tickerEnabled").checked,label:$("tickerLabel").value.trim()||"رسائل الحميري",background_color:$("tickerBg").value,text_color:$("tickerTextColor").value,label_background_color:$("tickerLabelBg").value,label_text_color:$("tickerLabelText").value,border_color:$("tickerBorder").value,speed_seconds:Math.max(8,Math.min(120,Number($("tickerSpeed").value)||32)),direction:["left","right","static"].includes($("tickerDirection").value)?$("tickerDirection").value:"left"};
+ }
+ function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
  async function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
   if(!shell||!track||!settings)return;
@@ -490,6 +503,7 @@ body.admin-route #adminGateNotice{display:block!important}
   shell.style.setProperty("--ticker-border",settings.border_color||"#c9a34e");
   track.style.setProperty("--ticker-speed",Math.max(8,Math.min(120,Number(settings.speed_seconds)||32))+"s");
   track.dataset.direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
+  track.style.animation="none";void track.offsetWidth;track.style.animation="";
   if(label)label.textContent=settings.label||"رسائل الحميري";
   shell.style.display=settings.is_enabled?"flex":"none";
   if(fillForm&&$("tickerEnabled")){
@@ -531,13 +545,17 @@ body.admin-route #adminGateNotice{display:block!important}
   }
  }
  async function saveTickerSettings(){
-  const button=$("saveTickerSettingsBtn"),speed=Math.max(8,Math.min(120,Number($("tickerSpeed").value)||32));
-  const payload={id:true,is_enabled:$("tickerEnabled").checked,label:$("tickerLabel").value.trim()||"رسائل الحميري",background_color:$("tickerBg").value,text_color:$("tickerTextColor").value,label_background_color:$("tickerLabelBg").value,label_text_color:$("tickerLabelText").value,border_color:$("tickerBorder").value,speed_seconds:speed,direction:$("tickerDirection").value,updated_at:new Date().toISOString()};
+  const button=$("saveTickerSettingsBtn"),payload=readTickerFormSettings();
   if(button){button.disabled=true;button.textContent="جارٍ الحفظ…";}
   try{
-   await adminRest("site_ticker_settings?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:payload});
-   await loadAnnouncements();
-   msg("تم حفظ إعدادات الشريط وتحديثها.","success");
+   const updated=await adminRest("site_ticker_settings?id=eq.true",{method:"PATCH",headers:{Prefer:"return=representation"},body:{...payload,updated_at:new Date().toISOString()}});
+   let saved=Array.isArray(updated.data)?updated.data[0]:null;
+   if(!saved)await adminRest("site_ticker_settings?on_conflict=id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:{...payload,updated_at:new Date().toISOString()}});
+   const verify=await adminRest("site_ticker_settings?select=*&id=eq.true");
+   saved=Array.isArray(verify.data)?verify.data[0]:null;
+   if(!saved)throw new Error("لم يصل تأكيد حفظ الإعدادات من قاعدة البيانات.");
+   applyTickerSettings(saved,true);
+   msg("تم حفظ إعدادات الشريط والتحقق منها بنجاح.","success");
   }catch(error){msg("تعذر حفظ إعدادات الشريط: "+(error?.message||"خطأ غير معروف"),"error");}
   finally{if(button){button.disabled=false;button.textContent="حفظ إعدادات الشريط";}}
  }
@@ -1103,6 +1121,7 @@ async function adminInbox(){
   });
  });
  $("saveAnnouncementBtn").onclick=saveAnnouncement;$("saveTickerSettingsBtn").onclick=saveTickerSettings;
+ ["tickerEnabled","tickerLabel","tickerBg","tickerTextColor","tickerLabelBg","tickerLabelText","tickerBorder","tickerSpeed","tickerDirection"].forEach(id=>{const el=$(id);if(el)el.addEventListener("input",previewTickerSettings);if(el&&el.tagName==="SELECT")el.addEventListener("change",previewTickerSettings);});
  $("cancelAnnouncementEdit").onclick=resetAnnouncementForm;
  $("refreshAnnouncements").onclick=loadAnnouncements;
  $("authBtn").onclick=()=>show("authPanel");
