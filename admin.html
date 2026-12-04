@@ -990,21 +990,55 @@ async function adminOrganizations(){
   finally{button.disabled=false;button.textContent="تشغيل المطابقة";}
  }
  async function loadBlindReferrals(){
-  const box=$("blindReferralsList"),button=$("refreshBlindReferrals");if(button){button.disabled=true;button.textContent="جارٍ التحديث…";}box.textContent="جارٍ تحميل الترشيحات…";
+  const box=$("blindReferralsList"),button=$("refreshBlindReferrals");
+  if(button){button.disabled=true;button.textContent="جارٍ التحديث…";}
+  box.textContent="جارٍ تحميل الترشيحات وسجل التغييرات…";
+  const statusLabels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"مقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"};
+  const statusOptions=["prepared","sent","interview","accepted","declined","cancelled"];
   try{
-   const [referrals,organizations]=await Promise.all([
+   const [referrals,organizations,events]=await Promise.all([
     adminRest("blind_referrals?select=id,application_id,organization_id,anonymous_code,summary_for_employer,status,candidate_consent_at,identity_disclosed_at,created_at,updated_at&order=created_at.desc"),
-    adminRest("organizations?select=id,name,verification_status")
+    adminRest("organizations?select=id,name,verification_status"),
+    adminRest("blind_referral_events?select=id,referral_id,actor_id,old_status,new_status,note,created_at&order=created_at.desc")
    ]);
    const orgs=new Map((organizations.data||[]).map(o=>[o.id,o]));
+   const eventMap=new Map();
+   (events.data||[]).forEach(e=>{if(!eventMap.has(e.referral_id))eventMap.set(e.referral_id,[]);eventMap.get(e.referral_id).push(e);});
    const rows=referrals.data||[];
    if(!rows.length){box.textContent="لا توجد ترشيحات مجهولة حتى الآن.";return;}
-   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الرمز المجهول</th><th>الجهة</th><th>ملخص الترشيح</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>حالة كشف الهوية</th></tr>'+rows.map(r=>{
-    const org=orgs.get(r.organization_id),statusLabels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",under_review:"قيد المراجعة",interview:"مقابلة",accepted:"مقبول",rejected:"مرفوض",withdrawn:"مسحوب",completed:"مكتمل"};
-    return '<tr><td><b>'+esc(r.anonymous_code||"—")+'</b><div class="muted">طلب '+esc((r.application_id||"").slice(0,8))+'</div></td><td>'+esc(org?.name||"جهة غير معروفة")+'<div class="muted">'+esc(org?.verification_status||"")+'</div></td><td style="min-width:220px">'+esc(r.summary_for_employer||"—")+'</td><td>'+esc(statusLabels[r.status]||r.status||"—")+'</td><td>'+date(r.created_at)+'</td><td>'+(r.identity_disclosed_at?"تم الكشف بموجب إجراء مسجل":"الهوية محجوبة")+'</td></tr>';
-   }).join("")+'</table></div><p class="muted">هذه شاشة متابعة فقط. لا يتم كشف هوية المرشح أو إرسال بيانات الاتصال من خلالها.</p>';
-  }catch(error){box.textContent="تعذر تحميل الترشيحات: "+(error?.message||"خطأ غير معروف");}
+   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الرمز المجهول</th><th>الجهة</th><th>ملخص الترشيح</th><th>الحالة الحالية</th><th>تاريخ الإنشاء</th><th>كشف الهوية</th><th>إدارة الحالة</th></tr>'+rows.map(r=>{
+    const org=orgs.get(r.organization_id),closed=["accepted","declined","cancelled"].includes(r.status);
+    const options=statusOptions.map(s=>'<option value="'+s+'" '+(s===r.status?"selected":"")+'>'+statusLabels[s]+'</option>').join("");
+    const history=(eventMap.get(r.id)||[]).slice(0,4);
+    const historyHtml=history.length?'<details style="margin-top:8px"><summary class="muted">سجل التغييرات ('+history.length+')</summary>'+history.map(e=>'<div class="muted" style="border-top:1px solid #e5e9f0;padding:6px 0">'+esc(statusLabels[e.old_status]||e.old_status)+' ← '+esc(statusLabels[e.new_status]||e.new_status)+'<br>'+date(e.created_at)+' — المدير '+esc((e.actor_id||"").slice(0,8))+(e.note?'<br>ملاحظة: '+esc(e.note):"")+'</div>').join("")+'</details>':'<div class="muted">لا توجد تغييرات مسجلة بعد.</div>';
+    return '<tr><td><b>'+esc(r.anonymous_code||"—")+'</b><div class="muted">طلب داخلي '+esc((r.application_id||"").slice(0,8))+'</div></td><td>'+esc(org?.name||"جهة غير معروفة")+'<div class="muted">'+esc(org?.verification_status||"")+'</div></td><td style="min-width:220px">'+esc(r.summary_for_employer||"—")+'</td><td>'+esc(statusLabels[r.status]||r.status||"—")+historyHtml+'</td><td>'+date(r.created_at)+'</td><td>'+(r.identity_disclosed_at?"يوجد إجراء كشف مسجل":"الهوية محجوبة")+'</td><td style="min-width:220px">'+(closed?'<span class="muted">أُغلق هذا الترشيح</span>':'<select data-ref-status="'+r.id+'">'+options+'</select><input data-ref-note="'+r.id+'" maxlength="1000" placeholder="ملاحظة اختيارية" style="margin:6px 0"><button data-ref-save="'+r.id+'">حفظ الحالة</button>')+'</td></tr>';
+   }).join("")+'</table></div><p class="muted">لا تعرض هذه الشاشة اسم المرشح أو هاتفه أو بريده. تغيير الحالة لا يكشف الهوية، وكل تغيير يُسجل في سجل تدقيق.</p>';
+   box.querySelectorAll("[data-ref-save]").forEach(b=>b.onclick=()=>updateBlindReferralStatus(b.dataset.refSave));
+  }catch(error){box.textContent="تعذر تحميل الترشيحات أو سجلها: "+(error?.message||"خطأ غير معروف");}
   finally{if(button){button.disabled=false;button.textContent="تحديث الترشيحات";}}
+ }
+ async function updateBlindReferralStatus(referralId){
+  const select=document.querySelector('[data-ref-status="'+referralId+'"]');
+  const noteInput=document.querySelector('[data-ref-note="'+referralId+'"]');
+  const button=document.querySelector('[data-ref-save="'+referralId+'"]');
+  if(!select||!button)return;
+  const status=select.value,note=noteInput?.value.trim()||"";
+  const labels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"مقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"};
+  if(!confirm("تأكيد تغيير حالة الترشيح إلى: "+(labels[status]||status)+"؟ سيتم تسجيل التغيير في سجل المتابعة."))return;
+  button.disabled=true;button.textContent="جارٍ الحفظ…";
+  try{
+   const {data,error}=await db.functions.invoke("admin-update-blind-referral-status",{body:{referral_id:referralId,status,note}});
+   if(error){
+    let detail=error.message||"تعذر تحديث الحالة";
+    try{const body=await error.context?.json?.();if(body?.error)detail=body.error;}catch(e){}
+    throw new Error(detail);
+   }
+   msg("تم تحديث حالة الترشيح وتسجيل العملية في سجل التغييرات.","success");
+   await loadBlindReferrals();
+  }catch(error){
+   msg("تعذر تحديث حالة الترشيح: "+(error?.message||"خطأ غير معروف"),"error");
+   button.disabled=false;button.textContent="حفظ الحالة";
+  }
  }
  async function loadReferralChoices(){
  const app=$("refApplication"),org=$("refOrganization");app.innerHTML='<option value="">جارٍ تحميل الطلبات…</option>';org.innerHTML='<option value="">جارٍ تحميل الجهات…</option>';
