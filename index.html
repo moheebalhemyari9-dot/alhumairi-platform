@@ -36,6 +36,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
 <main>
 <section class="hero"><h2>بوابتك المهنية نحو فرص أفضل</h2><p>توظيف طبي وإداري بإشراف الإدارة المركزية لمكتب الحميري، مع الحفاظ على خصوصية المرشحين وتنظيم التواصل عبر الإدارة.</p></section>
 <div id="message" class="notice hidden" role="status"></div>
+<div id="sessionDiagnostics" class="notice hidden" role="status" style="direction:ltr;text-align:left;white-space:pre-wrap"></div>
 <section id="authPanel" class="card hidden">
  <h3>تسجيل الدخول أو إنشاء حساب</h3>
  <div class="grid">
@@ -115,11 +116,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;
   box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
  }
  async function refreshSession(){
-  const {data}=await db.auth.getSession(); currentUser=data.session?.user||null; profile=null; isAdmin=false;
+  const sessionResult=await db.auth.getSession();
+  const sessionError=sessionResult.error;
+  currentUser=sessionResult.data?.session?.user||null; profile=null; isAdmin=false;
+  let profileError=null;
   if(currentUser){
-   const r=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
-   profile=r.data;
+   const r=await db.from("profiles").select("id,full_name,role,account_status").eq("id",currentUser.id).maybeSingle();
+   profile=r.data; profileError=r.error;
    isAdmin=profile?.role==="admin"&&profile?.account_status==="active";
+  }
+  const diagnostic=$("sessionDiagnostics");
+  diagnostic.classList.remove("hidden");
+  if(!currentUser){
+   diagnostic.className="notice error";
+   diagnostic.textContent="SESSION: no signed-in user\n"+(sessionError?"Auth error: "+sessionError.message:"سجّل الدخول بحساب الإدارة.");
+  }else{
+   diagnostic.className="notice "+(isAdmin?"success":"error");
+   diagnostic.textContent="SIGNED IN EMAIL: "+(currentUser.email||"(no email)")+"\nAUTH USER ID: "+currentUser.id+"\nPROFILE ROLE: "+(profile?.role||"(missing)")+"\nACCOUNT STATUS: "+(profile?.account_status||"(missing)")+"\nPROFILE QUERY ERROR: "+(profileError?.message||"none")+"\nADMIN ACCESS: "+(isAdmin?"GRANTED":"NOT GRANTED");
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.toggle("hidden",!currentUser);
   $("dashBtn").classList.toggle("hidden",!currentUser);
