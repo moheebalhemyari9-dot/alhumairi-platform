@@ -203,7 +203,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
    diagnostic.textContent="SESSION: no signed-in user\n"+(sessionError?"Auth error: "+sessionError.message:"سجّل الدخول بحساب الإدارة.");
   }else{
    diagnostic.className="notice "+(isAdmin?"success":"error");
-   diagnostic.textContent="SIGNED IN EMAIL: "+(currentUser.email||"(no email)")+"\nAUTH USER ID: "+currentUser.id+"\nPROFILE ROLE: "+(profile?.role||"(missing)")+"\nACCOUNT STATUS: "+(profile?.account_status||"(missing)")+"\nPROFILE QUERY ERROR: "+(profileError?.message||"none")+"\nADMIN ACCESS: "+(isAdmin?"GRANTED":"NOT GRANTED");
+   diagnostic.textContent="SESSION: active\nPROFILE ROLE: "+(profile?.role||"(missing)")+"\nACCOUNT STATUS: "+(profile?.account_status||"(missing)")+"\nPROFILE QUERY ERROR: "+(profileError?.message||"none")+"\nADMIN ACCESS: "+(isAdmin?"GRANTED":"NOT GRANTED");
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.toggle("hidden",!currentUser);
   $("dashBtn").classList.toggle("hidden",!currentUser);
@@ -475,7 +475,24 @@ async function adminInbox(){
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  db.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));
- refreshSession();loadJobs();
+ const bootDiagnostic=$("sessionDiagnostics");
+ bootDiagnostic.classList.remove("hidden");
+ bootDiagnostic.className="notice";
+ bootDiagnostic.textContent="تم تشغيل واجهة المنصة. جارٍ فحص جلسة الدخول…";
+ window.addEventListener("error",event=>{
+  bootDiagnostic.className="notice error";
+  bootDiagnostic.textContent="خطأ في تشغيل الواجهة: "+(event.message||"خطأ JavaScript");
+ });
+ window.addEventListener("unhandledrejection",event=>{
+  const reason=event.reason;
+  bootDiagnostic.className="notice error";
+  bootDiagnostic.textContent="تعذر إكمال فحص الجلسة: "+(reason?.message||String(reason||"خطأ غير معروف"));
+ });
+ refreshSession().catch(error=>{
+  bootDiagnostic.className="notice error";
+  bootDiagnostic.textContent="تعذر فحص جلسة الدخول: "+(error?.message||"خطأ غير معروف");
+ });
+ loadJobs().catch(error=>console.error("loadJobs:",error));
 })();
 </script>
 </body></html>
