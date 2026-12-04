@@ -77,6 +77,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
    <div><label>حالة التفرغ</label><select id="availabilityStatus"><option value="available">متاح للعمل</option><option value="employed">على رأس العمل</option><option value="not_available">غير متاح حالياً</option></select></div>
   </div>
   <label>نبذة مهنية مختصرة</label><textarea id="professionalBio" maxlength="1200" placeholder="اكتب نبذة عن خبراتك ومهاراتك المهنية"></textarea>
+  <div class="card" style="margin-top:12px"><h3>الصورة الشخصية</h3><p class="muted">التقاط بالكاميرا أو اختيار من المعرض/إدارة الملفات. JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت.</p><div class="row"><button type="button" id="signupCameraBtn">التقاط بالكاميرا</button><button type="button" class="secondary" id="signupGalleryBtn">اختيار صورة</button></div><input id="signupCameraInput" class="hidden" type="file" accept="image/*" capture="user"><input id="signupGalleryInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"><span id="signupPhotoName" class="muted">لم يتم اختيار صورة بعد.</span></div>
  </div>
  <div class="row" style="margin-top:14px"><button id="loginBtn">تسجيل الدخول</button><button id="showSignupBtn" class="secondary">إنشاء حساب مرشح</button><button id="signupBtn" class="hidden">إنشاء الحساب</button></div>
  <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
@@ -150,7 +151,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- let currentUser = null, profile = null, isAdmin = false, signupMode = false;
+ let currentUser = null, profile = null, isAdmin = false, signupMode = false, pendingSignupPhoto = null;
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
@@ -258,7 +259,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   clearMsg();const email=$("email").value.trim(),password=$("password").value;
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error){msg("تعذر تسجيل الدخول: "+error.message,"error");return;}
-  show("authPanel",false);await refreshSession();msg("تم تسجيل الدخول بنجاح.","success");
+  show("authPanel",false);await refreshSession();if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);msg("تم تسجيل الدخول بنجاح.","success");
  }
  function registrationData(){
   return {
@@ -292,7 +293,8 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
    if(saved.error){msg("تم إنشاء الحساب، لكن تعذر حفظ الملف المهني: "+saved.error.message,"error");return;}
    await refreshSession();show("authPanel",false);
   }
-  msg(data.session?"تم إنشاء الحساب وحفظ بياناتك الأولية. أكمل صورتك الشخصية من ملفك المهني بعد الدخول. الحساب بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول؛ ستُستكمل بياناتك المهنية تلقائياً.","success");
+  if(data.session&&pendingSignupPhoto)await uploadProfilePhoto(pendingSignupPhoto);
+  msg(data.session?"تم إنشاء الحساب وحفظ بياناتك وصورتك الشخصية. الحساب بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول؛ ستُستكمل بياناتك المهنية. إذا لم تُرفع الصورة، اخترها مجدداً بعد الدخول.","success");
  }
  async function addJob(){
   const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim();
@@ -308,9 +310,10 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   msg("تم حفظ الجهة بحالة غير معتمدة. لا يمكن إحالة مرشحين إليها قبل اعتمادها.","success");$("orgName").value="";
  }
  async function adminUsers(){
-  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,account_status,created_at").eq("role","candidate").order("created_at",{ascending:false});
-  if(error){$("adminUsers").textContent="تعذر تحميل الحسابات.";return;}
-  $("adminUsers").innerHTML=data?.length?`<table><tr><th>الاسم</th><th>الهاتف</th><th>الحالة</th><th>إجراء</th></tr>${data.map(p=>`<tr><td>${esc(p.full_name||"—")}</td><td>${esc(p.phone||"—")}</td><td>${esc(p.account_status)}</td><td><button data-user="${p.id}" data-state="${p.account_status==="active"?"pending":"active"}">${p.account_status==="active"?"تعليق":"تفعيل"}</button></td></tr>`).join("")}</table>`:"لا توجد حسابات مرشحين.";
+  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,account_status,created_at,professional_category,specialty,qualification,experience_years,country,city,profile_photo_path").eq("role","candidate").order("created_at",{ascending:false});
+  if(error){$("adminUsers").textContent="تعذر تحميل الحسابات: "+error.message;return;}
+  const rows=await Promise.all((data||[]).map(async p=>{let photo="";if(p.profile_photo_path){const s=await db.storage.from("candidate-photos").createSignedUrl(p.profile_photo_path,1800);if(!s.error)photo=s.data.signedUrl;}return {...p,photo};}));
+  $("adminUsers").innerHTML=rows.length?'<div style="overflow-x:auto"><table><tr><th>الصورة</th><th>الاسم والتواصل</th><th>التصنيف والتخصص</th><th>المؤهل والخبرة</th><th>الموقع</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(p=>'<tr><td>'+(p.photo?'<img src="'+p.photo+'" alt="صورة المرشح" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':'—')+'</td><td>'+esc(p.full_name||"—")+'<br><span class="muted">'+esc(p.phone||"—")+'</span></td><td>'+esc(p.professional_category||"—")+'<br>'+esc(p.specialty||"—")+'</td><td>'+esc(p.qualification||"—")+'<br>'+esc(p.experience_years??"—")+' سنة</td><td>'+esc([p.city,p.country].filter(Boolean).join("، ")||"—")+'</td><td>'+esc(p.account_status)+'</td><td><button data-user="'+p.id+'" data-state="'+(p.account_status==="active"?"pending":"active")+'">'+(p.account_status==="active"?"تعليق":"تفعيل")+'</button></td></tr>').join("")+'</table></div>':"لا توجد حسابات مرشحين.";
   $("adminUsers").querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
    const {error}=await db.from("profiles").update({account_status:b.dataset.state}).eq("id",b.dataset.user);
    if(error){msg("تعذر تحديث الحساب: "+error.message,"error");return;}adminUsers();
@@ -358,6 +361,10 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  $("galleryPhotoBtn").onclick=()=>$("galleryPhotoInput").click();
  $("cameraPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
  $("galleryPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
+ $("signupCameraBtn").onclick=()=>$("signupCameraInput").click();
+ $("signupGalleryBtn").onclick=()=>$("signupGalleryInput").click();
+ $("signupCameraInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
+ $("signupGalleryInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
  $("showSignupBtn").onclick=()=>{signupMode=true;show("signupFields");show("showSignupBtn",false);show("signupBtn");$("loginBtn").classList.add("hidden");};
  $("loginBtn").onclick=login;$("signupBtn").onclick=signup;
  $("logoutBtn").onclick=async()=>{await db.auth.signOut();await refreshSession();msg("تم تسجيل الخروج.","success");};
