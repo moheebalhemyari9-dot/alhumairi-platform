@@ -294,8 +294,8 @@ body.admin-route #adminGateNotice{display:block!important}
 .ticker-track{gap:0;animation-duration:var(--ticker-speed,32s)}
 .ticker-group{display:flex;align-items:center;gap:60px;flex:none;padding-inline-end:60px}
 .ticker-track[data-direction="static"] .ticker-group{width:100%;justify-content:center;flex-wrap:wrap;gap:10px;padding:0}
-@keyframes tickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes tickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes tickerLeft{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+@keyframes tickerRight{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
 @media(max-width:650px){.clock-bezel{width:202px;height:202px}.clock-bezel .hour-hand{height:44px}.clock-bezel .minute-hand{height:62px}.clock-bezel .second-hand{height:70px}.clock-digital{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none!important}}
 </style>
@@ -306,8 +306,8 @@ body.admin-route #adminGateNotice{display:block!important}
 .ticker-group>span{direction:rtl!important;unicode-bidi:plaintext;display:inline-block;text-align:right}
 .ticker-track[data-direction="left"]{animation-name:tickerRight!important}
 .ticker-track[data-direction="right"]{animation-name:tickerLeft!important}
-@keyframes tickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@keyframes tickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tickerRight{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+@keyframes tickerLeft{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
 </style>
 </head>
 <body class="admin-route">
