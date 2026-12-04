@@ -583,8 +583,10 @@ header nav button{white-space:nowrap}
  }
  async function signup(){
   const email=$("email").value.trim(),password=$("password").value,fields=registrationData();
-  if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");return;}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً لاستلام رسالة تأكيد الحساب.","error");$("email").focus();return;}
+  if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");$("password").focus();return;}
   if(!fields.full_name||!fields.phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}
+  if(fields.phone.replace(/\\D/g,"").length<7){msg("تحقق من رقم الهاتف وأدخله مع مفتاح الدولة إن أمكن.","error");$("phone").focus();return;}
   const {data,error}=await db.auth.signUp({email,password,options:{data:{...fields,registration_profile_version:"v1"}}});
   if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
   if(data.user && data.session){
