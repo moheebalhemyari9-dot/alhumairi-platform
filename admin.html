@@ -763,7 +763,11 @@ body.admin-route #adminGateNotice{display:block!important}
   box.textContent="جارٍ الاتصال بقاعدة البيانات…";
   if(button)button.disabled=true;
   try{
-   if(!currentSession?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+   if(!currentSession?.access_token){
+    const sessionResult=await db.auth.getSession();
+    currentSession=sessionResult.data?.session||null;
+   }
+   if(!currentSession?.access_token)throw new Error("لم نعثر على جلسة المدير النشطة. سجّل الدخول مجدداً ثم أعد المحاولة.");
    const controller=new AbortController();
    const request=fetch(SUPABASE_URL+"/rest/v1/applications?select=id,status,submitted_at,job_id,jobs(title)&order=submitted_at.desc",{
     method:"GET",
