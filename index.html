@@ -149,6 +149,83 @@ th{background:#edf2f9;color:#102c5b;font-weight:800}
 td,th{padding:11px}
 footer{border-top:1px solid #e2e8f0;margin-top:28px}
 @media(max-width:600px){main{padding:0 12px;margin:18px auto}.card{padding:15px}.section-title{margin-top:20px}}
+/* Al-Humairi home page: reference-inspired layout */
+header .top{max-width:1220px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}
+header .brand{display:flex;align-items:center;gap:12px;min-width:0}
+header .brand h1{margin:0;font-size:clamp(16px,1.8vw,21px);color:#fff}
+header nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+header nav button{white-space:nowrap}
+.royal-hero{direction:rtl;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(22px,4vw,54px);align-items:center;min-height:370px;padding:clamp(24px,4vw,48px);border:1px solid #496487;border-radius:22px;background:radial-gradient(ellipse at 12% 8%,#244a79 0,transparent 36%),linear-gradient(125deg,#06162f 0%,#0a2347 55%,#102f59 100%);box-shadow:0 18px 45px #071a3828}
+.hero-copy{text-align:right;min-width:0}
+.royal-hero h2{font-size:clamp(27px,3.4vw,42px);line-height:1.5;color:#f1d48b;margin:12px 0}
+.royal-hero p{font-size:clamp(15px,1.4vw,17px);line-height:2.1;color:#e5edf8;max-width:660px}
+.hero-trust{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}
+.hero-trust span{border:1px solid #ffffff2c;background:#ffffff0c;border-radius:30px;padding:6px 12px;color:#dce7f5;font-size:12px}
+.clock-card{width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:9px;padding:20px 16px;border:1px solid #ffffff2b;border-radius:19px;background:linear-gradient(145deg,#102b50,#081b36);box-shadow:inset 0 1px #ffffff12,0 12px 28px #0003}
+.clock-card-heading{display:flex;align-items:center;gap:8px;color:#dce7f5;font-size:12px;letter-spacing:.3px}
+.clock-live-dot{width:7px;height:7px;border-radius:50%;background:#e3c36e;box-shadow:0 0 0 4px #e3c36e20}
+.clock-bezel{width:190px;height:190px;padding:7px;box-sizing:border-box;border-radius:50%;background:linear-gradient(140deg,#fff0b8,#9c7028 18%,#f9df91 35%,#79561e 55%,#e9c46b 72%,#fff0b8);box-shadow:0 10px 22px #0006,0 0 0 1px #fbe5a244}
+.clock-bezel .analog-clock{width:100%;height:100%;border:2px solid #b9954e;background:radial-gradient(circle at 50% 48%,#122c4d 0,#0a1e38 66%,#07172c 100%);box-shadow:inset 0 0 0 3px #d9b96f,inset 0 0 0 5px #ffffff14,inset 0 0 24px #0009}
+.clock-bezel .clock-minute-track{background:repeating-conic-gradient(from 0deg,#e0c27d 0deg 1deg,transparent 1deg 6deg)}
+.clock-bezel .clock-inner-ring{border-color:#d2b36d;box-shadow:0 0 0 1px #ffffff17,inset 0 0 0 1px #ffffff17}
+.clock-bezel .clock-number{color:#f5e7c5;text-shadow:0 1px 3px #000}
+.clock-brand{color:#e6c879}
+.clock-emblem{background:#102947;color:#f1d48b;border-color:#c7a75f}
+.clock-bezel .hour-hand{background:linear-gradient(90deg,#c4a45c,#fff0ba 50%,#a17c36)}
+.clock-bezel .minute-hand{background:linear-gradient(90deg,#a98235,#f4d98d 50%,#a98235)}
+.clock-bezel .second-hand{background:#d56b61}
+.clock-pin{background:#f0d48a;border-color:#243c5a}
+.clock-digital{font:700 23px/1.3 "Segoe UI",Tahoma,Arial,sans-serif;letter-spacing:1.8px;color:#f2d58c}
+.clock-weekday{font-size:14px;color:#fff;font-weight:700}
+.clock-date{font-size:13px;color:#d9e4f3}
+.clock-city{font-size:11px;color:#aebfd5;direction:rtl}
+.clock-city span{color:#d8b15c;padding:0 4px}
+.ticker-shell{margin:18px 0 34px;border-color:#c6a35b;min-height:52px}
+.home-services,.home-process{margin:38px 0 46px}
+.home-section-heading{text-align:center;margin:0 auto 22px;max-width:720px}
+.section-eyebrow{display:inline-block;color:#a77b2e;font-size:12px;font-weight:800;letter-spacing:.4px}
+.home-section-heading h2,.process-copy h2{font-size:clamp(22px,2.5vw,30px);line-height:1.6;color:#102b50;margin:7px 0}
+.home-section-heading p{color:#65748a;margin:0}
+.services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.service-card{min-width:0;background:#fff;border:1px solid #e4e9f1;border-radius:18px;padding:25px 22px;box-shadow:0 12px 30px #0c23450b;transition:transform .2s ease,box-shadow .2s ease}
+.service-card:hover{transform:translateY(-3px);box-shadow:0 18px 35px #0c234515}
+.service-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#edf3fb;color:#bd913e;font-size:26px;font-weight:800;margin-bottom:15px}
+.service-card h3{font-size:18px;color:#122d52;margin:0 0 9px}
+.service-card p{font-size:14px;line-height:2;color:#68778b;min-height:82px}
+.service-link{border:0;background:transparent;color:#936c27;padding:7px 0;box-shadow:none;font-weight:800}
+.service-link span{padding-right:7px}
+.home-process{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:24px;align-items:stretch}
+.process-copy,.process-privacy{border-radius:20px;padding:clamp(22px,3vw,34px)}
+.process-copy{background:#fff;border:1px solid #e4e9f1}
+.process-copy>p{color:#596a81;line-height:2.1;font-size:15px}
+.process-points{display:grid;gap:13px;margin-top:20px}
+.process-points>div{display:flex;align-items:center;gap:13px}
+.process-points>div>b{flex:0 0 38px;height:38px;border-radius:12px;background:#edf3fb;color:#a77b2e;display:grid;place-items:center}
+.process-points strong,.process-points small{display:block}
+.process-points strong{color:#1b3559;font-size:14px}
+.process-points small{color:#738197;font-size:12px;margin-top:2px}
+.process-privacy{background:linear-gradient(145deg,#0b2142,#143b69);color:#fff;border:1px solid #284b74;box-shadow:0 15px 35px #0b21421c}
+.privacy-symbol{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#d8b15c;color:#102748;font-size:25px;font-weight:900}
+.process-privacy h3{font-size:20px;color:#f1d48b;margin:16px 0 8px}
+.process-privacy p{font-size:14px;line-height:2.1;color:#e1eaf5}
+.privacy-foot{border-top:1px solid #ffffff2c;margin-top:18px;padding-top:13px;color:#d7bd82;font-size:12px}
+#sessionDiagnostics{margin-top:10px}
+@media(max-width:900px){.royal-hero{grid-template-columns:minmax(0,1fr) 260px}.clock-bezel{width:176px;height:176px}.services-grid{gap:12px}}
+@media(max-width:700px){
+ header .top{display:flex;flex-wrap:wrap;align-items:center}
+ header .brand{width:100%;justify-content:center;text-align:center}
+ header nav{width:100%;justify-content:center}
+ .royal-hero{grid-template-columns:minmax(0,1fr);gap:22px;text-align:center;padding:23px 18px}
+ .hero-copy{text-align:center}
+ .clock-card{max-width:310px;margin:0 auto;grid-row:1}
+ .hero-trust{justify-content:center}
+ .services-grid{grid-template-columns:1fr}
+ .service-card p{min-height:0}
+ .home-process{grid-template-columns:1fr}
+ .ticker-shell{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.service-card{transition:none}}
+
 </style>
 </head>
 <body>
@@ -157,15 +234,33 @@ footer{border-top:1px solid #e2e8f0;margin-top:28px}
  <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="secondary hidden" id="logoutBtn">خروج</button></nav>
 </div></header>
 <main>
-<section class="hero royal-hero">
- <div class="hero-copy"><span class="royal-kicker">منصة الحميري الدولية</span><h2>بوابتك المهنية نحو مستقبل أكثر تميزاً</h2><p>فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية وحماية خصوصية جميع الأطراف.</p><div class="hero-actions"><button id="heroJobsBtn">استكشف الوظائف</button><button class="secondary" id="heroRegisterBtn">انضم إلى المنصة</button></div></div>
- <div class="clock-wrap" aria-label="ساعة الحميري الملكية"><div class="clock-bezel"><div class="analog-clock"><div class="clock-minute-track"></div><div class="clock-inner-ring"></div><span class="clock-number n12">12</span><span class="clock-number n1">1</span><span class="clock-number n2">2</span><span class="clock-number n3">3</span><span class="clock-number n4">4</span><span class="clock-number n5">5</span><span class="clock-number n6">6</span><span class="clock-number n7">7</span><span class="clock-number n8">8</span><span class="clock-number n9">9</span><span class="clock-number n10">10</span><span class="clock-number n11">11</span><div class="clock-brand">AL HUMAIRI</div><div class="clock-emblem">ح</div><i class="clock-hand hour-hand" id="clockHour"></i><i class="clock-hand minute-hand" id="clockMinute"></i><i class="clock-hand second-hand" id="clockSecond"></i><b class="clock-pin"></b></div></div><div class="clock-digital" id="clockDigital">--:--:--</div><div class="clock-date" id="clockDate">—</div></div>
+<section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
+ <div class="hero-copy"><span class="royal-kicker">منصة الحميري الدولية</span><h2>بوابتك المهنية نحو مستقبل أكثر تميزاً</h2><p>فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية. نربط الكفاءات بالفرص مع الحفاظ على الخصوصية ومرور الطلبات عبر إدارة المنصة.</p><div class="hero-actions"><button id="heroJobsBtn">استكشف الوظائف</button><button class="secondary" id="heroRegisterBtn">ابدأ التسجيل</button></div><div class="hero-trust"><span>خصوصية محفوظة</span><span>إدارة مركزية</span><span>فرص اليمن والخليج</span></div></div>
+ <aside class="clock-card" aria-label="الساعة والتاريخ في صنعاء">
+  <div class="clock-card-heading"><span class="clock-live-dot"></span><span>التوقيت المحلي</span></div>
+  <div class="clock-bezel"><div class="analog-clock"><div class="clock-minute-track"></div><div class="clock-inner-ring"></div><span class="clock-number n12">12</span><span class="clock-number n1">1</span><span class="clock-number n2">2</span><span class="clock-number n3">3</span><span class="clock-number n4">4</span><span class="clock-number n5">5</span><span class="clock-number n6">6</span><span class="clock-number n7">7</span><span class="clock-number n8">8</span><span class="clock-number n9">9</span><span class="clock-number n10">10</span><span class="clock-number n11">11</span><div class="clock-brand">AL HUMAIRI</div><div class="clock-emblem">ح</div><i class="clock-hand hour-hand" id="clockHour"></i><i class="clock-hand minute-hand" id="clockMinute"></i><i class="clock-hand second-hand" id="clockSecond"></i><b class="clock-pin"></b></div></div>
+  <div class="clock-digital" id="clockDigital">--:--:--</div><div class="clock-weekday" id="clockWeekday">—</div><div class="clock-date" id="clockDate">—</div><div class="clock-city">صنعاء، اليمن <span>•</span> Asia/Aden (UTC+3)</div>
+ </aside>
 </section>
 <section class="ticker-shell" aria-label="إعلانات المنصة"><span class="ticker-label">آخر الإعلانات</span><div class="ticker-viewport"><div id="tickerTrack" class="ticker-track"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div></div></section>
+<section class="home-services" aria-labelledby="servicesTitle">
+ <div class="home-section-heading"><span class="section-eyebrow">خدمات المنصة</span><h2 id="servicesTitle">حلول توظيف متكاملة تحت إدارة واحدة</h2><p>مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.</p></div>
+ <div class="services-grid">
+  <article class="service-card"><div class="service-icon">✚</div><h3>تسجيل الكوادر الطبية والإدارية</h3><p>أنشئ ملفك المهني، أضف مؤهلاتك وخبراتك وسيرتك الذاتية، وتابع طلباتك من حسابك.</p><button class="service-link" type="button" data-home-action="candidate">ابدأ تسجيلك <span>←</span></button></article>
+  <article class="service-card"><div class="service-icon">⌕</div><h3>فرص العمل والتوظيف</h3><p>استعرض الفرص المنشورة وتعرّف على متطلباتها ومواقعها، وقدّم طلبك عبر المنصة.</p><button class="service-link" type="button" data-home-action="jobs">استكشف الفرص <span>←</span></button></article>
+  <article class="service-card"><div class="service-icon">▣</div><h3>خدمات المنشآت والمكاتب</h3><p>أرسل احتياجات التوظيف أو طلبات الشراكة، وتابع مراجعتها من خلال الإدارة المركزية.</p><button class="service-link" type="button" data-home-action="partners">تواصل مع الإدارة <span>←</span></button></article>
+ </div>
+</section>
+<section class="home-process" aria-labelledby="processTitle">
+ <div class="process-copy"><span class="section-eyebrow">كفاءات موثوقة • فرص منظمة</span><h2 id="processTitle">فرصك المهنية بإجراءات واضحة وخصوصية محفوظة</h2><p>تعمل منصة الحميري كحلقة وصل مركزية بين الكفاءات والمنشآت ومكاتب التوظيف الشريكة. تُدار الطلبات والمراسلات من خلال إدارة المنصة، ولا يتم فتح التواصل المباشر بين الأطراف خارج آلية العمل المعتمدة.</p>
+  <div class="process-points"><div><b>01</b><span><strong>إنشاء الملف أو الطلب</strong><small>تُرسل البيانات إلى إدارة المنصة للمراجعة.</small></span></div><div><b>02</b><span><strong>مراجعة ومطابقة</strong><small>تُراجع المؤهلات والاحتياجات وتُنسق الترشيحات.</small></span></div><div><b>03</b><span><strong>متابعة مركزية</strong><small>تُدار التحديثات والردود عبر قنوات المنصة.</small></span></div></div>
+ </div>
+ <div class="process-privacy"><div class="privacy-symbol">✓</div><h3>خصوصيتك أولوية</h3><p>لا تُعرض بيانات الاتصال المباشر للأطراف الأخرى في مرحلة التقديم الأولية. وتُدار مشاركة المعلومات والترشيحات وفق إجراءات المنصة وموافقة صاحب البيانات عند الحاجة.</p><div class="privacy-foot">الحميري • إدارة مركزية • وساطة منظمة</div></div>
+</section>
 <div id="message" class="notice hidden" role="status"></div>
-<div id="sessionDiagnostics" class="notice hidden" role="status" style="direction:ltr;text-align:left;white-space:pre-wrap"></div>
 <section id="authPanel" class="card hidden">
  <h3>تسجيل الدخول أو إنشاء حساب</h3>
+ <div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
@@ -315,8 +410,9 @@ footer{border-top:1px solid #e2e8f0;margin-top:28px}
   $("clockSecond").style.transform="translateX(-50%) rotate("+(sec*6)+"deg)";
   $("clockMinute").style.transform="translateX(-50%) rotate("+(min*6+sec*.1)+"deg)";
   $("clockHour").style.transform="translateX(-50%) rotate("+((hr%12)*30+min*.5)+"deg)";
-  $("clockDigital").textContent=now.toLocaleTimeString("ar-YE",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
-  $("clockDate").textContent=now.toLocaleDateString("ar-YE",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  $("clockDigital").textContent=now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Aden"});
+  $("clockWeekday").textContent=now.toLocaleDateString("ar-YE",{weekday:"long",timeZone:"Asia/Aden"});
+  $("clockDate").textContent=now.toLocaleDateString("ar-YE",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Aden"});
  }
  async function loadAnnouncements(){
   const {data,error}=await db.from("site_announcements").select("id,message,sort_order,is_active").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
