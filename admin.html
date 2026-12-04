@@ -584,6 +584,7 @@ body.admin-route #adminGateNotice{display:block!important}
   finally{button.disabled=false;button.textContent="إعادة إرسال رسالة تأكيد البريد";}
  }
  async function login(){
+  if(document.body.classList.contains("admin-route"))manualLoginStarted=true;
   clearMsg();const email=$("email").value.trim(),password=$("password").value;
   if(!email||!password){msg("أدخل البريد الإلكتروني وكلمة المرور.","error");return;}
   const button=$("loginBtn");button.disabled=true;button.textContent="جارٍ تسجيل الدخول…";
@@ -599,7 +600,7 @@ body.admin-route #adminGateNotice{display:block!important}
    if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth",block:"start"});}
    else if(isAgency){$("agencyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
    else{$("candidatePanel").scrollIntoView({behavior:"smooth",block:"start"});}
-  }catch(error){msg("تعذر تسجيل الدخول: "+(error?.message||"تحقق من البيانات والاتصال."),"error");}
+  }catch(error){if(document.body.classList.contains("admin-route"))manualLoginStarted=false;msg("تعذر تسجيل الدخول: "+(error?.message||"تحقق من البيانات والاتصال."),"error");}
   finally{button.disabled=false;button.textContent="دخول الحساب";}
  }
  function registrationData(){
@@ -853,11 +854,23 @@ async function adminInbox(){
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
- bootDiagnostic.textContent="جارٍ التحقق من حسابك…";
+ const isAdminRoute=document.body.classList.contains("admin-route");
+ bootDiagnostic.textContent=isAdminRoute?"أدخل البريد الإلكتروني وكلمة المرور للمتابعة.":"جارٍ التحقق من حسابك…";
  bootDiagnostic.classList.remove("hidden");
  let initialSessionHandled=false;
+ let manualLoginStarted=false;
  db.auth.onAuthStateChange((event,session)=>{
-  // Use Supabase INITIAL_SESSION once; avoid racing getSession against the auth event.
+  // The standalone admin portal waits for an explicit login instead of querying a restored session on page load.
+  if(isAdminRoute&&!manualLoginStarted){
+   if(event==="INITIAL_SESSION")initialSessionHandled=true;
+   show("authPanel",true);
+   bootDiagnostic.className="notice";
+   bootDiagnostic.textContent="أدخل البريد الإلكتروني وكلمة المرور للمتابعة.";
+   bootDiagnostic.classList.remove("hidden");
+   return;
+  }
+  // login() handles SIGNED_IN directly to avoid duplicate profile requests.
+  if(isAdminRoute&&event==="SIGNED_IN")return;
   if(event==="INITIAL_SESSION"){if(initialSessionHandled)return;initialSessionHandled=true;}
   setTimeout(()=>refreshSession(session).catch(error=>{
    bootDiagnostic.className="notice error";
