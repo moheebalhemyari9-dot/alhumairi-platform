@@ -41,6 +41,15 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
 #profilePhotoPreview{display:block}
 @media(max-width:600px){.row>*{min-width:0}#candidatePanel .grid{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-wrap:wrap}}
 
+ 
+/* Royal landing page, analog clock and live announcement ticker */
+.royal-hero{display:grid;grid-template-columns:minmax(0,1fr) 230px;align-items:center;gap:26px;min-height:245px;padding:30px;background:radial-gradient(circle at 85% 10%,#31558a 0,transparent 32%),linear-gradient(125deg,#071a38,#12396c 68%,#1c4c7c);border:1px solid #d7b45d;color:#fff;box-shadow:0 18px 42px #071a3826}
+.royal-hero h2{color:#f3d58c;font-size:clamp(24px,3.3vw,36px);margin:7px 0 9px}.royal-hero p{color:#e2eaf6;max-width:650px}.royal-kicker{color:#e2bd68;font-size:12px;letter-spacing:1px}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.hero-actions .secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff45}
+.clock-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}.analog-clock{width:174px;height:174px;border-radius:50%;position:relative;border:5px solid #d8b15c;background:radial-gradient(circle,#fff 0 63%,#f3ead3 64% 100%);box-shadow:0 0 0 6px #ffffff16,0 10px 25px #0005,inset 0 0 0 2px #8e6a27}.analog-clock:before{content:"AL-HUMAIRI";position:absolute;top:49px;left:0;right:0;text-align:center;font:bold 8px Arial;color:#8b6a2b;letter-spacing:1px}.clock-number{position:absolute;color:#142b4d;font:bold 14px Georgia}.n12{top:8px;left:calc(50% - 5px)}.n3{right:10px;top:calc(50% - 8px)}.n6{bottom:7px;left:calc(50% - 4px)}.n9{left:10px;top:calc(50% - 8px)}.clock-hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:9px;z-index:2}.hour-hand{height:43px;width:5px;background:#142b4d}.minute-hand{height:59px;width:3px;background:#b18a3d}.second-hand{height:66px;width:1.5px;background:#b43e37}.clock-pin{position:absolute;z-index:3;left:calc(50% - 5px);top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:#d4aa4e;border:2px solid #142b4d}.clock-digital{font:bold 18px Tahoma;color:#f3d58c;letter-spacing:1px}.clock-date{font-size:11px;color:#d9e4f3}
+.ticker-shell{display:flex;align-items:center;gap:0;overflow:hidden;background:#091d3b;border:1px solid #c9a34e;border-radius:13px;margin:0 0 22px;min-height:48px;box-shadow:0 7px 20px #071a3818}.ticker-label{flex:0 0 auto;background:linear-gradient(135deg,#d8b15c,#f1d68f);color:#152746;font-weight:bold;padding:12px 17px}.ticker-viewport{overflow:hidden;flex:1;min-width:0}.ticker-track{display:flex;align-items:center;gap:60px;width:max-content;white-space:nowrap;padding:11px 0;color:#f5e5bd;font-size:13px;animation:tickerScroll 32s linear infinite}.ticker-track:hover{animation-play-state:paused}.ticker-track span:before{content:"✦";color:#d8b15c;margin:0 14px}@keyframes tickerScroll{from{transform:translateX(-5%)}to{transform:translateX(100vw)}}.ticker-admin-card{margin:0 0 18px}.ticker-admin-card textarea{min-height:70px}
+@media(max-width:650px){.royal-hero{grid-template-columns:1fr;text-align:center;padding:22px}.clock-wrap{grid-row:1}.analog-clock{width:150px;height:150px}.hour-hand{height:36px}.minute-hand{height:51px}.second-hand{height:57px}.hero-actions{justify-content:center}.ticker-label{padding:11px 10px;font-size:12px}.ticker-track{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;white-space:normal;width:auto;flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
@@ -49,7 +58,11 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
  <nav><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="authBtn">دخول / حساب جديد</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="secondary hidden" id="logoutBtn">خروج</button></nav>
 </div></header>
 <main>
-<section class="hero"><h2>بوابتك المهنية نحو فرص أفضل</h2><p>توظيف طبي وإداري بإشراف الإدارة المركزية لمكتب الحميري، مع الحفاظ على خصوصية المرشحين وتنظيم التواصل عبر الإدارة.</p></section>
+<section class="hero royal-hero">
+ <div class="hero-copy"><span class="royal-kicker">منصة الحميري الدولية</span><h2>بوابتك المهنية نحو مستقبل أكثر تميزاً</h2><p>فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية وحماية خصوصية جميع الأطراف.</p><div class="hero-actions"><button id="heroJobsBtn">استكشف الوظائف</button><button class="secondary" id="heroRegisterBtn">انضم إلى المنصة</button></div></div>
+ <div class="clock-wrap" aria-label="ساعة تناظرية"><div class="analog-clock"><span class="clock-number n12">12</span><span class="clock-number n3">3</span><span class="clock-number n6">6</span><span class="clock-number n9">9</span><i class="clock-hand hour-hand" id="clockHour"></i><i class="clock-hand minute-hand" id="clockMinute"></i><i class="clock-hand second-hand" id="clockSecond"></i><b class="clock-pin"></b></div><div class="clock-digital" id="clockDigital">--:--:--</div><div class="clock-date" id="clockDate">—</div></div>
+</section>
+<section class="ticker-shell" aria-label="إعلانات المنصة"><span class="ticker-label">آخر الإعلانات</span><div class="ticker-viewport"><div id="tickerTrack" class="ticker-track"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div></div></section>
 <div id="message" class="notice hidden" role="status"></div>
 <div id="sessionDiagnostics" class="notice hidden" role="status" style="direction:ltr;text-align:left;white-space:pre-wrap"></div>
 <section id="authPanel" class="card hidden">
@@ -111,6 +124,11 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
 </section>
 <section id="agencyPanel" class="hidden"><div class="section-title"><h2>مساحة مكتب التوظيف الشريك</h2><span class="status">تحت إشراف الحميري</span></div><div class="card"><h3>حساب المكتب</h3><p>يخضع المكتب لإشراف الإدارة المركزية. لا يمكنه الاطلاع على بيانات المرشحين أو التواصل معهم مباشرة.</p><div id="agencyVerificationStatus" class="notice">جارٍ تحميل حالة المكتب…</div></div><div class="card" style="margin-top:16px"><h3>إرسال طلب نشر وظيفة</h3><p class="muted">يمكن للمكتب المعتمد إرسال تفاصيل الوظيفة للمراجعة. لا تُنشر تلقائياً؛ الإدارة المركزية تراجعها وتنشرها بعد الموافقة.</p><div class="grid"><div><label>المسمى الوظيفي *</label><input id="agencyJobTitle" maxlength="180"></div><div><label>التخصص</label><input id="agencyJobSpecialty"></div><div><label>الدولة</label><input id="agencyJobCountry" value="اليمن"></div><div><label>المدينة</label><input id="agencyJobCity"></div><div><label>نوع العمل</label><select id="agencyJobType"><option>دوام كامل</option><option>دوام جزئي</option><option>عقد</option><option>مناوبة</option></select></div><div><label>العملة</label><select id="agencyJobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option></select></div><div><label>الحد الأدنى للراتب</label><input id="agencyJobMin" type="number" min="0"></div><div><label>الحد الأعلى للراتب</label><input id="agencyJobMax" type="number" min="0"></div></div><label>وصف الوظيفة *</label><textarea id="agencyJobDescription" maxlength="6000"></textarea><label>المتطلبات</label><textarea id="agencyJobRequirements" maxlength="4000"></textarea><button id="submitAgencyJob">إرسال للإدارة للمراجعة</button><p id="agencyJobMessage" class="muted" aria-live="polite"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف المرسلة</h3><button class="secondary" id="refreshAgencyJobs">تحديث</button></div><div id="agencyJobHistory" class="muted">لا توجد بيانات محملة.</div></div><div class="card" style="margin-top:16px"><h3>مراسلة الإدارة المركزية</h3><p class="muted">هذه المراسلات خاصة بين مكتبك وإدارة الحميري فقط.</p><label>عنوان الرسالة</label><input id="partnerMessageSubject" maxlength="180"><label>تفاصيل الرسالة</label><textarea id="partnerMessageBody" maxlength="5000"></textarea><button id="sendPartnerMessage">إرسال للإدارة</button><p id="partnerMessageStatus" class="muted" aria-live="polite"></p><div class="section-title"><h3>مراسلات المكتب</h3><button class="secondary" id="refreshPartnerMessages">تحديث</button></div><div id="partnerMessages" class="muted">لا توجد مراسلات محملة.</div></div></section><section id="adminPanel" class="hidden">
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
+ <div class="card ticker-admin-card"><div class="section-title"><h3>إدارة الشريط المتحرك</h3><button class="secondary" id="refreshAnnouncements">تحديث القائمة</button></div>
+ <p class="muted">أضف تنبيهات وإعلانات تظهر للزوار. يمكنك تعديل النص أو حذفه أو إيقاف عرضه مؤقتاً.</p>
+ <label>نص الإعلان</label><textarea id="announcementText" maxlength="300" placeholder="مثال: نعلن عن استقبال طلبات الكوادر الطبية..."></textarea>
+ <div class="row"><div><label>ترتيب العرض</label><input id="announcementOrder" type="number" value="0"></div><div style="display:flex;align-items:end;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="announcementActive" type="checkbox" checked style="width:auto"> نشط ويظهر للزوار</label></div></div>
+ <div class="row"><button id="saveAnnouncementBtn">حفظ الإعلان</button><button class="secondary hidden" id="cancelAnnouncementEdit">إلغاء التعديل</button></div><div id="announcementAdminList" class="muted">جارٍ تحميل الإعلانات…</div></div>
  <div class="grid">
   <div class="card"><h3>إضافة وظيفة</h3>
    <label>المسمى الوظيفي</label><input id="jobTitle" placeholder="مثال: طبيب أسنان">
@@ -180,6 +198,39 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
   box.innerHTML=data.map(j=>`<article class="job"><h3>${esc(j.title)}</h3><div><span class="tag">${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="tag">${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="tag">${esc(j.employment_type||"")}</span></div><p>${esc(j.description)}</p>${j.requirements?`<p class="muted"><b>المتطلبات:</b> ${esc(j.requirements)}</p>`:""}<p class="muted">تاريخ النشر: ${date(j.published_at||j.created_at)}</p><button data-apply="${j.id}">التقديم على الوظيفة</button></article>`).join("");
   box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
  }
+
+ let editingAnnouncementId=null;
+ function updateRoyalClock(){
+  const now=new Date(),sec=now.getSeconds(),min=now.getMinutes(),hr=now.getHours();
+  $("clockSecond").style.transform="translateX(-50%) rotate("+(sec*6)+"deg)";
+  $("clockMinute").style.transform="translateX(-50%) rotate("+(min*6+sec*.1)+"deg)";
+  $("clockHour").style.transform="translateX(-50%) rotate("+((hr%12)*30+min*.5)+"deg)";
+  $("clockDigital").textContent=now.toLocaleTimeString("ar-YE",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+  $("clockDate").textContent=now.toLocaleDateString("ar-YE",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ }
+ async function loadAnnouncements(){
+  const {data,error}=await db.from("site_announcements").select("id,message,sort_order,is_active").order("sort_order",{ascending:true}).order("created_at",{ascending:false});
+  const track=$("tickerTrack");
+  if(error){track.innerHTML="<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>";if(isAdmin)$("announcementAdminList").textContent="تعذر تحميل الإعلانات: "+error.message;return;}
+  const active=(data||[]).filter(x=>x.is_active);
+  const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
+  track.innerHTML=messages+messages;
+  if(isAdmin)renderAnnouncementAdminList(data||[]);
+ }
+ function renderAnnouncementAdminList(rows){
+  const box=$("announcementAdminList");
+  if(!rows.length){box.textContent="لا توجد إعلانات محفوظة حتى الآن.";return;}
+  box.innerHTML=rows.map(x=>'<article class="job" style="margin-top:9px"><div class="row"><div><b>'+esc(x.message)+'</b><div class="muted">الترتيب: '+x.sort_order+' — '+(x.is_active?"ظاهر للزوار":"متوقف")+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" data-edit-announcement="'+x.id+'">تعديل</button><button class="secondary" data-toggle-announcement="'+x.id+'">'+(x.is_active?"إيقاف":"تفعيل")+'</button><button class="danger" data-delete-announcement="'+x.id+'">حذف</button></div></div></article>').join("");
+  box.querySelectorAll("[data-edit-announcement]").forEach(b=>b.onclick=()=>editAnnouncement(b.dataset.editAnnouncement,rows));
+  box.querySelectorAll("[data-toggle-announcement]").forEach(b=>b.onclick=()=>toggleAnnouncement(b.dataset.toggleAnnouncement,rows));
+  box.querySelectorAll("[data-delete-announcement]").forEach(b=>b.onclick=()=>deleteAnnouncement(b.dataset.deleteAnnouncement));
+ }
+ function editAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;editingAnnouncementId=id;$("announcementText").value=x.message;$("announcementOrder").value=x.sort_order;$("announcementActive").checked=x.is_active;$("saveAnnouncementBtn").textContent="حفظ التعديلات";$("cancelAnnouncementEdit").classList.remove("hidden");$("announcementText").scrollIntoView({behavior:"smooth",block:"center"});}
+ function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementText").value="";$("announcementOrder").value="0";$("announcementActive").checked=true;$("saveAnnouncementBtn").textContent="حفظ الإعلان";$("cancelAnnouncementEdit").classList.add("hidden");}
+ async function saveAnnouncement(){const message=$("announcementText").value.trim();if(message.length<2){msg("اكتب نص الإعلان أولاً.","error");return;}const payload={message,sort_order:Number($("announcementOrder").value)||0,is_active:$("announcementActive").checked,created_by:currentUser.id,updated_at:new Date().toISOString()};const query=editingAnnouncementId?db.from("site_announcements").update(payload).eq("id",editingAnnouncementId):db.from("site_announcements").insert(payload);const {error}=await query;if(error){msg("تعذر حفظ الإعلان: "+error.message,"error");return;}resetAnnouncementForm();msg("تم حفظ الإعلان وتحديث الشريط.","success");await loadAnnouncements();}
+ async function toggleAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;const {error}=await db.from("site_announcements").update({is_active:!x.is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تغيير حالة الإعلان: "+error.message,"error");return;}await loadAnnouncements();}
+ async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
+
  async function refreshSession(){
   const sessionResult=await db.auth.getSession();
   const sessionError=sessionResult.error;
@@ -456,6 +507,11 @@ async function adminInbox(){
   if(error){$("adminInbox").textContent="تعذر تحميل الرسائل.";return;}
   $("adminInbox").innerHTML=data?.length?`<table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>${data.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.message)}</td><td>${esc(m.sender_type)}</td><td>${esc(m.status)}</td></tr>`).join("")}</table>`:"لا توجد رسائل.";
  }
+ $("heroJobsBtn").onclick=()=> $("jobsSection").scrollIntoView({behavior:"smooth"});
+ $("heroRegisterBtn").onclick=()=>{show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth"});};
+ $("saveAnnouncementBtn").onclick=saveAnnouncement;
+ $("cancelAnnouncementEdit").onclick=resetAnnouncementForm;
+ $("refreshAnnouncements").onclick=loadAnnouncements;
  $("authBtn").onclick=()=>show("authPanel");
  $("saveProfileBtn").onclick=saveProfile;
  $("cameraPhotoBtn").onclick=()=>$("cameraPhotoInput").click();
@@ -488,6 +544,7 @@ async function adminInbox(){
   bootDiagnostic.className="notice error";
   bootDiagnostic.textContent="تعذر إكمال فحص الجلسة: "+(reason?.message||String(reason||"خطأ غير معروف"));
  });
+ updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
  refreshSession().catch(error=>{
   bootDiagnostic.className="notice error";
   bootDiagnostic.textContent="تعذر فحص جلسة الدخول: "+(error?.message||"خطأ غير معروف");
