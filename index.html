@@ -345,7 +345,7 @@ header{position:relative;z-index:20;background:linear-gradient(115deg,#081b3b,#1
 .brand .sub{font-size:13px;opacity:.9}
 nav{align-items:center;gap:8px}
 .site-tools{display:flex;align-items:center;gap:7px;margin-inline-end:4px}
-.utility-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 12px;border:1px solid #ffffff50;border-radius:12px;background:#ffffff16;color:#fff;font:700 13px inherit;white-space:nowrap}
+.utility-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 12px;border:1px solid #ffffff50;border-radius:12px;background:#ffffff16;color:#fff;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap}
 .utility-btn:hover{background:#ffffff28}
 main{max-width:1320px;padding-inline:clamp(12px,2.4vw,30px);margin:26px auto 42px}
 .royal-hero{border-radius:26px;padding:clamp(22px,4vw,48px);min-height:290px;box-shadow:0 22px 55px #071a3824}
@@ -379,7 +379,7 @@ main{max-width:1320px;padding-inline:clamp(12px,2.4vw,30px);margin:26px auto 42p
 button,.btn{border-radius:12px;font-weight:700}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d8b15c88;outline-offset:2px}
 footer{padding:30px 16px}
-body[data-theme="dark"]{--page-bg:#0b1424;--surface:#121f33;--surface-soft:#17263c;--text-main:#e8edf6;--text-muted:#a9b7ca;--border-soft:#293b55;--navy:#f0d48f;--bg:#0b1424;--card:#121f33;--ink:#e8edf6;--muted:#a9b7ca;--line:#293b55;background:radial-gradient(ellipse at 90% 0%,#1b3152 0,transparent 38%),#0b1424;color:#e8edf6}
+html[lang="en"] body{font-family:"Inter","Segoe UI",Arial,sans-serif;direction:ltr}\nbody[data-theme="dark"]{--page-bg:#0b1424;--surface:#121f33;--surface-soft:#17263c;--text-main:#e8edf6;--text-muted:#a9b7ca;--border-soft:#293b55;--navy:#f0d48f;--bg:#0b1424;--card:#121f33;--ink:#e8edf6;--muted:#a9b7ca;--line:#293b55;background:radial-gradient(ellipse at 90% 0%,#1b3152 0,transparent 38%),#0b1424;color:#e8edf6}
 body[data-theme="dark"] header{background:linear-gradient(115deg,#050b16,#101e34 72%,#182b46)}
 body[data-theme="dark"] .home-services,body[data-theme="dark"] .home-process,body[data-theme="dark"] .card,body[data-theme="dark"] .service-card,body[data-theme="dark"] .job{background:linear-gradient(150deg,#142238,#101b2d);color:#e8edf6;border-color:#30435d}
 body[data-theme="dark"] .service-card h3,body[data-theme="dark"] .home-section-heading h2,body[data-theme="dark"] .process-copy h2,body[data-theme="dark"] .card h3,body[data-theme="dark"] .job h3{color:#f0d48f}
@@ -1335,6 +1335,47 @@ async function adminInbox(){
   const trust=document.querySelectorAll(".hero-trust span");
   const trustText=en?["Privacy Protected","Central Administration","Yemen & Gulf Opportunities"]:["خصوصية محفوظة","إدارة مركزية","فرص اليمن والخليج"];
   trust.forEach((n,i)=>{if(trustText[i])n.textContent=trustText[i];});
+  const serviceHeadings=[...document.querySelectorAll(".service-card h3")];
+  const serviceDescriptions=[...document.querySelectorAll(".service-card p")];
+  const serviceButtons=[...document.querySelectorAll(".service-card .service-link")];
+  const processPoints=[...document.querySelectorAll(".process-points>div")];
+  const reviewTitle=document.querySelector("#reviewsSection .section-title h2");
+  const reviewRefresh=el("refreshReviewsBtn");
+  const reviewIntro=document.querySelector("#reviewsSection>p");
+  const reviewFormTitle=document.querySelector("#reviewForm h3");
+  if(en){
+   const sh=["Medical Professionals","Healthcare Facilities","Recruitment Agencies"];
+   const sd=["Professional accounts for doctors, nurses, technicians and administrators.","For hospitals, medical centers and clinics to register and submit staffing needs.","For agencies seeking partnership and submitting vacancies for approval."];
+   const sb=["Candidate Sign in / Register →","Facility Sign in / Register →","Agency Sign in / Register →"];
+   serviceHeadings.forEach((n,i)=>n.textContent=sh[i]||n.textContent);serviceDescriptions.forEach((n,i)=>n.textContent=sd[i]||n.textContent);serviceButtons.forEach((n,i)=>n.textContent=sb[i]||n.textContent);
+   const eyebrow=document.querySelector(".home-section-heading .section-eyebrow");if(eyebrow)eyebrow.textContent="Platform Services";
+   const serviceIntro=document.querySelector(".home-section-heading>p");if(serviceIntro)serviceIntro.textContent="Clear pathways for professionals, healthcare facilities and partner agencies.";
+   const processEyebrow=document.querySelector(".process-copy .section-eyebrow");if(processEyebrow)processEyebrow.textContent="Trusted Talent • Organized Opportunities";
+   const processIntro=document.querySelector(".process-copy>p");if(processIntro)processIntro.textContent="Al-Humairi operates as a central link between professionals, facilities and partner recruitment agencies. Requests and correspondence are managed by the platform administration; parties do not bypass the approved process.";
+   const steps=[["Create a Profile or Request","Submit your information to the platform administration for review."],["Review and Matching","Qualifications and staffing needs are reviewed and suitable candidates are coordinated."],["Central Follow-up","Updates and responses are managed through official platform channels."]];
+   processPoints.forEach((n,i)=>{const strong=n.querySelector("strong"),small=n.querySelector("small");if(strong)strong.textContent=steps[i]?.[0]||strong.textContent;if(small)small.textContent=steps[i]?.[1]||small.textContent;});
+   const privacy=document.querySelector(".process-privacy");if(privacy){const h=privacy.querySelector("h3"),p=privacy.querySelector("p"),foot=privacy.querySelector(".privacy-foot");if(h)h.textContent="Your Privacy Comes First";if(p)p.textContent="Direct contact details are not exposed to other parties during the initial application stage. Information sharing and nominations follow platform procedures and the data owner's consent where required.";if(foot)foot.textContent="Al-Humairi • Central Administration • Confidential Mediation";}
+   if(reviewTitle)reviewTitle.textContent="Member Reviews & Feedback";if(reviewRefresh)reviewRefresh.textContent="Refresh Reviews";
+   if(reviewIntro)reviewIntro.textContent="Feedback from professionals, healthcare facilities and partner agencies. Published reviews are visible to everyone and moderated by the central administration.";
+   if(reviewFormTitle)reviewFormTitle.textContent="Share Your Review";
+  }else{
+   const sh=["قسم الكوادر الطبية","قسم المنشآت الطبية","قسم مكاتب التوظيف"];
+   const sd=["حساب مهني خاص بالأطباء والممرضين والفنيين والإداريين.","للمستشفيات والمراكز والعيادات لتسجيل المنشأة وإرسال احتياجات التوظيف.","للمكاتب الراغبة في الشراكة وإرسال الوظائف بعد اعتماد الإدارة."];
+   const sb=["دخول / إنشاء حساب الكادر ←","دخول / تسجيل منشأة ←","دخول / تسجيل مكتب ←"];
+   serviceHeadings.forEach((n,i)=>n.textContent=sh[i]||n.textContent);serviceDescriptions.forEach((n,i)=>n.textContent=sd[i]||n.textContent);serviceButtons.forEach((n,i)=>n.textContent=sb[i]||n.textContent);
+   const eyebrow=document.querySelector(".home-section-heading .section-eyebrow");if(eyebrow)eyebrow.textContent="خدمات المنصة";
+   const serviceIntro=document.querySelector(".home-section-heading>p");if(serviceIntro)serviceIntro.textContent="مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.";
+   const processEyebrow=document.querySelector(".process-copy .section-eyebrow");if(processEyebrow)processEyebrow.textContent="كفاءات موثوقة • فرص منظمة";
+   const processIntro=document.querySelector(".process-copy>p");if(processIntro)processIntro.textContent="تعمل منصة الحميري كحلقة وصل مركزية بين الكفاءات والمنشآت ومكاتب التوظيف الشريكة. تُدار الطلبات والمراسلات من خلال إدارة المنصة، ولا يتم فتح التواصل المباشر بين الأطراف خارج آلية العمل المعتمدة.";
+   const steps=[["إنشاء الملف أو الطلب","تُرسل البيانات إلى إدارة المنصة للمراجعة."],["مراجعة ومطابقة","تُراجع المؤهلات والاحتياجات وتُنسق الترشيحات."],["متابعة مركزية","تُدار التحديثات والردود عبر قنوات المنصة."]];
+   processPoints.forEach((n,i)=>{const strong=n.querySelector("strong"),small=n.querySelector("small");if(strong)strong.textContent=steps[i]?.[0]||strong.textContent;if(small)small.textContent=steps[i]?.[1]||small.textContent;});
+   const privacy=document.querySelector(".process-privacy");if(privacy){const h=privacy.querySelector("h3"),p=privacy.querySelector("p"),foot=privacy.querySelector(".privacy-foot");if(h)h.textContent="خصوصيتك أولوية";if(p)p.textContent="لا تُعرض بيانات الاتصال المباشر للأطراف الأخرى في مرحلة التقديم الأولية. وتُدار مشاركة المعلومات والترشيحات وفق إجراءات المنصة وموافقة صاحب البيانات عند الحاجة.";if(foot)foot.textContent="الحميري • إدارة مركزية • وساطة منظمة";}
+   if(reviewTitle)reviewTitle.textContent="تقييمات وآراء أعضاء المنصة";if(reviewRefresh)reviewRefresh.textContent="تحديث التقييمات";
+   if(reviewIntro)reviewIntro.textContent="آراء الكوادر الطبية والمنشآت ومكاتب التوظيف الشريكة. التقييمات المنشورة ظاهرة للجميع وتخضع لإشراف الإدارة المركزية.";
+   if(reviewFormTitle)reviewFormTitle.textContent="شاركنا تقييمك";
+  }
+  const clockHeading=document.querySelector(".clock-card-heading span:last-child");if(clockHeading)clockHeading.textContent=en?"Local Time":"التوقيت المحلي";
+  const clockCity=document.querySelector(".clock-city");if(clockCity)clockCity.innerHTML=en?"Sana'a, Yemen <span>•</span> Asia/Aden (UTC+3)":"صنعاء، اليمن <span>•</span> Asia/Aden (UTC+3)";
   const tickerLabel=document.querySelector(".ticker-label");if(tickerLabel)tickerLabel.textContent=en?"Latest Updates":"آخر الإعلانات";
   langBtn.textContent=en?"عربي":"EN";langBtn.setAttribute("aria-label",en?"التبديل إلى العربية":"Switch to Arabic");
  }
