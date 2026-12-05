@@ -1125,9 +1125,18 @@ async function adminOrganizations(){
   if(button)button.disabled=true;
   const statusLabels={submitted:"وصل حديثاً",under_review:"قيد المراجعة",shortlisted:"مرشح مبدئياً",rejected:"مرفوض",withdrawn:"منسحب",hired:"تم التوظيف"};
   try{
-   const {data}=await adminRest("applications?select=id,status,submitted_at,jobs(title)&order=submitted_at.desc");
+   const {data}=await adminRest("applications?select=id,status,submitted_at,cv_object_path,jobs(title)&order=submitted_at.desc");
    if(!data?.length){box.textContent="لا توجد طلبات تقديم حتى الآن. ستظهر الطلبات هنا بعد أن يتقدم أحد المرشحين إلى وظيفة منشورة.";return;}
-   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>حالة الطلب</th><th>تاريخ التقديم</th><th>الإجراء</th></tr>'+data.map(a=>'<tr><td>'+esc(a.jobs?.title||"—")+'</td><td>'+esc(a.id.slice(0,8))+'</td><td><select data-appstatus="'+a.id+'"><option value="submitted" '+(a.status==="submitted"?"selected":"")+'>وصل حديثاً</option><option value="under_review" '+(a.status==="under_review"?"selected":"")+'>قيد المراجعة</option><option value="shortlisted" '+(a.status==="shortlisted"?"selected":"")+'>مرشح مبدئياً</option><option value="rejected" '+(a.status==="rejected"?"selected":"")+'>مرفوض</option><option value="withdrawn" '+(a.status==="withdrawn"?"selected":"")+'>منسحب</option><option value="hired" '+(a.status==="hired"?"selected":"")+'>تم التوظيف</option></select><div class="muted">'+esc(statusLabels[a.status]||a.status||"—")+'</div></td><td>'+date(a.submitted_at)+'</td><td><button data-saveapp="'+a.id+'">حفظ الحالة</button></td></tr>').join("")+'</table></div><p class="muted">تظهر هنا بيانات متابعة الطلب فقط؛ ولا تُعرض بيانات اتصال المرشح للمنشآت أو المكاتب الشريكة.</p>';
+   const rows=await Promise.all(data.map(async a=>{
+    let cvLink="";
+    if(a.cv_object_path){
+     const signed=await db.storage.from("candidate-cvs").createSignedUrl(a.cv_object_path,300);
+     if(!signed.error&&signed.data?.signedUrl)cvLink=signed.data.signedUrl;
+    }
+    const cvCell=cvLink?'<a class="btn" href="'+esc(cvLink)+'" target="_blank" rel="noopener">فتح / تنزيل السيرة</a>':'<span class="muted">'+(a.cv_object_path?"تعذر إنشاء رابط آمن":"لم تُرفق سيرة")+'</span>';
+    return '<tr><td>'+esc(a.jobs?.title||"—")+'</td><td>'+esc(a.id.slice(0,8))+'</td><td>'+cvCell+'<div class="muted">رابط خاص مؤقت: خمس دقائق</div></td><td><select data-appstatus="'+a.id+'"><option value="submitted" '+(a.status==="submitted"?"selected":"")+'>وصل حديثاً</option><option value="under_review" '+(a.status==="under_review"?"selected":"")+'>قيد المراجعة</option><option value="shortlisted" '+(a.status==="shortlisted"?"selected":"")+'>مرشح مبدئياً</option><option value="rejected" '+(a.status==="rejected"?"selected":"")+'>مرفوض</option><option value="withdrawn" '+(a.status==="withdrawn"?"selected":"")+'>منسحب</option><option value="hired" '+(a.status==="hired"?"selected":"")+'>تم التوظيف</option></select><div class="muted">'+esc(statusLabels[a.status]||a.status||"—")+'</div></td><td>'+date(a.submitted_at)+'</td><td><button data-saveapp="'+a.id+'">حفظ الحالة</button></td></tr>';
+   }));
+   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>السيرة الذاتية</th><th>حالة الطلب</th><th>تاريخ التقديم</th><th>الإجراء</th></tr>'+rows.join("")+'</table></div><p class="muted">السير الذاتية لا تظهر إلا للإدارة المركزية عبر روابط خاصة مؤقتة. لا تُعرض بيانات اتصال المرشح للمنشآت أو المكاتب الشريكة.</p>';
    box.querySelectorAll("[data-saveapp]").forEach(b=>b.onclick=async()=>{
     const id=b.dataset.saveapp,select=box.querySelector('[data-appstatus="'+id+'"]'),status=select?.value;
     if(!status)return;
