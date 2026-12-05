@@ -748,7 +748,7 @@ async function deleteAnnouncement(id){
   show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin);
   if(isAdmin)loadAnnouncements();
   if(currentUser&&!isAdmin&&!isAgency){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
-  if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin){adminStats();adminJobs();}
+  if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin){adminStats();adminJobs();adminContactDirectory();}
  }
  function fillProfileForm(){
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
