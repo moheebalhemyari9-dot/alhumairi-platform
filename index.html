@@ -642,7 +642,7 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
  let candidateNotificationChannel=null,candidateNotificationUserId=null;
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
+ function msg(text, kind="notice"){ const box=$("message"); box.className="notice "+kind; box.textContent=text; box.style.position="fixed"; box.style.top="calc(12px + env(safe-area-inset-top,0px))"; box.style.left="50%"; box.style.transform="translateX(-50%)"; box.style.width="min(92vw,560px)"; box.style.maxHeight="30vh"; box.style.overflowY="auto"; box.style.zIndex="3000"; box.style.boxShadow="0 8px 28px #071a3840"; box.style.margin="0"; box.style.pointerEvents="none"; box.classList.remove("hidden"); }
  function clearMsg(){ $("message").classList.add("hidden"); }
  function show(id,on=true){ $(id).classList.toggle("hidden",!on); }
  const authNavButton=document.getElementById("authBtn");
