@@ -536,8 +536,30 @@ body.admin-route #adminGateNotice{display:block!important}
  let currentUser = null, currentSession = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null;
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function msg(text, kind="notice"){ $("message").className="notice "+kind; $("message").textContent=text; $("message").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
- function clearMsg(){ $("message").classList.add("hidden"); }
+ let lastNoticeAnchor=null;
+ document.addEventListener("click",event=>{const el=event.target.closest("button,input,select,textarea");if(el)lastNoticeAnchor=el;},true);
+ document.addEventListener("change",event=>{const el=event.target.closest("input,select,textarea");if(el)lastNoticeAnchor=el;},true);
+ document.addEventListener("submit",event=>{const el=event.submitter||event.target.querySelector('button[type="submit"],button:not([type])');if(el)lastNoticeAnchor=el;},true);
+ function msg(text, kind="notice"){
+  const box=$("message");
+  box.className="notice "+kind;
+  box.textContent=text;
+  box.removeAttribute("style");
+  box.style.position="static";
+  box.style.display="block";
+  box.style.width="100%";
+  box.style.maxWidth="100%";
+  box.style.margin="8px 0";
+  box.style.pointerEvents="auto";
+  const anchor=lastNoticeAnchor||((document.activeElement&&document.activeElement!==document.body)?document.activeElement:null);
+  if(anchor&&anchor.id!=="message"&&anchor.isConnected){
+   const control=anchor.closest("button,input,select,textarea")||anchor;
+   const host=control.matches("input,select,textarea")?(control.parentElement||control):control;
+   host.insertAdjacentElement("afterend",box);
+  }
+  box.classList.remove("hidden");
+ }
+ function clearMsg(){ $("message").classList.add("hidden"); lastNoticeAnchor=null; }
  function show(id,on=true){ $(id).classList.toggle("hidden",!on); }
  const authNavButton=document.getElementById("authBtn");
  if(authNavButton) authNavButton.addEventListener("click",()=>{const panel=document.getElementById("authPanel");if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}});
