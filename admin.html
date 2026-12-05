@@ -488,6 +488,11 @@ body.admin-route #adminGateNotice{display:block!important}
   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
   <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><div class="row"><button class="secondary" id="adminUsersBtn">تحديث</button><button id="createTestAccountsBtn" type="button">إنشاء حسابات الاختبار الثلاثة</button></div></div><p class="muted">إنشاء كادر طبي ومنشأة طبية ومكتب توظيف تجريبي، وتبقى جميعها بانتظار موافقة الإدارة.</p><div id="testAccountsResult" class="notice hidden" aria-live="polite"></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
+ <div class="card" style="margin-top:16px;border:1px solid #d7b45f">
+  <div class="section-title"><h3>دليل بيانات التواصل — للإدارة المركزية فقط</h3><button class="secondary" id="adminContactDirectoryBtn">تحديث بيانات التواصل</button></div>
+  <p class="muted">بيانات سرية تظهر للمدير المخوّل فقط. لا تظهر في الصفحة الرئيسية أو بطاقات الكادر أو حسابات المكاتب والمنشآت الأخرى.</p>
+  <div id="adminContactDirectory" class="muted">اضغط تحديث لعرض بيانات المسجلين.</div>
+ </div>
  <div class="card royal-member-rating-admin" style="margin-top:16px"><div class="section-title"><h3>التقييم المهني من الإدارة المركزية</h3><button class="secondary" id="adminMemberRatingsBtn">تحديث الكوادر والمكاتب والمنشآت</button></div><p class="muted">تقييم داخلي مهني تمنحه إدارة الحميري للحسابات المعتمدة. يمكن نشر درجة النجوم على بطاقة الكادر، ولا تُعرض الملاحظات الإدارية الخاصة للعامة.</p><div id="adminMemberRatings" class="muted">اضغط تحديث لعرض الأعضاء وتقييمهم.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات تسجيل المنشآت الطبية</h3><button class="secondary" id="adminFacilityRequestsBtn">تحديث الطلبات</button></div><p class="muted">لا يُفعّل حساب المنشأة إلا بعد مراجعة الإدارة المركزية واعتماده.</p><div id="adminFacilityRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف واحتياجات الكوادر من المنشآت</h3><button class="secondary" id="adminFacilityStaffingBtn">تحديث الطلبات</button></div><p class="muted">جميع الطلبات تظهر للإدارة فقط، ولا تُنشر الوظائف أو تُكشف هويات المرشحين تلقائياً.</p><div id="adminFacilityStaffing" class="muted">اضغط تحديث لعرض الطلبات.</div></div>
@@ -912,6 +917,24 @@ async function deleteAnnouncement(id){
    }));
    box.innerHTML=cards.join("");
   }catch(error){box.textContent="تعذر تحميل السير الذاتية: "+(error.message||"خطأ غير معروف");console.error("adminCandidateCvs:",error);}
+  finally{if(button)button.disabled=false;}
+ }
+ async function adminContactDirectory(){
+  const box=$("adminContactDirectory"),button=$("adminContactDirectoryBtn");
+  if(!box)return;
+  box.textContent="جارٍ تحميل بيانات التواصل السرية…";if(button)button.disabled=true;
+  try{
+   const {data}=await adminRest("rpc/admin_list_registered_accounts",{method:"POST",body:{}});
+   const rows=Array.isArray(data)?data:[];
+   if(!rows.length){box.textContent="لا توجد حسابات مسجلة حتى الآن.";return;}
+   const roleNames={candidate:"كادر",agency:"مكتب توظيف",facility:"منشأة طبية"};
+   box.innerHTML='<div class="candidate-card-grid">'+rows.map(p=>{
+    const email=p.email||"",phone=p.phone||"";
+    const emailLink=email?'<a href="mailto:'+encodeURIComponent(email)+'">'+esc(email)+'</a>':"غير مسجل";
+    const phoneLink=phone?'<a href="tel:'+encodeURIComponent(phone)+'">'+esc(phone)+'</a>':"غير مسجل";
+    return '<article class="candidate-professional-card"><span class="job-chip">'+esc(roleNames[p.role]||p.role||"حساب")+'</span><h3>'+esc(p.full_name||"اسم غير مكتمل")+'</h3><p><strong>البريد:</strong> '+emailLink+'</p><p><strong>الهاتف:</strong> '+phoneLink+'</p><p class="muted">الحالة: '+esc(p.account_status||"—")+'</p><p class="muted">الموقع: '+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+'</p><p class="muted">تاريخ التسجيل: '+date(p.created_at)+'</p></article>';
+   }).join("")+'</div>';
+  }catch(e){box.textContent="تعذر تحميل بيانات التواصل: "+(e.message||"خطأ غير معروف");}
   finally{if(button)button.disabled=false;}
  }
  async function adminUsers(){
@@ -1453,6 +1476,7 @@ async function adminInbox(){
  };
 
  $("adminUsersBtn").onclick=adminUsers;
+ $("adminContactDirectoryBtn").onclick=adminContactDirectory;
  $("adminCandidateCvsBtn").onclick=adminCandidateCvs;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
