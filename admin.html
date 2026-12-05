@@ -248,6 +248,13 @@ header nav button{white-space:nowrap}
 .candidate-professional-card details{margin-top:10px}
 .candidate-professional-card summary{cursor:pointer;color:#23456c;font-weight:700}
 .job-detail-block{padding:13px;background:#f5f8fc;border-radius:12px;margin:10px 0;line-height:1.9;white-space:pre-wrap}
+
+/* Fixed direct contact with Al-Humairi central administration */
+.platform-contact-float{position:fixed;z-index:1200;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.platform-contact-float a{display:flex;align-items:center;justify-content:center;gap:8px;min-width:154px;padding:12px 16px;border-radius:999px;text-decoration:none;font-weight:800;font-size:14px;box-shadow:0 7px 22px #071a3840;border:1px solid #ffffff70}
+.platform-contact-float .contact-wa{background:#168b55;color:#fff}
+.platform-contact-float .contact-email{background:linear-gradient(135deg,#f4dfaa,#d5ad59);color:#172b4b}
+@media(max-width:480px){.platform-contact-float{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.platform-contact-float a{min-width:132px;padding:10px 13px;font-size:13px}}
 </style>
 
 <style id="admin-route-lock">
@@ -497,6 +504,11 @@ body.admin-route #adminGateNotice{display:block!important}
 </section>
 <section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع الإدارة</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><p dir="ltr">772689391 — 736313495</p><p class="muted">لا تتواصل الجهات والمرشحون مباشرة عبر هذه الواجهة؛ تتم متابعة الطلبات من خلال الإدارة المركزية.</p></section>
 </main>
+
+<div class="platform-contact-float" aria-label="التواصل مع إدارة منصة الحميري">
+ <a class="contact-wa" href="https://wa.me/967772689391?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%B1%D9%8A" target="_blank" rel="noopener noreferrer" aria-label="تواصل مع الإدارة عبر واتساب">◉ واتساب الإدارة</a>
+ <a class="contact-email" href="mailto:moheebalhemyari9@gmail.com?subject=%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%B1%D9%8A" aria-label="تواصل مع الإدارة عبر البريد الإلكتروني">✉ البريد الإلكتروني</a>
+</div>
 <footer>© منصة الحميري الدولية للتوظيف الطبي والإداري</footer>
 <script>
 (() => {
