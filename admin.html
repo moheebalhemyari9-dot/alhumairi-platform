@@ -469,7 +469,7 @@ body.admin-route #adminGateNotice{display:block!important}
  </div>
  <div class="grid" style="margin-top:16px">
   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
-  <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><button class="secondary" id="adminUsersBtn">تحديث</button></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
+  <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><div class="row"><button class="secondary" id="adminUsersBtn">تحديث</button><button id="createTestAccountsBtn" type="button">إنشاء حسابات الاختبار الثلاثة</button></div></div><p class="muted">إنشاء كادر طبي ومنشأة طبية ومكتب توظيف تجريبي، وتبقى جميعها بانتظار موافقة الإدارة.</p><div id="testAccountsResult" class="notice hidden" aria-live="polite"></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات تسجيل المنشآت الطبية</h3><button class="secondary" id="adminFacilityRequestsBtn">تحديث الطلبات</button></div><p class="muted">لا يُفعّل حساب المنشأة إلا بعد مراجعة الإدارة المركزية واعتماده.</p><div id="adminFacilityRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div>
@@ -1350,6 +1350,24 @@ async function adminInbox(){
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("adminReviewsBtn").onclick=adminReviews;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;$("refreshCandidateAdminThreads").onclick=loadAdminCandidateThreads;
  $("runSmartMatching").onclick=runSmartMatching;$("refreshBlindReferrals").onclick=loadBlindReferrals;
+ 
+ $("createTestAccountsBtn").onclick=async()=>{
+  const button=$("createTestAccountsBtn"),box=$("testAccountsResult");
+  if(!currentUser||!isAdmin){msg("يجب تسجيل الدخول بحساب المدير أولاً.","error");return;}
+  if(!confirm("إنشاء 3 حسابات اختبار على بريدك، بحالة انتظار الموافقة؟ ستظهر كلمات المرور المؤقتة مرة واحدة فقط."))return;
+  button.disabled=true;button.textContent="جارٍ إنشاء الحسابات…";box.className="notice";box.textContent="جارٍ إنشاء حسابات الاختبار بأمان…";box.classList.remove("hidden");
+  try{
+   const {data,error}=await db.functions.invoke("admin-create-test-accounts",{body:{}});
+   if(error||!data?.success)throw new Error(data?.error||error?.message||"تعذر إنشاء الحسابات.");
+   const lines=(data.created||[]).map(x=>x.status==="created"?
+    "تم الإنشاء — "+x.type+"\nالبريد: "+x.email+"\nكلمة المرور المؤقتة: "+x.password+"\n":
+    "موجود مسبقاً — "+x.type+"\nالبريد: "+x.email+"\nلم تتغير كلمة المرور.\n").join("\n");
+   box.className="notice success";box.textContent=data.message+"\n\n"+lines+"\nاحتفظ بكلمات المرور الآن؛ لن تُعرض مرة أخرى.";
+   await adminUsers();await adminFacilityRequests();await adminPartnerRequests();
+  }catch(error){box.className="notice error";box.textContent="تعذر إنشاء حسابات الاختبار: "+error.message;}
+  finally{button.disabled=false;button.textContent="إنشاء حسابات الاختبار الثلاثة";}
+ };
+
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
