@@ -282,6 +282,22 @@ header nav button{white-space:nowrap}
 .platform-contact-float .contact-wa{background:#168b55;color:#fff}
 .platform-contact-float .contact-email{background:linear-gradient(135deg,#f4dfaa,#d5ad59);color:#172b4b}
 @media(max-width:480px){.platform-contact-float{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.platform-contact-float a{min-width:132px;padding:10px 13px;font-size:13px}}
+
+/* Royal candidate cards with privacy-first view and trust indicators */
+.candidate-professional-card.royal-candidate-card{position:relative;overflow:hidden;border:1px solid #d9bd79;border-radius:22px;padding:20px;background:radial-gradient(circle at 100% 0,#fff6dc 0,transparent 38%),linear-gradient(150deg,#fff 0%,#f8faff 72%,#f4f0e5 100%);box-shadow:0 14px 34px #102b5512,inset 0 1px #fff;transition:transform .22s ease,box-shadow .22s ease}
+.candidate-professional-card.royal-candidate-card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#8b682c,#f4dc98,#b58b3d,#f4dc98)}
+.candidate-professional-card.royal-candidate-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px #102b5520}
+.candidate-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.candidate-seal{font-size:11px;font-weight:900;color:#99732f;border:1px solid #dfc783;border-radius:30px;padding:5px 10px;background:#fffaf0}
+.candidate-professional-card.royal-candidate-card h3{font-size:21px;color:#10294d;margin:13px 0 5px}
+.candidate-card-rating-row{margin:12px 0 5px;min-height:30px}
+.candidate-rating{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:30px;background:#fff4d7;border:1px solid #e6cf91;color:#77551d;font-size:12px;font-weight:800}
+.candidate-rating>span{font-size:17px;color:#c18d2d}
+.candidate-rating.pending{background:#eef2f7;border-color:#dce3ec;color:#64748b}
+.candidate-views{display:inline-flex;align-items:center;gap:5px;color:#51647d;font-size:12px;font-weight:800}
+.candidate-views span{font-size:18px;color:#a98236}
+.candidate-privacy-note{margin-top:12px;padding:8px 10px;text-align:center;border-radius:10px;background:#102b50;color:#f2d894;font-size:12px;font-weight:700}
+@media(max-width:600px){.candidate-professional-card.royal-candidate-card{padding:16px;border-radius:18px}.candidate-professional-card.royal-candidate-card h3{font-size:19px}}
 </style>
 <style id="royal-clock-ticker-fix">
 .clock-card{background:radial-gradient(circle at 50% 0%,#173d69 0%,#0a2344 48%,#06162e 100%);border:1px solid #d9b96f;box-shadow:inset 0 1px #ffffff25,0 18px 38px #020d20a8}
@@ -850,11 +866,17 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
    if(error)throw error;
    const rows=data||[];
    if(!rows.length){box.innerHTML='<div class="card muted">لا توجد بطاقات كادر معتمدة للعرض حالياً. ستظهر البطاقات بعد اعتماد حسابات الكادر من الإدارة.</div>';return;}
-   box.innerHTML=rows.map(p=>{
+   let viewerKey="";
+   try{viewerKey=localStorage.getItem("alhumairi-card-viewer-key")||"";if(!viewerKey){viewerKey=(crypto.randomUUID?crypto.randomUUID():("v-"+Date.now()+"-"+Math.random().toString(36).slice(2)));localStorage.setItem("alhumairi-card-viewer-key",viewerKey);}}catch(e){viewerKey="session-"+Date.now()+"-"+Math.random().toString(36).slice(2);}
+   const cards=await Promise.all(rows.map(async p=>{
+    let views=Number(p.views_count||0);
+    try{const tracked=await db.rpc("record_candidate_card_view",{p_profile_id:p.profile_id,p_viewer_key:viewerKey});if(!tracked.error&&tracked.data!==null)views=Number(tracked.data)||views;}catch(e){console.warn("candidate view tracking unavailable",e);}
     const category=p.professional_category==="medical"?"كادر طبي":p.professional_category==="administrative"?"كادر إداري":"كادر مهني";
     const availability=p.availability_status==="available"?"متاح للعمل":p.availability_status==="employed"?"على رأس العمل":"الحالة غير معلنة";
-    return '<article class="candidate-professional-card"><span class="job-chip">'+category+'</span><h3 style="margin-top:9px">'+esc(p.full_name||"كادر مهني")+'</h3><div class="job-meta" style="margin:10px 0"><span class="job-chip">'+esc(p.specialty||"التخصص غير محدد")+'</span>'+(p.sub_specialty?'<span class="job-chip">'+esc(p.sub_specialty)+'</span>':'')+'<span class="job-chip job-experience">الخبرة: '+esc(p.experience_years??"غير محددة")+' سنة</span></div><p class="muted">المؤهل: '+esc(p.qualification||"غير محدد")+'</p><p class="muted">الموقع: '+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+'</p>'+'<div class="job-footer"><span class="status">'+availability+'</span><span class="muted">التواصل عبر إدارة الحميري فقط</span></div></article>';
-   }).join("");
+    const rating=p.admin_rating?'<span class="candidate-rating" title="تقييم الإدارة المركزية"><span>★</span> تقييم الإدارة '+Number(p.admin_rating).toFixed(1)+'/5</span>':'<span class="candidate-rating pending">بانتظار تقييم الإدارة</span>';
+    return '<article class="candidate-professional-card royal-candidate-card"><div class="candidate-card-top"><span class="job-chip">'+category+'</span><span class="candidate-seal">✦ الحميري</span></div><h3>'+esc(p.full_name||"كادر مهني")+'</h3><div class="job-meta" style="margin:10px 0"><span class="job-chip">'+esc(p.specialty||"التخصص غير محدد")+'</span>'+(p.sub_specialty?'<span class="job-chip">'+esc(p.sub_specialty)+'</span>':'')+'<span class="job-chip job-experience">الخبرة: '+esc(p.experience_years??"غير محددة")+' سنة</span></div><p class="muted">المؤهل: '+esc(p.qualification||"غير محدد")+'</p><p class="muted">الموقع المهني: '+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+'</p><div class="candidate-card-rating-row">'+rating+'</div><div class="job-footer"><span class="status">'+availability+'</span><span class="candidate-views" aria-label="عدد المشاهدات"><span aria-hidden="true">◉</span> '+views.toLocaleString("ar")+' مشاهدة</span></div><div class="candidate-privacy-note">التواصل والترشيح عبر الإدارة المركزية فقط</div></article>';
+   }));
+   box.innerHTML=cards.join("");
   }catch(error){console.error("loadPublicCandidates:",error);box.innerHTML='<div class="notice error">تعذر تحميل بطاقات الكادر حالياً. حاول تحديث القائمة.</div>';}
  }
  async function loadProfilePhoto(){
