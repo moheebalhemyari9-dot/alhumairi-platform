@@ -423,6 +423,11 @@ body.admin-route #adminGateNotice{display:block!important}
  <div class="card" style="margin-top:16px"><h3>التسجيل كمكتب توظيف شريك</h3><p class="muted">يعمل المكتب تحت إشراف الإدارة المركزية. لا يُسمح بالتواصل المباشر مع المرشحين أو المؤسسات.</p><div class="grid"><div><label>اسم المكتب *</label><input id="partnerOfficeName"></div><div><label>اسم المسؤول *</label><input id="partnerContact"></div><div><label>هاتف المكتب *</label><input id="partnerPhone"></div><div><label>البريد الرسمي *</label><input id="partnerEmail" type="email"></div><div><label>الدولة</label><input id="partnerCountry" value="اليمن"></div><div><label>المدينة</label><input id="partnerCity"></div><div><label>رقم الترخيص</label><input id="partnerLicense"></div><div><label>مناطق العمل</label><input id="partnerRegions" placeholder="اليمن، السعودية، الإمارات"></div></div><label>نبذة عن خبرة المكتب</label><textarea id="partnerExperience" maxlength="1500"></textarea><button id="submitPartnerRequest">إرسال طلب الشراكة</button><p id="partnerRequestStatus" class="muted"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلباتي</h3><button class="secondary" id="refreshApps">تحديث</button></div><div id="myApps" class="muted">لا توجد طلبات معروضة.</div></div>
 </section>
 <section id="agencyPanel" class="hidden"><div class="section-title"><h2>مساحة مكتب التوظيف الشريك</h2><span class="status">تحت إشراف الحميري</span></div><div class="card"><h3>حساب المكتب</h3><p>يخضع المكتب لإشراف الإدارة المركزية. لا يمكنه الاطلاع على بيانات المرشحين أو التواصل معهم مباشرة.</p><div id="agencyVerificationStatus" class="notice">جارٍ تحميل حالة المكتب…</div></div><div class="card" style="margin-top:16px"><h3>إرسال طلب نشر وظيفة</h3><p class="muted">يمكن للمكتب المعتمد إرسال تفاصيل الوظيفة للمراجعة. لا تُنشر تلقائياً؛ الإدارة المركزية تراجعها وتنشرها بعد الموافقة.</p><div class="grid"><div><label>المسمى الوظيفي *</label><input id="agencyJobTitle" maxlength="180"></div><div><label>التخصص</label><input id="agencyJobSpecialty"></div><div><label>الدولة</label><input id="agencyJobCountry" value="اليمن"></div><div><label>المدينة</label><input id="agencyJobCity"></div><div><label>نوع العمل</label><select id="agencyJobType"><option>دوام كامل</option><option>دوام جزئي</option><option>عقد</option><option>مناوبة</option></select></div><div><label>العملة</label><select id="agencyJobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option></select></div><div><label>الحد الأدنى للراتب</label><input id="agencyJobMin" type="number" min="0"></div><div><label>الحد الأعلى للراتب</label><input id="agencyJobMax" type="number" min="0"></div></div><label>وصف الوظيفة *</label><textarea id="agencyJobDescription" maxlength="6000"></textarea><label>المتطلبات</label><textarea id="agencyJobRequirements" maxlength="4000"></textarea><button id="submitAgencyJob">إرسال للإدارة للمراجعة</button><p id="agencyJobMessage" class="muted" aria-live="polite"></p></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف المرسلة</h3><button class="secondary" id="refreshAgencyJobs">تحديث</button></div><div id="agencyJobHistory" class="muted">لا توجد بيانات محملة.</div></div><div class="card" style="margin-top:16px"><h3>مراسلة الإدارة المركزية</h3><p class="muted">هذه المراسلات خاصة بين مكتبك وإدارة الحميري فقط.</p><label>عنوان الرسالة</label><input id="partnerMessageSubject" maxlength="180"><label>تفاصيل الرسالة</label><textarea id="partnerMessageBody" maxlength="5000"></textarea><button id="sendPartnerMessage">إرسال للإدارة</button><p id="partnerMessageStatus" class="muted" aria-live="polite"></p><div class="section-title"><h3>مراسلات المكتب</h3><button class="secondary" id="refreshPartnerMessages">تحديث</button></div><div id="partnerMessages" class="muted">لا توجد مراسلات محملة.</div></div></section><section id="adminPanel" class="hidden">
+ <div class="card" style="margin:16px 0;border:1px solid #d8b15c">
+  <div class="section-title"><h3>السير الذاتية الخاصة بالكادر</h3><button class="secondary" id="adminCandidateCvsBtn">تحديث السير الذاتية</button></div>
+  <p class="muted">هذا القسم للمدير المخوّل فقط. الملفات خاصة ولا تظهر للزوار أو المنشآت أو مكاتب التوظيف الشريكة.</p>
+  <div id="adminCandidateCvs" class="muted">اضغط تحديث لعرض السير الذاتية التي رفعها الكادر.</div>
+ </div>
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
  <div class="card ticker-admin-card"><div class="section-title"><h3>إدارة الشريط المتحرك</h3><button class="secondary" id="refreshAnnouncements">تحديث القائمة</button></div>
  <p class="muted">أضف تنبيهات وإعلانات تظهر للزوار. يمكنك تعديل النص أو حذفه أو إيقاف عرضه مؤقتاً.</p>
@@ -885,6 +890,24 @@ async function deleteAnnouncement(id){
   const {error}=await db.from("organizations").insert({name,organization_type:$("orgType").value,country:$("orgCountry").value.trim()||null,city:$("orgCity").value.trim()||null,verification_status:"pending"});
   if(error){msg("تعذر حفظ الجهة: "+error.message,"error");return;}
   msg("تم حفظ الجهة بحالة غير معتمدة. لا يمكن إحالة مرشحين إليها قبل اعتمادها.","success");$("orgName").value="";
+ }
+ async function adminCandidateCvs(){
+  const box=$("adminCandidateCvs"),button=$("adminCandidateCvsBtn");
+  if(!currentUser||!isAdmin){if(box)box.textContent="هذا القسم متاح لمدير المنصة فقط.";return;}
+  if(button)button.disabled=true;
+  box.textContent="جارٍ تحميل السير الذاتية الخاصة…";
+  try{
+   const {data}=await adminRest("profiles?select=id,full_name,professional_category,specialty,experience_years,country,city,cv_object_path,account_status,created_at&role=eq.candidate&cv_object_path=not.is.null&order=created_at.desc");
+   if(!data?.length){box.textContent="لا توجد سير ذاتية مرفوعة حتى الآن.";return;}
+   const cards=await Promise.all(data.map(async p=>{
+    const signed=await db.storage.from("candidate-cvs").createSignedUrl(p.cv_object_path,300);
+    const link=signed.data?.signedUrl;
+    const kind=(p.cv_object_path.split(".").pop()||"").toUpperCase();
+    return '<article class="job" style="margin:10px 0"><h4>'+esc(p.full_name||"كادر مسجل")+'</h4><p class="muted">'+esc(p.specialty||p.professional_category||"—")+' · '+esc(p.experience_years??"—")+' سنة خبرة · '+esc([p.city,p.country].filter(Boolean).join("، "))+'</p><div class="row"><span class="status">ملف '+esc(kind)+'</span>'+(link?'<a class="btn" href="'+link+'" target="_blank" rel="noopener">فتح / تنزيل السيرة</a>':'<span class="muted">تعذر إنشاء رابط آمن لهذا الملف</span>')+'</div><small class="muted">الرابط مؤقت وينتهي بعد خمس دقائق.</small></article>';
+   }));
+   box.innerHTML=cards.join("");
+  }catch(error){box.textContent="تعذر تحميل السير الذاتية: "+(error.message||"خطأ غير معروف");console.error("adminCandidateCvs:",error);}
+  finally{if(button)button.disabled=false;}
  }
  async function adminUsers(){
   const box=$("adminUsers"),button=$("adminUsersBtn");
@@ -1396,7 +1419,8 @@ async function adminInbox(){
   finally{button.disabled=false;button.textContent="إنشاء حسابات الاختبار الثلاثة";}
  };
 
- $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
+ $("adminUsersBtn").onclick=adminUsers;
+ $("adminCandidateCvsBtn").onclick=adminCandidateCvs;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
  const isAdminRoute=document.body.classList.contains("admin-route");
