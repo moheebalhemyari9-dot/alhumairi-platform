@@ -557,6 +557,7 @@ header nav button{white-space:nowrap}
    const countsResult=await db.rpc("get_public_job_view_counts");
    const viewMap=new Map((countsResult.data||[]).map(x=>[x.job_id,Number(x.views)||0]));
    box.innerHTML=data.map(j=>{
+    const isTestJob=/للاختبار فقط/.test(j.title||"");
     const published=j.published_at||j.created_at;
     const salary=(j.salary_min||j.salary_max)?(j.salary_min??"—")+" - "+(j.salary_max??"—")+" "+(j.currency||""):"يحدد بعد المقابلة";
     const experience=j.required_experience_years!==null&&j.required_experience_years!==undefined?Number(j.required_experience_years)+" سنة":"حسب متطلبات الوظيفة";
@@ -566,12 +567,12 @@ header nav button{white-space:nowrap}
     const fb="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl);
     const tg="https://t.me/share/url?url="+encodeURIComponent(shareUrl)+"&text="+encodeURIComponent(shareText);
     return `<article class="job" data-job-card="${j.id}">
-      <div class="job-meta"><span class="job-chip">✦ فرصة مهنية</span><span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
+      <div class="job-meta">${isTestJob?'<span class="job-chip">اختبار عرض</span>':'<span class="job-chip">✦ فرصة مهنية</span>'}<span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
       <h3>${esc(j.title)}</h3>
       <div class="job-meta"><span class="job-chip">▣ ${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip job-experience">◷ خبرة: ${esc(experience)}</span></div>
       <p class="job-summary">${esc(j.description||"فرصة مهنية متاحة عبر منصة الحميري.")}</p>
       <div class="job-footer"><span class="job-published">◷ نُشرت: ${dateTime(published)}</span><span class="job-views" data-view-count="${j.id}">👁 ${viewMap.get(j.id)||0} مشاهدة</span></div>
-      <div class="job-actions"><button type="button" data-job-details="${j.id}">عرض التفاصيل</button><button type="button" class="secondary" data-apply="${j.id}">التقديم</button></div>
+      <div class="job-actions"><button type="button" data-job-details="${j.id}">عرض التفاصيل</button>${isTestJob?'<button type="button" class="secondary" disabled aria-disabled="true">للاختبار فقط</button>':`<button type="button" class="secondary" data-apply="${j.id}">التقديم</button>`}</div>
       <div class="job-share"><a target="_blank" rel="noopener" href="${wa}" aria-label="مشاركة واتساب">واتساب</a><a target="_blank" rel="noopener" href="${fb}" aria-label="مشاركة فيسبوك">فيسبوك</a><a target="_blank" rel="noopener" href="${tg}" aria-label="مشاركة تيليجرام">تيليجرام</a></div>
     </article>`;
    }).join("");
