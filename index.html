@@ -275,6 +275,13 @@ header nav button{white-space:nowrap}
 .second-hand{filter:drop-shadow(0 0 2px #e0a29a)}
 .clock-pin{background:radial-gradient(circle at 35% 30%,#fff2bd,#d5a947 55%,#79551c);box-shadow:0 1px 4px #0009}
 .clock-digital{font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #e2bd6844}
+
+/* Fixed direct contact with Al-Humairi central administration */
+.platform-contact-float{position:fixed;z-index:1200;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.platform-contact-float a{display:flex;align-items:center;justify-content:center;gap:8px;min-width:154px;padding:12px 16px;border-radius:999px;text-decoration:none;font-weight:800;font-size:14px;box-shadow:0 7px 22px #071a3840;border:1px solid #ffffff70}
+.platform-contact-float .contact-wa{background:#168b55;color:#fff}
+.platform-contact-float .contact-email{background:linear-gradient(135deg,#f4dfaa,#d5ad59);color:#172b4b}
+@media(max-width:480px){.platform-contact-float{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.platform-contact-float a{min-width:132px;padding:10px 13px;font-size:13px}}
 </style>
 <style id="royal-clock-ticker-fix">
 .clock-card{background:radial-gradient(circle at 50% 0%,#173d69 0%,#0a2344 48%,#06162e 100%);border:1px solid #d9b96f;box-shadow:inset 0 1px #ffffff25,0 18px 38px #020d20a8}
@@ -512,6 +519,11 @@ header nav button{white-space:nowrap}
 </section>
 <section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع إدارة منصة الحميري</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><div class="job-meta" style="margin:12px 0"><span class="job-chip" dir="ltr">772689391</span><span class="job-chip" dir="ltr">736313495</span></div><div class="job-actions"><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="tel:772689391">اتصال بالرقم الأول</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="https://wa.me/967772689391" target="_blank" rel="noopener">واتساب</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="tel:736313495">اتصال بالرقم الثاني</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="https://wa.me/967736313495" target="_blank" rel="noopener">واتساب</a></div><p class="muted">تتم جميع إجراءات التوظيف والترشيح من خلال الإدارة المركزية، ولا يتم كشف بيانات الاتصال بين المرشحين والمنشآت.</p></section>
 </main>
+
+<div class="platform-contact-float" aria-label="التواصل مع إدارة منصة الحميري">
+ <a class="contact-wa" href="https://wa.me/967772689391?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%B1%D9%8A" target="_blank" rel="noopener noreferrer" aria-label="تواصل مع الإدارة عبر واتساب">◉ واتساب الإدارة</a>
+ <a class="contact-email" href="mailto:moheebalhemyari9@gmail.com?subject=%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%B1%D9%8A" aria-label="تواصل مع الإدارة عبر البريد الإلكتروني">✉ البريد الإلكتروني</a>
+</div>
 <footer>© منصة الحميري الدولية للتوظيف الطبي والإداري <span aria-hidden="true">•</span> <a href="/privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">سياسة الخصوصية</a> <span aria-hidden="true">•</span> <a href="/terms.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">شروط الاستخدام</a></footer>
 <script>
 (() => {
