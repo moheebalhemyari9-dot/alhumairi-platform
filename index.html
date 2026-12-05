@@ -480,6 +480,7 @@ header nav button{white-space:nowrap}
    <label>سنوات الخبرة المطلوبة</label><input id="jobRequiredExperience" type="number" min="0" max="60" step="0.5" placeholder="مثال: 3">
    <label>نوع العمل</label><select id="jobType"><option value="دوام كامل">دوام كامل</option><option value="دوام جزئي">دوام جزئي</option><option value="عقد">عقد</option><option value="مناوبة">مناوبة</option></select>
    <div class="row"><div><label>الحد الأدنى للراتب</label><input id="jobSalaryMin" type="number" min="0" placeholder="اختياري"></div><div><label>الحد الأعلى للراتب</label><input id="jobSalaryMax" type="number" min="0" placeholder="اختياري"></div><div><label>العملة</label><select id="jobCurrency"><option value="ر.ي">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="USD">دولار</option><option value="QAR">ريال قطري</option><option value="KWD">دينار كويتي</option></select></div></div>
+   <div class="grid"><div><label>السكن</label><input id="jobHousing" placeholder="مثال: سكن مؤمن / بدل سكن / غير متوفر"></div><div><label>التغذية</label><input id="jobFood" placeholder="مثال: وجبتان يومياً / بدل تغذية / غير متوفر"></div><div><label>النسبة / العمولة</label><input id="jobCommission" placeholder="مثال: 10% أو حسب الاتفاق"></div></div>
    <label>آخر موعد للتقديم</label><input id="jobExpires" type="date">
    <label>الوصف</label><textarea id="jobDescription" placeholder="تفاصيل الوظيفة"></textarea>
    <label>المتطلبات</label><textarea id="jobRequirements" placeholder="المؤهلات والخبرة المطلوبة"></textarea>
@@ -570,8 +571,10 @@ header nav button{white-space:nowrap}
       <div class="job-meta">${isTestJob?'<span class="job-chip">اختبار عرض</span>':'<span class="job-chip">✦ فرصة مهنية</span>'}<span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
       <h3>${esc(j.title)}</h3>
       <div class="job-meta"><span class="job-chip">▣ ${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip job-experience">◷ خبرة: ${esc(experience)}</span></div>
+      <div class="job-summary"><b>الراتب:</b> ${esc(salary)} <span class="job-chip">السكن: ${esc(j.housing_details||"غير محدد")}</span> <span class="job-chip">التغذية: ${esc(j.food_details||"غير محددة")}</span> <span class="job-chip">النسبة: ${esc(j.commission_details||"غير محددة")}</span></div>
       <p class="job-summary">${esc(j.description||"فرصة مهنية متاحة عبر منصة الحميري.")}</p>
       <div class="job-footer"><span class="job-published">◷ نُشرت: ${dateTime(published)}</span><span class="job-views" data-view-count="${j.id}">👁 ${viewMap.get(j.id)||0} مشاهدة</span></div>
+      <div class="job-footer" style="display:block;border-top:1px solid var(--line);padding-top:9px"><b>تواصل إدارة المنصة:</b> <a href="tel:+967772689391">+967 772 689 391</a> — <a href="tel:+967736313495">+967 736 313 495</a></div>
       <div class="job-actions"><button type="button" data-job-details="${j.id}">عرض التفاصيل</button>${isTestJob?'<button type="button" class="secondary" disabled aria-disabled="true">للاختبار فقط</button>':`<button type="button" class="secondary" data-apply="${j.id}">التقديم</button>`}</div>
       <div class="job-share"><a target="_blank" rel="noopener" href="${wa}" aria-label="مشاركة واتساب">واتساب</a><a target="_blank" rel="noopener" href="${fb}" aria-label="مشاركة فيسبوك">فيسبوك</a><a target="_blank" rel="noopener" href="${tg}" aria-label="مشاركة تيليجرام">تيليجرام</a></div>
     </article>`;
@@ -595,8 +598,12 @@ header nav button{white-space:nowrap}
   content.innerHTML=`<span class="job-chip">وساطة عمياء عبر إدارة الحميري</span><h2 id="jobModalTitle">${esc(job.title)}</h2>
    <div class="job-meta"><span class="job-chip">${esc(job.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">${esc([job.city,job.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip">الخبرة المطلوبة: ${job.required_experience_years??"غير محددة"} سنة</span></div>
    <div class="job-detail-block"><b>الوصف الوظيفي</b><br>${esc(job.description||"غير محدد")}</div>
-   <div class="job-detail-block"><b>المتطلبات</b><br>${esc(job.requirements||"تحدد من خلال إدارة المنصة")}</div>
+   <div class="job-detail-block"><b>الشروط والمتطلبات</b><br>${esc(job.requirements||"تحدد من خلال إدارة المنصة")}</div>
    <div class="job-detail-block"><b>نوع العمل والراتب</b><br>${esc(job.employment_type||"غير محدد")} — ${esc(salary)}</div>
+   <div class="job-detail-block"><b>السكن</b><br>${esc(job.housing_details||"غير محدد")}</div>
+   <div class="job-detail-block"><b>التغذية</b><br>${esc(job.food_details||"غير محددة")}</div>
+   <div class="job-detail-block"><b>النسبة / العمولة</b><br>${esc(job.commission_details||"غير محددة")}</div>
+   <div class="job-detail-block"><b>تواصل إدارة المنصة فقط</b><br><a href="tel:+967772689391">+967 772 689 391</a> — <a href="tel:+967736313495">+967 736 313 495</a></div>
    <div class="job-detail-block"><b>تاريخ النشر</b><br>${dateTime(published)}</div>
    <div class="notice">تتم جميع إجراءات الترشيح والتواصل عبر إدارة منصة الحميري فقط، ولا تُعرض بيانات اتصال المنشأة أو المرشح.</div>
    <button type="button" data-modal-apply="${job.id}">التقديم على الوظيفة</button>`;
@@ -951,9 +958,9 @@ async function addJob(){
   const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
   if(!title||!description){msg("أدخل المسمى والوصف على الأقل.","error");return;}
   if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الحد الأعلى.","error");return;}
-  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,required_experience_years:$("jobRequiredExperience").value?Number($("jobRequiredExperience").value):null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
+  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,required_experience_years:$("jobRequiredExperience").value?Number($("jobRequiredExperience").value):null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,housing_details:$("jobHousing").value.trim()||null,food_details:$("jobFood").value.trim()||null,commission_details:$("jobCommission").value.trim()||null,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
   if(error){msg("تعذر نشر الوظيفة: "+error.message,"error");return;}
-  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobRequiredExperience","jobSalaryMin","jobSalaryMax","jobExpires"].forEach(id=>$(id).value="");loadJobs();adminJobs();adminStats();
+  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobRequiredExperience","jobSalaryMin","jobSalaryMax","jobHousing","jobFood","jobCommission","jobExpires"].forEach(id=>$(id).value="");loadJobs();adminJobs();adminStats();
  }
  async function addOrg(){
   const name=$("orgName").value.trim();if(!name){msg("أدخل اسم الجهة.","error");return;}
