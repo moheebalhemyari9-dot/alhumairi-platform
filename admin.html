@@ -311,10 +311,11 @@ body.admin-route #adminGateNotice{display:block!important}
 
 
 /* Arabic travels left-to-right; English travels right-to-left */
-@keyframes tickerArabicLTR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes tickerArabicLTR{from{transform:translate3d(0,0,0)}to{transform:translate3d(50%,0,0)}}
 @keyframes tickerEnglishRTL{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .ticker-track[data-language="ar"]{animation-name:tickerArabicLTR!important}
 .ticker-track[data-language="en"]{animation-name:tickerEnglishRTL!important}
+.ticker-track,.ticker-track .ticker-group,.ticker-track .ticker-group>span{color:var(--ticker-text,#f5e5bd)!important;opacity:1!important;visibility:visible!important}
 </style>
 </head>
 <body class="admin-route">
@@ -565,6 +566,8 @@ body.admin-route #adminGateNotice{display:block!important}
   const language=track.dataset.language||"ar";
   track.style.animation="none";
   void track.offsetWidth;
+  track.style.transform="translate3d(0,0,0)";
+  track.style.color="var(--ticker-text,#f5e5bd)";track.style.opacity="1";track.style.visibility="visible";
   track.style.animation=(language==="ar"?"tickerArabicLTR":"tickerEnglishRTL")+" "+seconds+"s linear infinite";
  }
  function applyTickerSettings(settings,fillForm=false){
@@ -579,7 +582,7 @@ body.admin-route #adminGateNotice{display:block!important}
   track.style.setProperty("--ticker-speed",seconds+"s");
   const direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
   track.dataset.direction=direction;
-  if(direction==="static")track.style.animation="none";else setTickerLanguageMotion(track,seconds);
+  if(direction==="static"){track.style.animation="none";track.style.transform="none";}else setTickerLanguageMotion(track,seconds);
   track.style.width=direction==="static"?"100%":"max-content";
   if(label)label.textContent=settings.label||"رسائل الحميري";
   shell.style.display=settings.is_enabled?"flex":"none";
