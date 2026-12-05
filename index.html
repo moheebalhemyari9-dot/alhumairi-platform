@@ -423,6 +423,19 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
 @media(max-width:650px){header{padding:12px}.top{gap:10px}.brand{flex:1 1 100%;justify-content:flex-start}.brand h1{font-size:16px}nav{width:100%;display:flex;flex-wrap:wrap;gap:6px}.site-tools{margin-inline-end:auto}.utility-btn{min-height:40px;padding:7px 10px}nav>button{flex:1 1 auto;min-width:calc(50% - 8px)}main{margin-top:15px}.royal-hero{padding:21px 16px;border-radius:20px}.services-grid{grid-template-columns:1fr}.home-services,.home-process{padding:17px;margin:22px 0;border-radius:19px}.service-card{padding:18px}.process-privacy{padding:20px}.section-title{gap:8px}#reviewsSection{padding:15px!important}}
 @media(min-width:1100px){.top{gap:24px}nav{justify-content:flex-end}}
 </style>
+
+<style id="ticker-larger-reading-font">
+/* Larger, clearer announcement text on desktop and mobile */
+.ticker-track,
+.ticker-track .ticker-group>span{font-size:20px!important;font-weight:700;line-height:1.8}
+.ticker-label{font-size:16px!important}
+@media(max-width:650px){
+ .ticker-track,
+ .ticker-track .ticker-group>span{font-size:18px!important;line-height:1.8}
+ .ticker-label{font-size:14px!important}
+}
+</style>
+
 </head>
 <body>
 <header><div class="top">
