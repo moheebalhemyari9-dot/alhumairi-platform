@@ -487,6 +487,11 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
  <div style="margin-top:10px"><button type="button" id="resendConfirmationBtn" class="secondary">إعادة إرسال رسالة تأكيد البريد</button></div>
  <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
 </section>
+<section id="candidateDirectorySection">
+ <div class="section-title"><h2>بطاقات الكادر المسجل</h2><button class="secondary" id="refreshCandidateDirectory">تحديث الكادر</button></div>
+ <p class="muted">تعرض هذه البطاقات المعلومات المهنية المعتمدة فقط. جميع الاتصالات والترشيحات تتم عبر إدارة الحميري، ولا تظهر بيانات الاتصال أو السير الذاتية هنا.</p>
+ <div id="candidateDirectory" class="candidate-card-grid"><div class="card muted">جارٍ تحميل الكادر المسجل…</div></div>
+</section>
 <section id="jobsSection">
  <div class="section-title"><h2>الوظائف المنشورة</h2><button class="secondary" id="refreshJobs">تحديث القائمة</button></div>
  <div id="jobsList" class="job-grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
@@ -509,6 +514,13 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
    <div><label>حالة التفرغ</label><select id="editAvailability"><option value="available">متاح للعمل</option><option value="employed">على رأس العمل</option><option value="not_available">غير متاح حالياً</option></select></div>
   </div>
   <label>نبذة مهنية</label><textarea id="editBio" maxlength="1200"></textarea>
+  <div class="card" style="background:#f7f9fc;margin:14px 0">
+   <h4>السيرة الذاتية — ملف خاص بالإدارة</h4>
+   <p class="muted">ارفع سيرتك بصيغة صورة JPG أو PNG أو WEBP أو ملف Word أو PDF. لا يستطيع تنزيلها أو الاطلاع عليها إلا مدير المنصة المخوّل.</p>
+   <input id="candidateCvInput" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp">
+   <button type="button" id="uploadCandidateCvBtn">رفع / تحديث السيرة الذاتية</button>
+   <span id="candidateCvStatus" class="muted">لم يتم تحميل حالة السيرة الذاتية.</span>
+  </div>
   <button id="saveProfileBtn">حفظ الملف المهني</button>
   <p class="muted">صورتك وسيرتك ومعلومات الاتصال لا تُعرض مباشرة على جهات التوظيف. التواصل يتم عبر الإدارة المركزية فقط.</p>
  </div>
@@ -830,6 +842,21 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
   for(const [id,key] of Object.entries(map)){const el=$(id);if(!el)continue;let v=profile?.[key]??"";if(key==="languages"&&Array.isArray(v))v=v.join("، ");el.value=v;}
  }
+ async function loadPublicCandidates(){
+  const box=$("candidateDirectory");if(!box)return;
+  box.innerHTML='<div class="card muted">جارٍ تحميل الكادر المسجل…</div>';
+  try{
+   const {data,error}=await db.rpc("list_public_candidates");
+   if(error)throw error;
+   const rows=data||[];
+   if(!rows.length){box.innerHTML='<div class="card muted">لا توجد بطاقات كادر معتمدة للعرض حالياً. ستظهر البطاقات بعد اعتماد حسابات الكادر من الإدارة.</div>';return;}
+   box.innerHTML=rows.map(p=>{
+    const category=p.professional_category==="medical"?"كادر طبي":p.professional_category==="administrative"?"كادر إداري":"كادر مهني";
+    const availability=p.availability_status==="available"?"متاح للعمل":p.availability_status==="employed"?"على رأس العمل":"الحالة غير معلنة";
+    return '<article class="candidate-professional-card"><span class="job-chip">'+category+'</span><h3 style="margin-top:9px">'+esc(p.full_name||"كادر مهني")+'</h3><div class="job-meta" style="margin:10px 0"><span class="job-chip">'+esc(p.specialty||"التخصص غير محدد")+'</span>'+(p.sub_specialty?'<span class="job-chip">'+esc(p.sub_specialty)+'</span>':'')+'<span class="job-chip job-experience">الخبرة: '+esc(p.experience_years??"غير محددة")+' سنة</span></div><p class="muted">المؤهل: '+esc(p.qualification||"غير محدد")+'</p><p class="muted">الموقع: '+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+'</p>'+(p.professional_bio?'<p class="muted">'+esc(p.professional_bio)+'</p>':'')+'<div class="job-footer"><span class="status">'+availability+'</span><span class="muted">التواصل عبر إدارة الحميري فقط</span></div></article>';
+   }).join("");
+  }catch(error){console.error("loadPublicCandidates:",error);box.innerHTML='<div class="notice error">تعذر تحميل بطاقات الكادر حالياً. حاول تحديث القائمة.</div>';}
+ }
  async function loadProfilePhoto(){
   if(!profile?.profile_photo_path){$("profilePhotoPreview").src="";return;}
   const {data,error}=await db.storage.from("candidate-photos").createSignedUrl(profile.profile_photo_path,3600);
@@ -856,6 +883,28 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
   profile.profile_photo_path=path;await loadProfilePhoto();
   if(old)await db.storage.from("candidate-photos").remove([old]);
   msg("تم تحديث الصورة الشخصية.","success");
+ }
+ async function uploadCandidateCv(){
+  const input=$("candidateCvInput"),status=$("candidateCvStatus"),button=$("uploadCandidateCvBtn"),file=input?.files?.[0];
+  if(!currentUser||profile?.role!=="candidate"){msg("سجّل الدخول بحساب الكادر أولاً.", "error");return;}
+  if(!file){msg("اختر صورة أو ملف Word أو PDF أولاً.","error");return;}
+  const allowed=["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","image/jpeg","image/png","image/webp"];
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(!["pdf","doc","docx","jpg","jpeg","png","webp"].includes(ext)||!allowed.includes(file.type)){msg("الصيغ المقبولة: صورة JPG أو PNG أو WEBP، أو Word أو PDF.","error");return;}
+  if(file.size>10*1024*1024){msg("الحد الأقصى لحجم السيرة الذاتية 10 ميغابايت.","error");return;}
+  button.disabled=true;status.textContent="جارٍ رفع السيرة الذاتية بشكل خاص…";
+  const path=currentUser.id+"/cv-"+crypto.randomUUID()+"."+ext;
+  try{
+   const uploaded=await db.storage.from("candidate-cvs").upload(path,file,{upsert:false,contentType:file.type});
+   if(uploaded.error)throw uploaded.error;
+   const saved=await db.from("profiles").update({cv_object_path:path}).eq("id",currentUser.id);
+   if(saved.error){await db.storage.from("candidate-cvs").remove([path]);throw saved.error;}
+   const previous=profile?.cv_object_path;profile.cv_object_path=path;
+   if(previous)await db.storage.from("candidate-cvs").remove([previous]);
+   status.textContent="تم رفع السيرة بنجاح. أصبحت متاحة للإدارة المخوّلة فقط.";
+   input.value="";msg("تم حفظ السيرة الذاتية بشكل خاص للإدارة.","success");
+  }catch(error){status.textContent="تعذر رفع السيرة الذاتية.";msg("تعذر رفع السيرة الذاتية: "+(error.message||"خطأ غير معروف"),"error");}
+  finally{button.disabled=false;}
  }
  async function apply(jobId){
   if(!currentUser){show("authPanel");msg("سجّل الدخول أولاً حتى تتمكن من التقديم.");return;}
@@ -1229,6 +1278,8 @@ async function adminInbox(){
  $("refreshAnnouncements").onclick=loadAnnouncements;
  $("authBtn").onclick=()=>show("authPanel");
  $("saveProfileBtn").onclick=saveProfile;
+ $("uploadCandidateCvBtn").onclick=uploadCandidateCv;
+ $("refreshCandidateDirectory").onclick=loadPublicCandidates;
  $("cameraPhotoBtn").onclick=()=>$("cameraPhotoInput").click();
  $("galleryPhotoBtn").onclick=()=>$("galleryPhotoInput").click();
  $("cameraPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
@@ -1297,6 +1348,7 @@ async function adminInbox(){
  });
  updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
  loadJobs().catch(error=>console.error("loadJobs:",error));
+ loadPublicCandidates().catch(error=>console.error("loadPublicCandidates:",error));
 })();
  // Installable Android app (PWA): only the safe app shell is cached; account and job data stay online.
  let deferredInstallPrompt=null;
