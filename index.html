@@ -330,11 +330,80 @@ header nav button{white-space:nowrap}
 .ticker-track[data-language="en"]{animation-name:tickerEnglishRTL!important}
 .ticker-track,.ticker-track .ticker-group,.ticker-track .ticker-group>span{color:var(--ticker-text,#f5e5bd)!important;opacity:1!important;visibility:visible!important}
 </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="homepage-premium-controls">
+:root{--page-bg:#f3f6fb;--surface:#fff;--surface-soft:#f7f9fc;--text-main:#18263d;--text-muted:#68758a;--border-soft:#e3e9f2;--shadow-soft:0 12px 34px rgba(14,35,68,.08)}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{font-family:"Noto Sans Arabic","Inter","Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 90% 0%,#e6edf9 0,transparent 38%),var(--page-bg);color:var(--text-main);font-size:16px;line-height:1.9}
+header{position:relative;z-index:20;background:linear-gradient(115deg,#081b3b,#123d75 72%,#1b4b7e);padding:15px clamp(12px,3vw,42px);border-bottom:3px solid #d8b15c}
+.top{max-width:1320px}
+.brand{min-width:250px}.seal{width:54px;height:54px;border-radius:17px;box-shadow:0 5px 18px #0003}
+.brand h1{font-size:clamp(16px,1.45vw,21px);font-weight:800}
+.brand .sub{font-size:13px;opacity:.9}
+nav{align-items:center;gap:8px}
+.site-tools{display:flex;align-items:center;gap:7px;margin-inline-end:4px}
+.utility-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 12px;border:1px solid #ffffff50;border-radius:12px;background:#ffffff16;color:#fff;font:700 13px inherit;white-space:nowrap}
+.utility-btn:hover{background:#ffffff28}
+main{max-width:1320px;padding-inline:clamp(12px,2.4vw,30px);margin:26px auto 42px}
+.royal-hero{border-radius:26px;padding:clamp(22px,4vw,48px);min-height:290px;box-shadow:0 22px 55px #071a3824}
+.royal-hero h2{font-size:clamp(25px,3.5vw,42px);line-height:1.4;max-width:780px}
+.royal-hero p{font-size:clamp(15px,1.2vw,17px);line-height:2.1}
+.hero-trust{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.hero-trust span{padding:7px 12px;border:1px solid #ffffff38;border-radius:30px;background:#ffffff12;color:#f7e8c1;font-size:12px}
+.home-services,.home-process{margin:34px 0;padding:clamp(20px,3vw,34px);border:1px solid var(--border-soft);border-radius:24px;background:var(--surface);box-shadow:var(--shadow-soft)}
+.home-section-heading{text-align:center;max-width:760px;margin:0 auto 24px}
+.home-section-heading h2,.process-copy h2{font-size:clamp(22px,2.2vw,29px);line-height:1.55;color:var(--navy)}
+.section-eyebrow{display:inline-block;color:#9a742c;background:#fbf5e6;border:1px solid #eee0bd;padding:5px 12px;border-radius:30px;font-size:12px;font-weight:800}
+.services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.service-card{min-width:0;border:1px solid var(--border-soft);border-radius:20px;padding:23px;background:linear-gradient(150deg,var(--surface),var(--surface-soft));box-shadow:0 8px 24px #0c23450a;transition:transform .2s ease,box-shadow .2s ease}
+.service-card:hover{transform:translateY(-3px);box-shadow:0 15px 32px #0c234516}
+.service-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#edf3fb;color:#174a91;font-size:23px;margin-bottom:12px}
+.service-card h3{font-size:19px;color:var(--navy)}
+.service-card p,.process-copy>p{color:var(--text-muted);line-height:2}
+.service-link{width:100%;margin-top:12px;background:#edf3fb;color:#153d70;border:1px solid #dce6f2}
+.home-process{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:24px;align-items:stretch}
+.process-points{display:grid;gap:10px;margin-top:18px}
+.process-points>div{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid var(--border-soft);border-radius:15px;background:var(--surface-soft)}
+.process-points>div>b{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#f8f0dc;color:#896622}
+.process-points small{display:block;color:var(--text-muted);font-size:13px}
+.process-privacy{padding:25px;border-radius:20px;background:linear-gradient(145deg,#0b2146,#174a83);color:#fff;border:1px solid #d8b15c}
+.process-privacy h3{color:#f3d58c;font-size:22px}.process-privacy p{color:#e3eaf5;line-height:2}
+.privacy-symbol{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#ffffff18;color:#f3d58c;font-size:25px}
+#jobsSection{margin-top:36px}
+#jobsSection .section-title{padding:0 3px 12px;border-bottom:1px solid var(--border-soft)}
+#reviewsSection{box-shadow:var(--shadow-soft)!important;border-radius:22px!important}
+.card{box-shadow:var(--shadow-soft)}
+button,.btn{border-radius:12px;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d8b15c88;outline-offset:2px}
+footer{padding:30px 16px}
+body[data-theme="dark"]{--page-bg:#0b1424;--surface:#121f33;--surface-soft:#17263c;--text-main:#e8edf6;--text-muted:#a9b7ca;--border-soft:#293b55;--navy:#f0d48f;--bg:#0b1424;--card:#121f33;--ink:#e8edf6;--muted:#a9b7ca;--line:#293b55;background:radial-gradient(ellipse at 90% 0%,#1b3152 0,transparent 38%),#0b1424;color:#e8edf6}
+body[data-theme="dark"] header{background:linear-gradient(115deg,#050b16,#101e34 72%,#182b46)}
+body[data-theme="dark"] .home-services,body[data-theme="dark"] .home-process,body[data-theme="dark"] .card,body[data-theme="dark"] .service-card,body[data-theme="dark"] .job{background:linear-gradient(150deg,#142238,#101b2d);color:#e8edf6;border-color:#30435d}
+body[data-theme="dark"] .service-card h3,body[data-theme="dark"] .home-section-heading h2,body[data-theme="dark"] .process-copy h2,body[data-theme="dark"] .card h3,body[data-theme="dark"] .job h3{color:#f0d48f}
+body[data-theme="dark"] .service-icon,body[data-theme="dark"] .service-link,body[data-theme="dark"] .job-chip,body[data-theme="dark"] .job-share a{background:#203550;color:#dce8f7;border-color:#38506d}
+body[data-theme="dark"] .job-summary,body[data-theme="dark"] .job-published,body[data-theme="dark"] .job-views,body[data-theme="dark"] .service-card p,body[data-theme="dark"] .process-copy>p{color:#b8c6d8}
+body[data-theme="dark"] input,body[data-theme="dark"] textarea,body[data-theme="dark"] select{background:#0e1a2b;color:#e8edf6;border-color:#3b506b}
+body[data-theme="dark"] .notice{background:#1c3551;color:#dce9f8}
+body[data-theme="dark"] .signup-intro,body[data-theme="dark"] #signupFields{background:#17263c;border-color:#30435d}
+body[data-theme="dark"] .job-detail-block{background:#1b2c43;color:#e8edf6}
+body[data-theme="dark"] .job-modal-panel{background:#122139;color:#e8edf6}
+body[data-theme="dark"] .section-eyebrow{background:#302a1d;border-color:#594a2c;color:#f0d48f}
+body[data-theme="dark"] footer{color:#a9b7ca}
+body[data-theme="dark"] .secondary{background:#243852;color:#e5edf8}
+body[data-theme="dark"] .process-points>div{background:#17263c;border-color:#30435d}
+body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
+@media(max-width:900px){.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-process{grid-template-columns:1fr}}
+@media(max-width:650px){header{padding:12px}.top{gap:10px}.brand{flex:1 1 100%;justify-content:flex-start}.brand h1{font-size:16px}nav{width:100%;display:flex;flex-wrap:wrap;gap:6px}.site-tools{margin-inline-end:auto}.utility-btn{min-height:40px;padding:7px 10px}nav>button{flex:1 1 auto;min-width:calc(50% - 8px)}main{margin-top:15px}.royal-hero{padding:21px 16px;border-radius:20px}.services-grid{grid-template-columns:1fr}.home-services,.home-process{padding:17px;margin:22px 0;border-radius:19px}.service-card{padding:18px}.process-privacy{padding:20px}.section-title{gap:8px}#reviewsSection{padding:15px!important}}
+@media(min-width:1100px){.top{gap:24px}nav{justify-content:flex-end}}
+</style>
 </head>
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <nav><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -1239,4 +1308,47 @@ async function adminInbox(){
  if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("تعذر تسجيل وضع التطبيق:",error)));}
 </script>
 <!-- platform-contact-buttons-release-final -->
+
+<script id="homepage-preferences">
+(function(){
+ const body=document.body,langBtn=document.getElementById("languageToggle"),themeBtn=document.getElementById("themeToggle");
+ if(!langBtn||!themeBtn)return;
+ let language="ar",theme="light";
+ try{theme=localStorage.getItem("alhumairi-theme")||"light";language=localStorage.getItem("alhumairi-language")||"ar";}catch(e){}
+ const arabic={
+  homeBtn:"الرئيسية",candidateRegisterNav:"دخول / تسجيل الكوادر",authBtn:"دخول الحساب",heroJobsBtn:"استكشف الوظائف",heroRegisterBtn:"ابدأ التسجيل",
+  servicesTitle:"حلول توظيف متكاملة تحت إدارة واحدة",processTitle:"فرصك المهنية بإجراءات واضحة وخصوصية محفوظة",
+  "hero-title":"بوابتك المهنية نحو مستقبل أكثر تميزاً","hero-kicker":"منصة الحميري الدولية","hero-desc":"فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية. نربط الكفاءات بالفرص مع الحفاظ على الخصوصية ومرور الطلبات عبر إدارة المنصة."
+ };
+ const english={
+  homeBtn:"Home",candidateRegisterNav:"Candidate Sign up / Login",authBtn:"Account Login",heroJobsBtn:"Explore Jobs",heroRegisterBtn:"Get Started",
+  servicesTitle:"Complete Recruitment Solutions Under One Administration",processTitle:"Your Career Opportunities, Clear Process and Protected Privacy",
+  "hero-title":"Your Professional Gateway to a Brighter Future","hero-kicker":"Al-Humairi International Platform","hero-desc":"Medical and administrative opportunities across Yemen and the Gulf, managed centrally. We connect talent with opportunities while protecting privacy and keeping communication through platform administration."
+ };
+ const el=id=>document.getElementById(id);
+ function applyLanguage(){
+  const en=language==="en",dict=en?english:arabic;
+  document.documentElement.lang=en?"en":"ar";document.documentElement.dir=en?"ltr":"rtl";
+  Object.keys(dict).forEach(k=>{const node=el(k);if(node)node.textContent=dict[k];});
+  const heroTitle=document.querySelector(".hero-copy h2"),kicker=document.querySelector(".hero-copy .royal-kicker"),desc=document.querySelector(".hero-copy>p");
+  if(heroTitle)heroTitle.textContent=dict["hero-title"];if(kicker)kicker.textContent=dict["hero-kicker"];if(desc)desc.textContent=dict["hero-desc"];
+  const trust=document.querySelectorAll(".hero-trust span");
+  const trustText=en?["Privacy Protected","Central Administration","Yemen & Gulf Opportunities"]:["خصوصية محفوظة","إدارة مركزية","فرص اليمن والخليج"];
+  trust.forEach((n,i)=>{if(trustText[i])n.textContent=trustText[i];});
+  const tickerLabel=document.querySelector(".ticker-label");if(tickerLabel)tickerLabel.textContent=en?"Latest Updates":"آخر الإعلانات";
+  langBtn.textContent=en?"عربي":"EN";langBtn.setAttribute("aria-label",en?"التبديل إلى العربية":"Switch to Arabic");
+ }
+ function applyTheme(){
+  body.dataset.theme=theme;
+  const dark=theme==="dark";
+  el("themeIcon").textContent=dark?"☀":"☾";
+  el("themeText").textContent=dark?(language==="en"?"Light mode":"الوضع النهاري"):(language==="en"?"Dark mode":"الوضع الليلي");
+  themeBtn.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+  try{localStorage.setItem("alhumairi-theme",theme);}catch(e){}
+ }
+ langBtn.addEventListener("click",()=>{language=language==="ar"?"en":"ar";try{localStorage.setItem("alhumairi-language",language);}catch(e){}applyLanguage();applyTheme();});
+ themeBtn.addEventListener("click",()=>{theme=theme==="light"?"dark":"light";applyTheme();});
+ applyLanguage();applyTheme();
+})();
+</script>
 </body></html>
