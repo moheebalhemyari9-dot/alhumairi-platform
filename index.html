@@ -1362,7 +1362,7 @@ async function adminInbox(){
  $("inviteFriendsBtn").onclick=async()=>{
   const inviteText="أدعوك لاكتشاف منصة الحميري الدولية للتوظيف الطبي والإداري في اليمن والخليج: "+window.location.origin+" — فرص مهنية بإدارة مركزية تحفظ خصوصية الجميع.";
   try{if(navigator.share){await navigator.share({title:"منصة الحميري الدولية",text:inviteText,url:window.location.origin});}
-   else{window.open("https://wa.me/?text="+encodeURIComponent(inviteText)," _blank");}}
+   else{window.open("https://wa.me/?text="+encodeURIComponent(inviteText),"_blank");}}
   catch(error){if(error?.name!=="AbortError")window.open("https://wa.me/?text="+encodeURIComponent(inviteText),"_blank");}
   closeMainMenu();
  };
