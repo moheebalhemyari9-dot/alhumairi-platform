@@ -436,11 +436,32 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
 }
 </style>
 
+<style id="royal-collapsible-main-menu">
+header .top{position:relative}
+.main-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:112px;min-height:48px;padding:10px 16px;border:1px solid #e4c779;border-radius:14px;background:linear-gradient(135deg,#f4dda0,#c79b48);color:#10294d;font-weight:900;box-shadow:0 7px 18px #020d2038}
+.menu-toggle-icon{font-size:21px;line-height:1}
+.main-menu-panel{display:none!important;position:absolute;z-index:100;top:calc(100% + 12px);inset-inline-end:0;width:min(370px,calc(100vw - 24px));max-height:min(78vh,650px);overflow-y:auto;padding:15px;flex-direction:column;align-items:stretch;gap:9px;border:1px solid #d8b15c;border-radius:19px;background:linear-gradient(155deg,#102b50,#071a35);box-shadow:0 22px 55px #020d2066}
+.main-menu-panel.is-open{display:flex!important}
+.main-menu-panel>button{width:100%;min-height:46px;text-align:center}
+.main-menu-panel .site-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.main-menu-panel .site-tools button{width:100%;min-height:44px}
+.menu-section-label{padding:4px 7px 2px;color:#e8cb83;font-size:12px;font-weight:900;border-bottom:1px solid #ffffff25}
+.main-menu-panel .secondary{background:#f0f3f8;color:#17365d;border:1px solid #dce5f0}
+.main-menu-panel .danger{background:#f8e4e4;color:#9e3333}
+@media(max-width:800px){
+ header .top{display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:10px}
+ header .brand{flex:1 1 auto;min-width:0}
+ header .brand h1{font-size:clamp(14px,3.5vw,18px)}
+ .main-menu-toggle{flex:0 0 auto;min-width:100px;padding:9px 12px}
+ .main-menu-panel{top:calc(100% + 9px);inset-inline-end:0}
+}
+@media(max-width:420px){.main-menu-toggle{min-width:88px;font-size:13px}.menu-toggle-icon{font-size:19px}}
+</style>
 </head>
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <button type="button" id="mainMenuToggle" class="main-menu-toggle" aria-expanded="false" aria-controls="mainMenuPanel"><span class="menu-toggle-icon">☰</span><span>القائمة</span></button><nav id="mainMenuPanel" class="main-menu-panel" aria-label="القائمة الرئيسية"><div class="menu-section-label">الإعدادات</div><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><div class="menu-section-label">أقسام المنصة</div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button type="button" class="secondary" id="inviteFriendsBtn">دعوة الأصدقاء</button><button type="button" class="secondary" id="menuReviewsBtn">تقييم المنصة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -1330,6 +1351,22 @@ async function adminInbox(){
   if(error){$("adminInbox").textContent="تعذر تحميل الرسائل.";return;}
   $("adminInbox").innerHTML=data?.length?`<table><tr><th>الموضوع</th><th>الرسالة</th><th>النوع</th><th>الحالة</th></tr>${data.map(m=>`<tr><td>${esc(m.subject)}</td><td>${esc(m.message)}</td><td>${esc(m.sender_type)}</td><td>${esc(m.status)}</td></tr>`).join("")}</table>`:"لا توجد رسائل.";
  }
+ const mainMenuToggle=$("mainMenuToggle"),mainMenuPanel=$("mainMenuPanel");
+ function closeMainMenu(){if(!mainMenuToggle||!mainMenuPanel)return;mainMenuPanel.classList.remove("is-open");mainMenuToggle.setAttribute("aria-expanded","false");}
+ if(mainMenuToggle&&mainMenuPanel){
+  mainMenuToggle.addEventListener("click",()=>{const open=!mainMenuPanel.classList.contains("is-open");mainMenuPanel.classList.toggle("is-open",open);mainMenuToggle.setAttribute("aria-expanded",String(open));});
+  document.addEventListener("click",event=>{if(!mainMenuPanel.contains(event.target)&&!mainMenuToggle.contains(event.target))closeMainMenu();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMainMenu();});
+  mainMenuPanel.querySelectorAll("button").forEach(button=>button.addEventListener("click",event=>{if(event.currentTarget.id!=="inviteFriendsBtn"&&event.currentTarget.id!=="menuReviewsBtn")closeMainMenu();}));
+ }
+ $("inviteFriendsBtn").onclick=async()=>{
+  const inviteText="أدعوك لاكتشاف منصة الحميري الدولية للتوظيف الطبي والإداري في اليمن والخليج: "+window.location.origin+" — فرص مهنية بإدارة مركزية تحفظ خصوصية الجميع.";
+  try{if(navigator.share){await navigator.share({title:"منصة الحميري الدولية",text:inviteText,url:window.location.origin});}
+   else{window.open("https://wa.me/?text="+encodeURIComponent(inviteText)," _blank");}}
+  catch(error){if(error?.name!=="AbortError")window.open("https://wa.me/?text="+encodeURIComponent(inviteText),"_blank");}
+  closeMainMenu();
+ };
+ $("menuReviewsBtn").onclick=()=>{$("reviewsSection")?.scrollIntoView({behavior:"smooth",block:"start"});closeMainMenu();};
  $("heroJobsBtn").onclick=()=> $("jobsSection").scrollIntoView({behavior:"smooth"});
  async function loadPlatformReviews(){
   const box=$("reviewsList"),summary=$("reviewsSummary");if(!box)return;
