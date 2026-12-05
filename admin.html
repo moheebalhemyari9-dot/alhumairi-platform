@@ -255,6 +255,10 @@ header nav button{white-space:nowrap}
 .platform-contact-float .contact-wa{background:#168b55;color:#fff}
 .platform-contact-float .contact-email{background:linear-gradient(135deg,#f4dfaa,#d5ad59);color:#172b4b}
 @media(max-width:480px){.platform-contact-float{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.platform-contact-float a{min-width:132px;padding:10px 13px;font-size:13px}}
+
+.royal-member-rating-admin{border:1px solid #d9bd79;background:linear-gradient(145deg,#fff,#fbf8ef);box-shadow:0 12px 30px #102b5510}
+.royal-member-rating-admin>.section-title h3{color:#102b50}
+.royal-member-rating-admin article.card{border-radius:16px;background:#fff}
 </style>
 
 <style id="admin-route-lock">
@@ -484,6 +488,7 @@ body.admin-route #adminGateNotice{display:block!important}
   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
   <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><div class="row"><button class="secondary" id="adminUsersBtn">تحديث</button><button id="createTestAccountsBtn" type="button">إنشاء حسابات الاختبار الثلاثة</button></div></div><p class="muted">إنشاء كادر طبي ومنشأة طبية ومكتب توظيف تجريبي، وتبقى جميعها بانتظار موافقة الإدارة.</p><div id="testAccountsResult" class="notice hidden" aria-live="polite"></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
+ <div class="card royal-member-rating-admin" style="margin-top:16px"><div class="section-title"><h3>التقييم المهني من الإدارة المركزية</h3><button class="secondary" id="adminMemberRatingsBtn">تحديث الكوادر والمكاتب والمنشآت</button></div><p class="muted">تقييم داخلي مهني تمنحه إدارة الحميري للحسابات المعتمدة. يمكن نشر درجة النجوم على بطاقة الكادر، ولا تُعرض الملاحظات الإدارية الخاصة للعامة.</p><div id="adminMemberRatings" class="muted">اضغط تحديث لعرض الأعضاء وتقييمهم.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات تسجيل المنشآت الطبية</h3><button class="secondary" id="adminFacilityRequestsBtn">تحديث الطلبات</button></div><p class="muted">لا يُفعّل حساب المنشأة إلا بعد مراجعة الإدارة المركزية واعتماده.</p><div id="adminFacilityRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف واحتياجات الكوادر من المنشآت</h3><button class="secondary" id="adminFacilityStaffingBtn">تحديث الطلبات</button></div><p class="muted">جميع الطلبات تظهر للإدارة فقط، ولا تُنشر الوظائف أو تُكشف هويات المرشحين تلقائياً.</p><div id="adminFacilityStaffing" class="muted">اضغط تحديث لعرض الطلبات.</div></div>
 <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة تقييمات المنصة</h3><button class="secondary" id="adminReviewsBtn">تحديث التقييمات</button></div><p class="muted">يمكن للإدارة تعديل نص التعليق وتقييم النجوم أو إخفاء التقييم أو حذفه نهائياً.</p><div id="adminReviews" class="muted">اضغط تحديث لعرض التقييمات.</div></div>
@@ -1202,6 +1207,34 @@ async function publishFacilityJobRequest(id){
 }
 async function adminFacilityStaffingRequests(){const box=$("adminFacilityStaffing");box.textContent="جارٍ تحميل طلبات المنشآت…";try{const {data,error}=await adminRest("facility_staffing_requests?select=*&order=created_at.desc");if(error)throw error;if(!data?.length){box.textContent="لا توجد طلبات وظائف أو كوادر واردة من المنشآت.";return;}const labels={pending:"قيد المراجعة",under_review:"تحت الدراسة",approved:"تمت الموافقة",rejected:"مرفوض",fulfilled:"تم توفير الاحتياج",cancelled:"ملغى"};box.innerHTML='<div style="overflow-x:auto"><table><tr><th>النوع</th><th>الطلب</th><th>الراتب والمزايا المحددة من المنشأة</th><th>الشروط والتفاصيل</th><th>الموقع</th><th>الحالة</th><th>ملاحظات الإدارة</th><th>الإجراء</th></tr>'+data.map(x=>'<tr><td>'+(x.request_type==="job"?"وظيفة شاغرة":"طلب كادر")+'</td><td><b>'+esc(x.title)+'</b><br>'+esc(x.specialty||"")+'<br>العدد: '+esc(x.quantity||1)+'</td><td>'+(x.salary_min!=null||x.salary_max!=null?esc(x.salary_min??"—")+" - "+esc(x.salary_max??"—")+" "+esc(x.currency||""):"الراتب غير محدد")+'<br>السكن: '+esc(x.housing_details||"غير محدد")+'<br>التغذية: '+esc(x.food_details||"غير محددة")+'<br>العمولة: '+esc(x.commission_details||"غير محددة")+'<br>الدوام: '+esc(x.working_hours||"غير محدد")+'<br>مزايا أخرى: '+esc(x.other_benefits||"لا يوجد")+'</td><td>'+esc(x.details||"—")+'<br>الخبرة: '+esc(x.experience_years??"—")+'<br>المؤهل: '+esc(x.qualification||"—")+'</td><td>'+esc([x.city,x.country].filter(Boolean).join("، ")||"—")+'</td><td>'+esc(labels[x.status]||x.status)+'</td><td><input data-staff-note="'+x.id+'" value="'+esc(x.admin_notes||"")+'" placeholder="ملاحظة للإدارة"></td><td>'+(x.request_type==="job"&&(x.status==="pending"||x.status==="under_review")?'<button data-facility-publish="'+x.id+'">مراجعة ونشر الوظيفة</button><br>':"")+'<select data-staff-status="'+x.id+'">'+["pending","under_review","approved","rejected","fulfilled","cancelled"].map(s=>'<option value="'+s+'" '+(x.status===s?"selected":"")+'>'+labels[s]+'</option>').join("")+'</select><button data-staff-save="'+x.id+'" style="margin-top:6px">حفظ الحالة</button></td></tr>').join("")+'</table></div>';box.querySelectorAll("[data-facility-publish]").forEach(b=>b.onclick=()=>publishFacilityJobRequest(b.dataset.facilityPublish));box.querySelectorAll("[data-staff-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.staffSave,status=box.querySelector('[data-staff-status="'+id+'"]').value,admin_notes=box.querySelector('[data-staff-note="'+id+'"]').value.trim()||null;try{await adminRest("facility_staffing_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,admin_notes,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}});msg("تم تحديث طلب المنشأة.","success");await adminFacilityStaffingRequests();}catch(e){msg("تعذر تحديث الطلب: "+e.message,"error");}});}catch(e){box.textContent="تعذر تحميل طلبات المنشآت: "+e.message;}}
 
+async function adminMemberRatings(){
+ const box=$("adminMemberRatings"),button=$("adminMemberRatingsBtn");if(!box)return;
+ box.textContent="جارٍ تحميل حسابات الكادر والمكاتب والمنشآت…";if(button)button.disabled=true;
+ try{
+  const [members,assessments]=await Promise.all([
+   adminRest("profiles?select=id,full_name,role,account_status,professional_category,specialty&role=in.(candidate,agency,facility)&order=created_at.desc"),
+   adminRest("member_admin_assessments?select=profile_id,rating,admin_note,is_published")
+  ]);
+  const map=new Map((assessments.data||[]).map(x=>[x.profile_id,x]));
+  const names={candidate:"كادر",agency:"مكتب توظيف",facility:"منشأة طبية"};
+  const rows=members.data||[];
+  if(!rows.length){box.textContent="لا توجد حسابات مسجلة في هذه الأقسام.";return;}
+  box.innerHTML=rows.map(p=>{
+   const a=map.get(p.id)||{};
+   return '<article class="card" style="margin:10px 0;padding:16px;border:1px solid #dfc783"><div class="row" style="justify-content:space-between"><b>'+esc(names[p.role]||"عضو")+' — '+esc(p.full_name||"اسم غير مكتمل")+'</b><span class="status">'+esc(p.account_status||"—")+'</span></div><div class="muted">'+esc(p.specialty||p.professional_category||"")+'</div><div class="grid" style="margin-top:8px"><div><label>تقييم الإدارة من 5</label><select data-member-rating="'+p.id+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(Number(a.rating||5)===n?"selected":"")+'>'+n+' من 5 نجوم</option>').join("")+'</select></div><div><label>ظهور التقييم على البطاقة</label><select data-member-publish="'+p.id+'"><option value="true" '+(a.is_published!==false?"selected":"")+'>منشور</option><option value="false" '+(a.is_published===false?"selected":"")+'>مخفي</option></select></div></div><label>ملاحظة إدارية داخلية (لا تظهر للعامة)</label><textarea data-member-note="'+p.id+'" rows="2" maxlength="1200">'+esc(a.admin_note||"")+'</textarea><button data-member-save="'+p.id+'" style="margin-top:8px">حفظ تقييم الإدارة</button></article>';
+  }).join("");
+  box.querySelectorAll("[data-member-save]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.memberSave,rating=Number(box.querySelector('[data-member-rating="'+id+'"]').value),is_published=box.querySelector('[data-member-publish="'+id+'"]').value==="true",admin_note=box.querySelector('[data-member-note="'+id+'"]').value.trim()||null;
+   b.disabled=true;
+   try{
+    await adminRest("member_admin_assessments?on_conflict=profile_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:{profile_id:id,rating,admin_note,is_published,assessed_by:currentUser.id,updated_at:new Date().toISOString()}});
+    msg("تم حفظ تقييم الإدارة المركزية.","success");await adminMemberRatings();
+   }catch(e){msg("تعذر حفظ التقييم: "+e.message,"error");b.disabled=false;}
+  });
+ }catch(e){box.textContent="تعذر تحميل تقييمات الأعضاء: "+e.message;}
+ finally{if(button)button.disabled=false;}
+}
+
 async function adminReviews(){
  const box=$("adminReviews");box.textContent="جارٍ تحميل التقييمات…";
  try{
@@ -1399,7 +1432,7 @@ async function adminInbox(){
  $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
- $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("adminFacilityStaffingBtn").onclick=adminFacilityStaffingRequests;$("adminReviewsBtn").onclick=adminReviews;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;$("refreshCandidateAdminThreads").onclick=loadAdminCandidateThreads;
+ $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("adminFacilityStaffingBtn").onclick=adminFacilityStaffingRequests;$("adminReviewsBtn").onclick=adminReviews;$("adminMemberRatingsBtn").onclick=adminMemberRatings;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;$("refreshCandidateAdminThreads").onclick=loadAdminCandidateThreads;
  $("runSmartMatching").onclick=runSmartMatching;$("refreshBlindReferrals").onclick=loadBlindReferrals;
  
  $("createTestAccountsBtn").onclick=async()=>{
