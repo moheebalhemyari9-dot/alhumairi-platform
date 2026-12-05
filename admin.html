@@ -888,14 +888,34 @@ async function deleteAnnouncement(id){
   msg(data.session?"تم إنشاء الحساب وحفظ بياناتك وصورتك الشخصية. الحساب بانتظار مراجعة الإدارة.":"تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول؛ ستُستكمل بياناتك المهنية. إذا لم تُرفع الصورة، اخترها مجدداً بعد الدخول.","success");
  }
  async function addJob(){
+  const button=$("addJobBtn");
+  if(!currentUser||!isAdmin){msg("إضافة الوظائف متاحة للإدارة المركزية فقط. سجّل الدخول بحساب المدير ثم أعد المحاولة.","error");return;}
   const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
-  if(!title||!description){msg("أدخل المسمى والوصف على الأقل.","error");return;}
+  if(!title||!description){msg("أدخل المسمى الوظيفي والوصف على الأقل.","error");return;}
+  if((min&&Number(min)<0)||(max&&Number(max)<0)){msg("الراتب لا يمكن أن يكون سالباً.","error");return;}
   if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الحد الأعلى.","error");return;}
-  const {error}=await db.from("jobs").insert({title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,required_experience_years:$("jobRequiredExperience").value?Number($("jobRequiredExperience").value):null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,housing_details:$("jobHousing").value.trim()||null,food_details:$("jobFood").value.trim()||null,commission_details:$("jobCommission").value.trim()||null,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id});
-  if(error){msg("تعذر نشر الوظيفة: "+error.message,"error");return;}
-  msg("تم نشر الوظيفة.","success");["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobRequiredExperience","jobSalaryMin","jobSalaryMax","jobHousing","jobFood","jobCommission","jobExpires"].forEach(id=>$(id).value="");loadJobs();adminJobs();adminStats();
- }
- async function addOrg(){
+  if(button){button.disabled=true;button.textContent="جارٍ نشر الوظيفة…";}
+  try{
+    const {data:sessionData,error:sessionError}=await db.auth.getSession();
+    if(sessionError)throw sessionError;
+    const session=sessionData?.session;
+    if(!session?.access_token||session.user?.id!==currentUser.id)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+    const payload={title,description,requirements:$("jobRequirements").value.trim()||null,country:$("jobCountry").value.trim()||null,city:$("jobCity").value.trim()||null,specialty:$("jobSpecialty").value.trim()||null,required_experience_years:$("jobRequiredExperience").value?Number($("jobRequiredExperience").value):null,employment_type:$("jobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("jobCurrency").value,housing_details:$("jobHousing").value.trim()||null,food_details:$("jobFood").value.trim()||null,commission_details:$("jobCommission").value.trim()||null,expires_at:$("jobExpires").value?new Date($("jobExpires").value+"T23:59:59").toISOString():null,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id};
+    const {data,error}=await db.from("jobs").insert(payload).select("id").single();
+    if(error)throw error;
+    if(!data?.id)throw new Error("لم يصل تأكيد حفظ الوظيفة من قاعدة البيانات.");
+    msg("تم نشر الوظيفة وحفظها بنجاح.","success");
+    ["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobRequiredExperience","jobSalaryMin","jobSalaryMax","jobHousing","jobFood","jobCommission","jobExpires"].forEach(id=>$(id).value="");
+    await Promise.all([loadJobs(),adminJobs(),adminStats()]);
+  }catch(error){
+    console.error("addJob failed:",error);
+    const detail=[error?.message,error?.details,error?.hint,error?.code].filter(Boolean).join(" — ");
+    msg("تعذر نشر الوظيفة: "+(detail||"حدث خطأ غير معروف. سجّل الدخول كمدير ثم أعد المحاولة."),"error");
+  }finally{
+    if(button){button.disabled=false;button.textContent="نشر الوظيفة";}
+  }
+}
+  async function addOrg(){
   const name=$("orgName").value.trim();if(!name){msg("أدخل اسم الجهة.","error");return;}
   const {error}=await db.from("organizations").insert({name,organization_type:$("orgType").value,country:$("orgCountry").value.trim()||null,city:$("orgCity").value.trim()||null,verification_status:"pending"});
   if(error){msg("تعذر حفظ الجهة: "+error.message,"error");return;}
