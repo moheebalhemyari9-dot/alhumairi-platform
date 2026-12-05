@@ -890,8 +890,18 @@ async function deleteAnnouncement(id){
  async function addJob(){
   const button=$("addJobBtn");
   if(!currentUser||!isAdmin){msg("إضافة الوظائف متاحة للإدارة المركزية فقط. سجّل الدخول بحساب المدير ثم أعد المحاولة.","error");return;}
-  const title=$("jobTitle").value.trim(),description=$("jobDescription").value.trim(),min=$("jobSalaryMin").value,max=$("jobSalaryMax").value;
-  if(!title||!description){msg("أدخل المسمى الوظيفي والوصف على الأقل.","error");return;}
+  const titleField=document.getElementById("jobTitle");
+  const descriptionField=document.getElementById("jobDescription");
+  const title=String(titleField?.value??"").trim();
+  const description=String(descriptionField?.value??"").trim();
+  const min=String(document.getElementById("jobSalaryMin")?.value??"").trim();
+  const max=String(document.getElementById("jobSalaryMax")?.value??"").trim();
+  if(!title||!description){
+    const missing=!title&&!description?"المسمى الوظيفي والوصف":!title?"المسمى الوظيفي":"الوصف";
+    msg("لم يتم التقاط حقل "+missing+". اضغط داخل الحقل وأعد كتابة النص ثم حاول النشر.","error");
+    (!title?titleField:descriptionField)?.focus();
+    return;
+  }
   if((min&&Number(min)<0)||(max&&Number(max)<0)){msg("الراتب لا يمكن أن يكون سالباً.","error");return;}
   if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الحد الأعلى.","error");return;}
   if(button){button.disabled=true;button.textContent="جارٍ نشر الوظيفة…";}
