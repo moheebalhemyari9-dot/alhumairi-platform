@@ -1364,7 +1364,7 @@ async function adminInbox(){
     "موجود مسبقاً — "+x.type+"\nالبريد: "+x.email+"\nلم تتغير كلمة المرور.\n").join("\n");
    box.className="notice success";box.textContent=data.message+"\n\n"+lines+"\nاحتفظ بكلمات المرور الآن؛ لن تُعرض مرة أخرى.";
    await adminUsers();await adminFacilityRequests();await adminPartnerRequests();
-  }catch(error){box.className="notice error";box.textContent="تعذر إنشاء حسابات الاختبار: "+error.message;}
+  }catch(error){let detail=error?.message||"خطأ غير معروف";try{if(error?.context?.json){const body=await error.context.json();detail=body.details||body.error||detail;}}catch(e){}box.className="notice error";box.textContent="تعذر إنشاء حسابات الاختبار: "+detail;}
   finally{button.disabled=false;button.textContent="إنشاء حسابات الاختبار الثلاثة";}
  };
 
