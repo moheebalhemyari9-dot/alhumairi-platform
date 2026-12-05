@@ -642,8 +642,30 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
  let candidateNotificationChannel=null,candidateNotificationUserId=null;
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function msg(text, kind="notice"){ const box=$("message"); box.className="notice "+kind; box.textContent=text; box.style.position="fixed"; box.style.top="calc(12px + env(safe-area-inset-top,0px))"; box.style.left="50%"; box.style.transform="translateX(-50%)"; box.style.width="min(92vw,560px)"; box.style.maxHeight="30vh"; box.style.overflowY="auto"; box.style.zIndex="3000"; box.style.boxShadow="0 8px 28px #071a3840"; box.style.margin="0"; box.style.pointerEvents="none"; box.classList.remove("hidden"); }
- function clearMsg(){ $("message").classList.add("hidden"); }
+ let lastNoticeAnchor=null;
+ document.addEventListener("click",event=>{const el=event.target.closest("button,input,select,textarea");if(el)lastNoticeAnchor=el;},true);
+ document.addEventListener("change",event=>{const el=event.target.closest("input,select,textarea");if(el)lastNoticeAnchor=el;},true);
+ document.addEventListener("submit",event=>{const el=event.submitter||event.target.querySelector('button[type="submit"],button:not([type])');if(el)lastNoticeAnchor=el;},true);
+ function msg(text, kind="notice"){
+  const box=$("message");
+  box.className="notice "+kind;
+  box.textContent=text;
+  box.removeAttribute("style");
+  box.style.position="static";
+  box.style.display="block";
+  box.style.width="100%";
+  box.style.maxWidth="100%";
+  box.style.margin="8px 0";
+  box.style.pointerEvents="auto";
+  const anchor=lastNoticeAnchor||((document.activeElement&&document.activeElement!==document.body)?document.activeElement:null);
+  if(anchor&&anchor.id!=="message"&&anchor.isConnected){
+   const control=anchor.closest("button,input,select,textarea")||anchor;
+   const host=control.matches("input,select,textarea")?(control.parentElement||control):control;
+   host.insertAdjacentElement("afterend",box);
+  }
+  box.classList.remove("hidden");
+ }
+ function clearMsg(){ $("message").classList.add("hidden"); lastNoticeAnchor=null; }
  function show(id,on=true){ $(id).classList.toggle("hidden",!on); }
  const authNavButton=document.getElementById("authBtn");
  if(authNavButton) authNavButton.addEventListener("click",()=>{const panel=document.getElementById("authPanel");if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}});
