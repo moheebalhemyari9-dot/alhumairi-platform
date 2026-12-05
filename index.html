@@ -80,7 +80,7 @@ button{transition:transform .15s ease,filter .15s ease}button:active{transform:s
 
 
 /* Clear access to candidate registration */
-#candidateRegisterNav{background:linear-gradient(135deg,#f2d58e,#c99a3e);color:#14294a;border:1px solid #e8c878;font-weight:800}
+#candidateRegisterNav{background:linear-gradient(135deg,#f2d58e,#c99a3e);color:#14294a;border:1px solid #e8c878;font-weight:800}\n#candidateDirectoryNav{border:1px solid #d8b15c;color:inherit;font-weight:800}\n#candidateDirectorySection{scroll-margin-top:24px}\n.candidate-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:18px}\n.candidate-professional-card{background:var(--surface,#fff);border:1px solid var(--border-soft,#dce4ef);border-radius:18px;padding:18px;box-shadow:var(--shadow-soft,0 8px 24px #102b5012)}
 #authPanel{scroll-margin-top:18px}
 #signupFields label{display:block;margin:10px 0 5px;font-weight:700;color:#213b60}
 #signupFields input,#signupFields select,#signupFields textarea{width:100%;box-sizing:border-box}
@@ -404,7 +404,7 @@ body[data-theme="dark"] .ticker-shell{filter:brightness(.9)}
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <nav><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -1320,6 +1320,7 @@ async function adminInbox(){
  });
  $("dashBtn").onclick=()=>{if(isAdmin){window.location.href="/admin.html";return;}(isAgency?$("agencyPanel"):isFacility?$("facilityPanel"):$("candidatePanel")).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+ $("candidateDirectoryNav").onclick=()=>{const section=$("candidateDirectorySection");if(section){section.scrollIntoView({behavior:"smooth",block:"start"});loadPublicCandidates();}};
  $("refreshJobs").onclick=loadJobs;$("sendCandidateAdminMessage").onclick=sendCandidateAdminMessage;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("submitFacilityJobRequest").onclick=()=>submitFacilityStaffingRequest("job");$("submitFacilityStaffRequest").onclick=()=>submitFacilityStaffingRequest("candidate");$("refreshFacilityStaffingRequests").onclick=loadFacilityStaffingHistory;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
