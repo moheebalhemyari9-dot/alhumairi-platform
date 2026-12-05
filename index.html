@@ -315,13 +315,12 @@ header nav button{white-space:nowrap}
 @keyframes tickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @keyframes tickerLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-<style id="ticker-language-motion-final">
+
 /* Arabic travels left-to-right; English travels right-to-left */
 @keyframes tickerArabicLTR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes tickerEnglishRTL{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .ticker-track[data-language="ar"]{animation-name:tickerArabicLTR!important}
 .ticker-track[data-language="en"]{animation-name:tickerEnglishRTL!important}
-</style>
 </style>
 </head>
 <body>
@@ -651,7 +650,7 @@ header nav button{white-space:nowrap}
   const rows=announcementResult.data||[],active=rows.filter(x=>x.is_active);
   const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
   track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
-  const firstMessage=active[0]?.message||"";
+  const firstMessage=active[0]?.message||"مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.";
   track.dataset.language=/[\u0600-\u06FF]/.test(firstMessage)?"ar":"en";
   const tickerSeconds=Math.max(8,Math.min(120,Number(String(track.style.getPropertyValue("--ticker-speed")).replace("s",""))||32));
   setTickerLanguageMotion(track,tickerSeconds);
