@@ -1004,6 +1004,8 @@ body[data-theme="dark"] hr{border-color:#3a4a60}
  function fillProfileForm(){
   const map={editFullName:"full_name",editPhone:"phone",editCategory:"professional_category",editCountry:"country",editCity:"city",editSpecialty:"specialty",editSubSpecialty:"sub_specialty",editQualification:"qualification",editUniversity:"university",editGraduationYear:"graduation_year",editExperienceYears:"experience_years",editLicenseNumber:"license_number",editLicenseCountry:"license_country",editLicenseExpiry:"license_expiry",editLanguages:"languages",editAvailability:"availability_status",editBio:"professional_bio"};
   for(const [id,key] of Object.entries(map)){const el=$(id);if(!el)continue;let v=profile?.[key]??"";if(key==="languages"&&Array.isArray(v))v=v.join("، ");el.value=v;}
+  const skills=$("editSkills");if(skills)skills.value=Array.isArray(profile?.skills)?profile.skills.join("، "):(profile?.skills||"");
+  const history=$("editWorkHistory");if(history){const rows=Array.isArray(profile?.work_history)?profile.work_history:[];history.value=rows.map(w=>typeof w==="string"?w:[w?.employer,w?.position,w?.period].filter(Boolean).join(" | ")).filter(Boolean).join("\n");}
  }
  async function loadOwnCentralRating(){
  const nodes=document.querySelectorAll("[data-own-member-rating]");if(!nodes.length||!currentUser)return;
