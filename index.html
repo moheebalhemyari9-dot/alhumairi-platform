@@ -817,7 +817,7 @@ body[data-theme="dark"] hr{border-color:#3a4a60}
       <div class="job-salary-panel"><span>الراتب المعروض</span><strong>${esc(salary)}</strong></div>
       <div class="job-meta job-premium-meta"><span class="job-chip">✦ ${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip">◷ ${esc(experience)}</span><span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
       <p class="job-summary job-description-preview">${esc(j.description||"فرصة مهنية متاحة عبر منصة الحميري.")}</p>
-      <div class="job-benefits-row"><span>السكن: ${esc(j.housing_details||"غير محدد")}</span><span>الدوام: ${esc(j.working_hours||"غير محدد")}</span></div>`;
+      <div class="job-benefits-row"><span>السكن: ${esc(j.housing_details||"غير محدد")}</span><span>الدوام: ${esc(j.working_hours||"غير محدد")}</span></div>
       <div class="job-footer"><span class="job-published">◷ نُشرت: ${dateTime(published)}</span><span class="job-views" data-view-count="${j.id}">👁 ${viewMap.get(j.id)||0} مشاهدة</span></div>
       <div class="job-footer" style="display:block;border-top:1px solid var(--line);padding-top:9px"><b>تواصل إدارة المنصة:</b> <a href="tel:+967772689391">+967 772 689 391</a> — <a href="tel:+967736313495">+967 736 313 495</a></div>
       <div class="job-actions"><button type="button" data-job-details="${j.id}">عرض التفاصيل</button>${isTestJob?'<button type="button" class="secondary" disabled aria-disabled="true">للاختبار فقط</button>':`<button type="button" class="secondary" data-apply="${j.id}">التقديم</button>`}</div>
