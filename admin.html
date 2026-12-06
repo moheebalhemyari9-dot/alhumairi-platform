@@ -516,7 +516,7 @@ hr{border-color:#dce3ec}
    <div class="row"><div><label>الاسم الظاهر</label><input id="admCandName"></div><div><label>التصنيف المهني</label><input id="admCandCategory"></div></div>
    <div class="row"><div><label>التخصص</label><input id="admCandSpecialty"></div><div><label>التخصص الفرعي</label><input id="admCandSubSpecialty"></div></div>
    <div class="row"><div><label>المؤهل العلمي</label><input id="admCandQualification"></div><div><label>الجامعة</label><input id="admCandUniversity"></div></div>
-   <div class="row"><div><label>سنة التخرج</label><input id="admCandGraduation" type="number" min="1950" max="2100"></div><div><label>سنوات الخبرة</label><input id="admCandExperience" type="number" min="0" max="60" step="0.5"></div></div>
+   <div class="row"><div><label>سنة التخرج</label><input id="admCandGraduation" type="number" min="1950" max="2100"></div><div><label>سنوات الخبرة</label><input id="admCandExperience" type="number" min="0" max="70" step="0.5"></div></div>
    <div class="row"><div><label>الدولة</label><input id="admCandCountry"></div><div><label>المدينة</label><input id="admCandCity"></div></div>
    <label>اللغات (افصل بينها بفواصل)</label><input id="admCandLanguages">
    <label>المهارات المهنية (افصل بينها بفواصل)</label><input id="admCandSkills">
@@ -1116,6 +1116,8 @@ async function deleteAnnouncement(id){
     work_history:adminCandidateHistory($("admCandHistory").value),professional_bio:$("admCandBio").value.trim()||null,
     availability_status:$("admCandAvailability").value||null,updated_at:new Date().toISOString()
    };
+   const experienceInput=$("admCandExperience").value.trim();
+   if(experienceInput!==""&&(!Number.isFinite(payload.experience_years)||payload.experience_years<0||payload.experience_years>70))throw new Error("سنوات الخبرة يجب أن تكون بين 0 و70 سنة، أو اترك الحقل فارغاً.");
    if(!payload.full_name)throw new Error("الاسم الظاهر مطلوب.");
    const file=$("admCandPhoto").files?.[0];
    if(file){
