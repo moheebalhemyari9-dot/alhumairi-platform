@@ -508,6 +508,27 @@ hr{border-color:#dce3ec}
   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
   <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><div class="row"><button class="secondary" id="adminUsersBtn">تحديث</button><button id="createTestAccountsBtn" type="button">إنشاء حسابات الاختبار الثلاثة</button></div></div><p class="muted">إنشاء كادر طبي ومنشأة طبية ومكتب توظيف تجريبي، وتبقى جميعها بانتظار موافقة الإدارة.</p><div id="testAccountsResult" class="notice hidden" aria-live="polite"></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
+ <div class="card" id="adminCandidateEditorCard" style="margin-top:16px;border:1px solid #d7b45f">
+  <div class="section-title"><h3>تحرير الملف المهني للكادر</h3><button class="secondary" id="refreshCandidateEditor">تحميل الكوادر</button></div>
+  <p class="muted">تعديل البيانات المهنية التي تظهر في البطاقة العامة. لا يتضمن هذا النموذج الهاتف أو البريد أو رقم الترخيص أو ملف السيرة الذاتية.</p>
+  <label for="adminCandidateSelect">اختر الكادر</label><select id="adminCandidateSelect"><option value="">اضغط «تحميل الكوادر» أولاً</option></select>
+  <div id="adminCandidateEditorFields" class="hidden">
+   <div class="row"><div><label>الاسم الظاهر</label><input id="admCandName"></div><div><label>التصنيف المهني</label><input id="admCandCategory"></div></div>
+   <div class="row"><div><label>التخصص</label><input id="admCandSpecialty"></div><div><label>التخصص الفرعي</label><input id="admCandSubSpecialty"></div></div>
+   <div class="row"><div><label>المؤهل العلمي</label><input id="admCandQualification"></div><div><label>الجامعة</label><input id="admCandUniversity"></div></div>
+   <div class="row"><div><label>سنة التخرج</label><input id="admCandGraduation" type="number" min="1950" max="2100"></div><div><label>سنوات الخبرة</label><input id="admCandExperience" type="number" min="0" max="60" step="0.5"></div></div>
+   <div class="row"><div><label>الدولة</label><input id="admCandCountry"></div><div><label>المدينة</label><input id="admCandCity"></div></div>
+   <label>اللغات (افصل بينها بفواصل)</label><input id="admCandLanguages">
+   <label>المهارات المهنية (افصل بينها بفواصل)</label><input id="admCandSkills">
+   <label>الخبرات العملية السابقة (كل خبرة في سطر: جهة العمل | المسمى | الفترة)</label><textarea id="admCandHistory"></textarea>
+   <label>النبذة المهنية</label><textarea id="admCandBio"></textarea>
+   <label>حالة التوفر</label><select id="admCandAvailability"><option value="">غير محدد</option><option value="available">متاح</option><option value="not_available">غير متاح</option><option value="currently_working">على رأس العمل</option></select>
+   <label>الصورة الشخصية (JPG / PNG / WEBP — حتى 5MB)</label><input id="admCandPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+   <div id="admCandPhotoPreview" class="muted"></div>
+   <button id="saveAdminCandidateProfile">حفظ الملف المهني</button>
+  </div>
+  <div id="adminCandidateEditorMessage" class="notice hidden" aria-live="polite"></div>
+ </div>
  <div class="card" style="margin-top:16px;border:1px solid #d7b45f">
   <div class="section-title"><h3>دليل بيانات التواصل — للإدارة المركزية فقط</h3><button class="secondary" id="adminContactDirectoryBtn">تحديث بيانات التواصل</button></div>
   <p class="muted">بيانات سرية تظهر للمدير المخوّل فقط. لا تظهر في الصفحة الرئيسية أو بطاقات الكادر أو حسابات المكاتب والمنشآت الأخرى.</p>
@@ -1045,6 +1066,73 @@ async function deleteAnnouncement(id){
     console.error("adminUsers:",error);
   }finally{if(button)button.disabled=false;}
  }
+ const adminCandidateCache=new Map();
+ function adminCandidateNotice(text,kind="notice"){const box=$("adminCandidateEditorMessage");box.className="notice "+kind;box.textContent=text;box.classList.remove("hidden");}
+ function adminCandidateLines(value){return String(value||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean);}
+ function adminCandidateHistory(value){return String(value||"").split("\n").map(line=>line.trim()).filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return {employer:p[0]||"",position:p[1]||"",period:p.slice(2).join(" | ")||""};});}
+ function adminCandidateHistoryText(rows){return (Array.isArray(rows)?rows:[]).map(x=>typeof x==="string"?x:[x?.employer,x?.position,x?.period].filter(Boolean).join(" | ")).filter(Boolean).join("\n");}
+ async function loadAdminCandidateEditor(){
+  const select=$("adminCandidateSelect"),button=$("refreshCandidateEditor"),fields=$("adminCandidateEditorFields");
+  if(button)button.disabled=true;
+  adminCandidateNotice("جارٍ تحميل ملفات الكوادر…");
+  try{
+   const {data}=await adminRest("profiles?select=id,full_name,professional_category,specialty,sub_specialty,qualification,university,graduation_year,experience_years,country,city,languages,professional_bio,availability_status,profile_photo_path,skills,work_history&role=eq.candidate&order=created_at.desc");
+   adminCandidateCache.clear();(Array.isArray(data)?data:[]).forEach(p=>adminCandidateCache.set(p.id,p));
+   select.innerHTML='<option value="">اختر الكادر</option>'+[...adminCandidateCache.values()].map(p=>'<option value="'+esc(p.id)+'">'+esc(p.full_name||"كادر بدون اسم")+' — '+esc(p.specialty||p.professional_category||"بدون تخصص")+'</option>').join("");
+   fields.classList.add("hidden");
+   adminCandidateNotice(adminCandidateCache.size?"تم تحميل "+adminCandidateCache.size+" ملفاً. اختر كادراً لبدء التعديل.":"لا توجد حسابات كادر مسجلة حالياً.",adminCandidateCache.size?"success":"notice");
+  }catch(error){adminCandidateNotice("تعذر تحميل الكوادر: "+error.message,"error");}
+  finally{if(button)button.disabled=false;}
+ }
+ async function selectAdminCandidate(){
+  const p=adminCandidateCache.get($("adminCandidateSelect").value),fields=$("adminCandidateEditorFields");
+  if(!p){fields.classList.add("hidden");return;}
+  $("admCandName").value=p.full_name||"";$("admCandCategory").value=p.professional_category||"";
+  $("admCandSpecialty").value=p.specialty||"";$("admCandSubSpecialty").value=p.sub_specialty||"";
+  $("admCandQualification").value=p.qualification||"";$("admCandUniversity").value=p.university||"";
+  $("admCandGraduation").value=p.graduation_year??"";$("admCandExperience").value=p.experience_years??"";
+  $("admCandCountry").value=p.country||"";$("admCandCity").value=p.city||"";
+  $("admCandLanguages").value=(p.languages||[]).join("، ");$("admCandSkills").value=(p.skills||[]).join("، ");
+  $("admCandHistory").value=adminCandidateHistoryText(p.work_history);$("admCandBio").value=p.professional_bio||"";
+  $("admCandAvailability").value=p.availability_status||"";$("admCandPhoto").value="";
+  const preview=$("admCandPhotoPreview");preview.textContent=p.profile_photo_path?"الصورة الحالية محفوظة.":"لا توجد صورة شخصية مضافة.";
+  if(p.profile_photo_path){const {data,error}=await db.storage.from("candidate-photos").createSignedUrl(p.profile_photo_path,900);if(!error&&data?.signedUrl)preview.innerHTML='<img src="'+esc(data.signedUrl)+'" alt="الصورة الحالية" style="width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #d8b15c">';}
+  fields.classList.remove("hidden");
+  adminCandidateNotice("تم تحميل بيانات الكادر. عدّل البيانات المطلوبة ثم احفظ.","success");
+ }
+ async function saveAdminCandidateProfile(){
+  const id=$("adminCandidateSelect").value,p=adminCandidateCache.get(id),button=$("saveAdminCandidateProfile");
+  if(!p){adminCandidateNotice("اختر الكادر أولاً.","error");return;}
+  button.disabled=true;
+  try{
+   const payload={
+    full_name:$("admCandName").value.trim(),professional_category:$("admCandCategory").value.trim()||null,
+    specialty:$("admCandSpecialty").value.trim()||null,sub_specialty:$("admCandSubSpecialty").value.trim()||null,
+    qualification:$("admCandQualification").value.trim()||null,university:$("admCandUniversity").value.trim()||null,
+    graduation_year:$("admCandGraduation").value?Number($("admCandGraduation").value):null,
+    experience_years:$("admCandExperience").value?Number($("admCandExperience").value):null,
+    country:$("admCandCountry").value.trim()||null,city:$("admCandCity").value.trim()||null,
+    languages:adminCandidateLines($("admCandLanguages").value),skills:adminCandidateLines($("admCandSkills").value),
+    work_history:adminCandidateHistory($("admCandHistory").value),professional_bio:$("admCandBio").value.trim()||null,
+    availability_status:$("admCandAvailability").value||null,updated_at:new Date().toISOString()
+   };
+   if(!payload.full_name)throw new Error("الاسم الظاهر مطلوب.");
+   const file=$("admCandPhoto").files?.[0];
+   if(file){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP.");
+    if(file.size>5*1024*1024)throw new Error("حجم الصورة أكبر من 5MB.");
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path=id+"/profile-"+crypto.randomUUID()+"."+ext;
+    const uploaded=await db.storage.from("candidate-photos").upload(path,file,{contentType:file.type,upsert:false});
+    if(uploaded.error)throw uploaded.error;
+    payload.profile_photo_path=path;
+   }
+   await adminRest("profiles?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:payload});
+   adminCandidateNotice("تم حفظ الملف المهني بنجاح. ستظهر التعديلات في بطاقة الكادر العامة دون بيانات التواصل.","success");
+   await loadAdminCandidateEditor();$("adminCandidateSelect").value=id;await selectAdminCandidate();
+  }catch(error){adminCandidateNotice("تعذر حفظ الملف المهني: "+(error?.message||"خطأ غير معروف"),"error");}
+  finally{button.disabled=false;}
+ }
  async function adminJobs(){
   const box=$("adminJobs"),button=$("adminJobsBtn");
   if(button)button.disabled=true;
@@ -1557,6 +1645,7 @@ async function adminInbox(){
  };
 
  $("adminUsersBtn").onclick=adminUsers;
+ $("refreshCandidateEditor").onclick=loadAdminCandidateEditor;$("adminCandidateSelect").onchange=selectAdminCandidate;$("saveAdminCandidateProfile").onclick=saveAdminCandidateProfile;
  $("adminContactDirectoryBtn").onclick=adminContactDirectory;
  $("adminCandidateCvsBtn").onclick=adminCandidateCvs;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
