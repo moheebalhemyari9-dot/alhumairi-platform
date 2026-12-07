@@ -1025,7 +1025,7 @@ body[data-theme="dark"] hr{border-color:#3a4a60}
    const cards=await Promise.all(rows.map(async(p,index)=>{
     let views=Number(p.views_count||0);try{const t=await db.rpc("record_candidate_card_view",{p_profile_id:p.profile_id,p_viewer_key:viewerKey});if(!t.error&&t.data!==null)views=Number(t.data)||views;}catch(e){}
     const category=p.professional_category==="medical"?"كادر طبي":p.professional_category==="administrative"?"كادر إداري":"كادر مهني";
-    const availability=p.availability_status==="available"?"متاح للعمل":p.availability_status==="employed"?"على رأس العمل":"الحالة غير معلنة";
+    const availability=p.availability_status==="available"?"متاح للعمل":p.availability_status==="employed"?"على رأس العمل":p.availability_status==="not_available"?"غير متاح حالياً":"الحالة غير معلنة";
     const initials=esc((p.full_name||"ك").trim().slice(0,1));
     let photo='<div class="candidate-monogram" aria-hidden="true">'+initials+'</div>';
     if(p.profile_photo_path){try{const u=await db.storage.from("candidate-photos").createSignedUrl(p.profile_photo_path,3600);if(!u.error&&u.data?.signedUrl){p._publicPhotoUrl=u.data.signedUrl;photo='<img class="candidate-avatar" src="'+esc(u.data.signedUrl)+'" alt="الصورة الشخصية" loading="lazy">';}}catch(e){}}
