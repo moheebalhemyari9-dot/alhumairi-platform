@@ -508,6 +508,30 @@ hr{border-color:#dce3ec}
   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
   <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><div class="row"><button class="secondary" id="adminUsersBtn">تحديث</button><button id="createTestAccountsBtn" type="button">إنشاء حسابات الاختبار الثلاثة</button></div></div><p class="muted">إنشاء كادر طبي ومنشأة طبية ومكتب توظيف تجريبي، وتبقى جميعها بانتظار موافقة الإدارة.</p><div id="testAccountsResult" class="notice hidden" aria-live="polite"></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
  </div>
+ <div class="card" id="adminAddCandidateCard" style="margin-top:16px;border:1px solid #d7b45f">
+  <div class="section-title"><h3>إضافة كادر طبي أو إداري</h3><span class="muted">إنشاء حساب وملف مهني من الإدارة</span></div>
+  <p class="muted">سيُنشأ حساب للكادر بحالة مفعّلة، وتظهر بطاقته العامة بالبيانات المهنية فقط. بيانات التواصل تبقى للإدارة المركزية.</p>
+  <div class="grid">
+   <div><label>الاسم الكامل *</label><input id="newCandName" autocomplete="off"></div>
+   <div><label>البريد الإلكتروني *</label><input id="newCandEmail" type="email" autocomplete="off"></div>
+   <div><label>رقم الهاتف *</label><input id="newCandPhone" type="tel" autocomplete="off"></div>
+   <div><label>نوع الكادر *</label><select id="newCandCategory"><option value="medical">كادر طبي</option><option value="administrative">كادر إداري</option></select></div>
+   <div><label>التخصص</label><input id="newCandSpecialty"></div>
+   <div><label>التخصص الفرعي</label><input id="newCandSubSpecialty"></div>
+   <div><label>المؤهل العلمي</label><input id="newCandQualification"></div>
+   <div><label>الجامعة / المعهد</label><input id="newCandUniversity"></div>
+   <div><label>سنة التخرج</label><input id="newCandGraduation" type="number" min="1950" max="2100"></div>
+   <div><label>سنوات الخبرة</label><input id="newCandExperience" type="number" min="0" max="70" step="0.5"></div>
+   <div><label>الدولة</label><input id="newCandCountry" value="اليمن"></div>
+   <div><label>المدينة</label><input id="newCandCity"></div>
+  </div>
+  <label>اللغات (افصل بينها بفواصل)</label><input id="newCandLanguages" placeholder="العربية، الإنجليزية">
+  <label>المهارات المهنية (افصل بينها بفواصل)</label><input id="newCandSkills">
+  <label>الخبرات العملية السابقة (كل خبرة في سطر: جهة العمل | المسمى | الفترة)</label><textarea id="newCandHistory"></textarea>
+  <label>النبذة المهنية</label><textarea id="newCandBio"></textarea>
+  <button id="createAdminCandidateBtn" type="button">إضافة الكادر وحفظ الملف</button>
+  <div id="newCandResult" class="notice hidden" aria-live="polite" style="white-space:pre-wrap;margin-top:12px"></div>
+ </div>
  <div class="card" id="adminCandidateEditorCard" style="margin-top:16px;border:1px solid #d7b45f">
   <div class="section-title"><h3>تحرير الملف المهني للكادر</h3><button class="secondary" id="refreshCandidateEditor">تحميل الكوادر</button></div>
   <p class="muted">تعديل البيانات المهنية التي تظهر في البطاقة العامة. لا يتضمن هذا النموذج الهاتف أو البريد أو رقم الترخيص أو ملف السيرة الذاتية.</p>
@@ -1071,6 +1095,26 @@ async function deleteAnnouncement(id){
  function adminCandidateLines(value){return String(value||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean);}
  function adminCandidateHistory(value){return String(value||"").split("\n").map(line=>line.trim()).filter(Boolean).map(line=>{const p=line.split("|").map(x=>x.trim());return {employer:p[0]||"",position:p[1]||"",period:p.slice(2).join(" | ")||""};});}
  function adminCandidateHistoryText(rows){return (Array.isArray(rows)?rows:[]).map(x=>typeof x==="string"?x:[x?.employer,x?.position,x?.period].filter(Boolean).join(" | ")).filter(Boolean).join("\n");}
+ async function createAdminCandidate(){
+  const button=$("createAdminCandidateBtn"),box=$("newCandResult");
+  const name=$("newCandName").value.trim(),email=$("newCandEmail").value.trim(),phone=$("newCandPhone").value.trim();
+  const category=$("newCandCategory").value;
+  const experience=$("newCandExperience").value.trim(),graduation=$("newCandGraduation").value.trim();
+  if(!name||!email||!phone){box.className="notice error";box.textContent="أدخل الاسم والبريد الإلكتروني ورقم الهاتف.";box.classList.remove("hidden");return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){box.className="notice error";box.textContent="البريد الإلكتروني غير صحيح.";box.classList.remove("hidden");return;}
+  if(experience!==""&&(!Number.isFinite(Number(experience))||Number(experience)<0||Number(experience)>70)){box.className="notice error";box.textContent="سنوات الخبرة يجب أن تكون بين 0 و70.";box.classList.remove("hidden");return;}
+  if(graduation!==""&&(!Number.isInteger(Number(graduation))||Number(graduation)<1950||Number(graduation)>2100)){box.className="notice error";box.textContent="سنة التخرج غير صحيحة.";box.classList.remove("hidden");return;}
+  button.disabled=true;button.textContent="جارٍ إضافة الكادر…";box.className="notice";box.textContent="جارٍ إنشاء الحساب والملف المهني…";box.classList.remove("hidden");
+  try{
+   const payload={full_name:name,email,phone,professional_category:category,specialty:$("newCandSpecialty").value.trim(),sub_specialty:$("newCandSubSpecialty").value.trim(),qualification:$("newCandQualification").value.trim(),university:$("newCandUniversity").value.trim(),graduation_year:graduation?Number(graduation):null,experience_years:experience?Number(experience):null,country:$("newCandCountry").value.trim(),city:$("newCandCity").value.trim(),languages:adminCandidateLines($("newCandLanguages").value),skills:adminCandidateLines($("newCandSkills").value),work_history:adminCandidateHistory($("newCandHistory").value),professional_bio:$("newCandBio").value.trim()};
+   const {data,error}=await db.functions.invoke("admin-create-candidate",{body:payload});
+   if(error||!data?.success)throw new Error(data?.error||error?.message||"تعذر إنشاء الكادر.");
+   box.className="notice success";box.textContent="تمت إضافة الكادر بنجاح وتفعيل حسابه.\nالبريد: "+data.email+"\nكلمة المرور المؤقتة: "+data.password+"\n\nانسخ كلمة المرور وسلّمها لصاحب الحساب بأمان؛ لن تظهر مرة أخرى.";
+   ["newCandName","newCandEmail","newCandPhone","newCandSpecialty","newCandSubSpecialty","newCandQualification","newCandUniversity","newCandGraduation","newCandExperience","newCandCity","newCandLanguages","newCandSkills","newCandHistory","newCandBio"].forEach(id=>$(id).value="");
+   await adminUsers();await loadAdminCandidateEditor();
+  }catch(error){box.className="notice error";box.textContent="تعذر إضافة الكادر: "+(error?.message||"خطأ غير معروف");}
+  finally{button.disabled=false;button.textContent="إضافة الكادر وحفظ الملف";}
+ }
  async function loadAdminCandidateEditor(){
   const select=$("adminCandidateSelect"),button=$("refreshCandidateEditor"),fields=$("adminCandidateEditorFields");
   if(button)button.disabled=true;
@@ -1647,6 +1691,7 @@ async function adminInbox(){
  };
 
  $("adminUsersBtn").onclick=adminUsers;
+ $("createAdminCandidateBtn").onclick=createAdminCandidate;
  $("refreshCandidateEditor").onclick=loadAdminCandidateEditor;$("adminCandidateSelect").onchange=selectAdminCandidate;$("saveAdminCandidateProfile").onclick=saveAdminCandidateProfile;
  $("adminContactDirectoryBtn").onclick=adminContactDirectory;
  $("adminCandidateCvsBtn").onclick=adminCandidateCvs;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
