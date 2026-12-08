@@ -528,6 +528,8 @@ hr{border-color:#dce3ec}
   <label>اللغات (افصل بينها بفواصل)</label><input id="newCandLanguages" placeholder="العربية، الإنجليزية">
   <label>المهارات المهنية (افصل بينها بفواصل)</label><input id="newCandSkills">
   <label>الخبرات العملية السابقة (كل خبرة في سطر: جهة العمل | المسمى | الفترة)</label><textarea id="newCandHistory"></textarea>
+  <label>الصورة الشخصية (JPG / PNG / WEBP — حتى 5MB)</label><input id="newCandPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+  <div id="newCandPhotoPreview" class="muted" style="margin:8px 0">لم يتم اختيار صورة بعد.</div>
   <label>النبذة المهنية</label><textarea id="newCandBio"></textarea>
   <button id="createAdminCandidateBtn" type="button">إضافة الكادر وحفظ الملف</button>
   <div id="newCandResult" class="notice hidden" aria-live="polite" style="white-space:pre-wrap;margin-top:12px"></div>
@@ -1100,17 +1102,31 @@ async function deleteAnnouncement(id){
   const name=$("newCandName").value.trim(),email=$("newCandEmail").value.trim(),phone=$("newCandPhone").value.trim();
   const category=$("newCandCategory").value;
   const experience=$("newCandExperience").value.trim(),graduation=$("newCandGraduation").value.trim();
+  const photoFile=$("newCandPhoto").files?.[0]||null;
   if(!name||!email||!phone){box.className="notice error";box.textContent="أدخل الاسم والبريد الإلكتروني ورقم الهاتف.";box.classList.remove("hidden");return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){box.className="notice error";box.textContent="البريد الإلكتروني غير صحيح.";box.classList.remove("hidden");return;}
   if(experience!==""&&(!Number.isFinite(Number(experience))||Number(experience)<0||Number(experience)>70)){box.className="notice error";box.textContent="سنوات الخبرة يجب أن تكون بين 0 و70.";box.classList.remove("hidden");return;}
   if(graduation!==""&&(!Number.isInteger(Number(graduation))||Number(graduation)<1950||Number(graduation)>2100)){box.className="notice error";box.textContent="سنة التخرج غير صحيحة.";box.classList.remove("hidden");return;}
+  if(photoFile&&(!["image/jpeg","image/png","image/webp"].includes(photoFile.type)||photoFile.size>5*1024*1024)){box.className="notice error";box.textContent=photoFile.size>5*1024*1024?"حجم الصورة أكبر من 5MB.":"صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP.";box.classList.remove("hidden");return;}
   button.disabled=true;button.textContent="جارٍ إضافة الكادر…";box.className="notice";box.textContent="جارٍ إنشاء الحساب والملف المهني…";box.classList.remove("hidden");
   try{
    const payload={full_name:name,email,phone,professional_category:category,specialty:$("newCandSpecialty").value.trim(),sub_specialty:$("newCandSubSpecialty").value.trim(),qualification:$("newCandQualification").value.trim(),university:$("newCandUniversity").value.trim(),graduation_year:graduation?Number(graduation):null,experience_years:experience?Number(experience):null,country:$("newCandCountry").value.trim(),city:$("newCandCity").value.trim(),languages:adminCandidateLines($("newCandLanguages").value),skills:adminCandidateLines($("newCandSkills").value),work_history:adminCandidateHistory($("newCandHistory").value),professional_bio:$("newCandBio").value.trim()};
    const {data,error}=await db.functions.invoke("admin-create-candidate",{body:payload});
    if(error||!data?.success)throw new Error(data?.error||error?.message||"تعذر إنشاء الكادر.");
-   box.className="notice success";box.textContent="تمت إضافة الكادر بنجاح وتفعيل حسابه.\nالبريد: "+data.email+"\nكلمة المرور المؤقتة: "+data.password+"\n\nانسخ كلمة المرور وسلّمها لصاحب الحساب بأمان؛ لن تظهر مرة أخرى.";
+   let photoMessage="";
+   if(photoFile){
+    const ext=photoFile.type==="image/png"?"png":photoFile.type==="image/webp"?"webp":"jpg";
+    const path=data.id+"/profile-"+crypto.randomUUID()+"."+ext;
+    const uploaded=await db.storage.from("candidate-photos").upload(path,photoFile,{contentType:photoFile.type,upsert:false});
+    if(uploaded.error)photoMessage="\n\nتنبيه: تم إنشاء الحساب، لكن تعذر رفع الصورة: "+uploaded.error.message+" — يمكنك إضافتها لاحقاً من تحرير الملف المهني.";
+    else{
+     try{await adminRest("profiles?id=eq."+encodeURIComponent(data.id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{profile_photo_path:path,updated_at:new Date().toISOString()}});}
+     catch(photoError){photoMessage="\n\nتنبيه: تم رفع الصورة لكن تعذر ربطها بالملف: "+photoError.message+" — أعد إضافتها من تحرير الملف المهني."}
+    }
+   }
+   box.className="notice success";box.textContent="تمت إضافة الكادر بنجاح وتفعيل حسابه."+(photoFile&&!photoMessage?"\nتم حفظ الصورة الشخصية بنجاح.":"")+photoMessage+"\nالبريد: "+data.email+"\nكلمة المرور المؤقتة: "+data.password+"\n\nانسخ كلمة المرور وسلّمها لصاحب الحساب بأمان؛ لن تظهر مرة أخرى.";
    ["newCandName","newCandEmail","newCandPhone","newCandSpecialty","newCandSubSpecialty","newCandQualification","newCandUniversity","newCandGraduation","newCandExperience","newCandCity","newCandLanguages","newCandSkills","newCandHistory","newCandBio"].forEach(id=>$(id).value="");
+   $("newCandPhoto").value="";$("newCandPhotoPreview").textContent="لم يتم اختيار صورة بعد.";
    await adminUsers();await loadAdminCandidateEditor();
   }catch(error){box.className="notice error";box.textContent="تعذر إضافة الكادر: "+(error?.message||"خطأ غير معروف");}
   finally{button.disabled=false;button.textContent="إضافة الكادر وحفظ الملف";}
@@ -1692,6 +1708,7 @@ async function adminInbox(){
 
  $("adminUsersBtn").onclick=adminUsers;
  $("createAdminCandidateBtn").onclick=createAdminCandidate;
+ $("newCandPhoto").onchange=e=>{const file=e.target.files?.[0],preview=$("newCandPhotoPreview");if(!file){preview.textContent="لم يتم اختيار صورة بعد.";return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){preview.textContent=file.size>5*1024*1024?"حجم الصورة أكبر من 5MB.":"اختر صورة JPG أو PNG أو WEBP.";return;}const url=URL.createObjectURL(file);preview.innerHTML="<img src=\""+url+"\" alt=\"معاينة الصورة الشخصية\" style=\"width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #d8b15c\"><div>"+esc(file.name)+"</div>";};
  $("refreshCandidateEditor").onclick=loadAdminCandidateEditor;$("adminCandidateSelect").onchange=selectAdminCandidate;$("saveAdminCandidateProfile").onclick=saveAdminCandidateProfile;
  $("adminContactDirectoryBtn").onclick=adminContactDirectory;
  $("adminCandidateCvsBtn").onclick=adminCandidateCvs;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
