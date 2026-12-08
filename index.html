@@ -4,7 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102c5b"><meta name="description" content="منصة الحميري الدولية للتوظيف الطبي والإداري في اليمن والخليج، بوساطة مركزية تحفظ خصوصية الأطراف.">
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/app-icon.svg">
-<title>منصة الحميري الدولية للتوظيف</title>
+<title>منصة الحميري الدولية للتوظيف الطبي والإداري | اليمن والخليج</title>
+<link rel="canonical" href="https://alhumairi-platform.vercel.app/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="keywords" content="وظائف طبية اليمن, وظائف أطباء اليمن, توظيف طبي الخليج, وظائف تمريض, وظائف إدارية, كادر طبي, منصة الحميري">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_YE">
+<meta property="og:site_name" content="منصة الحميري الدولية للتوظيف">
+<meta property="og:title" content="منصة الحميري الدولية للتوظيف الطبي والإداري">
+<meta property="og:description" content="فرص وظيفية طبية وإدارية وكوادر مهنية في اليمن والخليج عبر وساطة مركزية تحفظ الخصوصية.">
+<meta property="og:url" content="https://alhumairi-platform.vercel.app/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"EmploymentAgency","name":"منصة الحميري الدولية للتوظيف الطبي والإداري","url":"https://alhumairi-platform.vercel.app/","description":"منصة للتوظيف الطبي والإداري في اليمن والخليج بوساطة مركزية تحفظ خصوصية الأطراف.","areaServed":[{"@type":"Country","name":"Yemen"},{"@type":"Place","name":"Gulf region"}],"availableLanguage":["Arabic","English"]}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2.49.4"></script>
 <style>
@@ -540,6 +551,16 @@ body[data-theme="dark"] .tag,body[data-theme="dark"] .job-chip,body[data-theme="
 body[data-theme="dark"] th{background:#24364e;color:#e7d39f}body[data-theme="dark"] td,body[data-theme="dark"] th{border-color:#3a4a60}
 body[data-theme="dark"] hr{border-color:#3a4a60}
 </style>
+<style id="smooth-public-search">
+.directory-search-wrap{margin:14px 0 18px;padding:15px;border:1px solid var(--border-soft,#dce3ec);border-radius:16px;background:var(--surface,#fff);box-shadow:0 7px 20px #102b5509}
+.directory-search-wrap label{margin:0 0 7px;font-weight:800;color:var(--navy,#18365d)}
+.directory-search-wrap input{width:100%;min-height:50px;padding:12px 16px;border:1px solid #cbd5e1;border-radius:13px;background:var(--surface-soft,#f7f9fc);transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.directory-search-wrap input:focus{outline:none;border-color:#c79b45;box-shadow:0 0 0 4px #d8b15c2b;background:var(--surface,#fff)}
+.directory-search-status{margin-top:7px;color:var(--text-muted,#59677a);font-size:13px;min-height:22px}
+.job,.candidate-professional-card{transition:opacity .18s ease,transform .18s ease,box-shadow .18s ease}
+.search-filter-hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){.directory-search-wrap input,.job,.candidate-professional-card{transition:none!important}}
+</style>
 </head>
 <body>
 <header><div class="top">
@@ -630,10 +651,12 @@ body[data-theme="dark"] hr{border-color:#3a4a60}
 <section id="candidateDirectorySection">
  <div class="section-title"><h2>بطاقات الكادر المسجل</h2><button class="secondary" id="refreshCandidateDirectory">تحديث الكادر</button></div>
  <p class="muted">تعرض هذه البطاقات المعلومات المهنية المعتمدة فقط. جميع الاتصالات والترشيحات تتم عبر إدارة الحميري، ولا تظهر بيانات الاتصال أو السير الذاتية هنا.</p>
+ <div class="directory-search-wrap"><label for="candidateSearchInput">ابحث في الكوادر المسجلة</label><input id="candidateSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="الاسم أو التخصص أو المؤهل أو المدينة…" aria-controls="candidateDirectory"><div id="candidateSearchStatus" class="directory-search-status" aria-live="polite">اكتب كلمة للبحث في الملفات المهنية العامة</div></div>
  <div id="candidateDirectory" class="candidate-card-grid"><div class="card muted">جارٍ تحميل الكادر المسجل…</div></div>
 </section>
 <div id="candidateDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="candidateDetailsTitle" aria-hidden="true"><div class="job-modal-panel candidate-details-panel"><button type="button" class="secondary job-modal-close" id="closeCandidateDetails">إغلاق ✕</button><h2 id="candidateDetailsTitle">التفاصيل المهنية للكادر</h2><div id="candidateDetailsBody" class="candidate-details-body"></div></div></div>\n<section id="jobsSection">
  <div class="section-title"><h2>الوظائف المنشورة</h2><button class="secondary" id="refreshJobs">تحديث القائمة</button></div>
+ <div class="directory-search-wrap"><label for="jobSearchInput">ابحث عن فرصة وظيفية</label><input id="jobSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="المسمى أو التخصص أو المدينة أو الدولة…" aria-controls="jobsList"><div id="jobSearchStatus" class="directory-search-status" aria-live="polite">اكتب كلمة للبحث في الوظائف المنشورة</div></div>
  <div id="jobsList" class="job-grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
  <div id="jobDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle"><div class="job-modal-panel"><button type="button" class="secondary job-modal-close" id="closeJobDetails">إغلاق ✕</button><div id="jobDetailsContent"></div></div></div>
 </section>
@@ -811,7 +834,8 @@ body[data-theme="dark"] hr{border-color:#3a4a60}
     const wa="https://wa.me/?text="+encodeURIComponent(shareText+" "+shareUrl);
     const fb="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl);
     const tg="https://t.me/share/url?url="+encodeURIComponent(shareUrl)+"&text="+encodeURIComponent(shareText);
-    return `<article class="job royal-job-card" data-job-card="${j.id}">
+    const searchable=[j.title,j.specialty,j.city,j.country,j.description,j.employment_type,j.qualification].filter(Boolean).join(" ");
+    return `<article class="job royal-job-card" data-job-card="${j.id}" data-search-text="${esc(searchable)}">
       <div class="job-card-topline"><span class="job-opportunity-mark">✦ فرصة مهنية</span>${isTestJob?'<span class="job-test-label">اختبار عرض</span>':'<span class="job-published-label">متاحة للتقديم</span>'}</div>
       <div class="job-heading-row"><div><span class="job-overline">منصة الحميري الدولية</span><h3>${esc(j.title)}</h3></div><div class="job-emblem" aria-hidden="true">هـ</div></div>
       <div class="job-salary-panel"><span>الراتب المعروض</span><strong>${esc(salary)}</strong></div>
@@ -826,6 +850,7 @@ body[data-theme="dark"] hr{border-color:#3a4a60}
    }).join("");
    box.querySelectorAll("[data-apply]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.apply)));
    box.querySelectorAll("[data-job-details]").forEach(b=>b.addEventListener("click",()=>showJobDetails(data.find(j=>j.id===b.dataset.jobDetails))));
+   if(window.applyPublicDirectorySearch)window.applyPublicDirectorySearch("jobs");
    const sharedJobId=new URLSearchParams(location.search).get("job");if(sharedJobId){const sharedJob=data.find(j=>j.id===sharedJobId);if(sharedJob)showJobDetails(sharedJob);}
   }catch(error){
    console.error("loadJobs:",error);
@@ -1684,5 +1709,37 @@ async function adminInbox(){
  applyLanguage();applyTheme();
 })();
 </script>
-\n<style id="candidate-details-complete-photo">.candidate-detail-photo{grid-column:1/-1;display:flex;justify-content:center;padding:8px}.candidate-detail-photo img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid #d8b15c;box-shadow:0 8px 22px #102b5522}</style>\n<style id="candidate-profile-card-upgrade">.candidate-professional-card.royal-candidate-card{display:flex;flex-direction:column;gap:13px;padding:18px;background:linear-gradient(155deg,#fff,#f7f9fd 72%,#f7f0df);border:1px solid #ddc78f}.candidate-identity{display:flex;align-items:center;gap:13px}.candidate-identity .candidate-avatar,.candidate-identity .candidate-monogram{width:76px;height:76px;min-width:76px;border-radius:50%;object-fit:cover;border:3px solid #d8b15c;box-shadow:0 4px 14px #102b5520}.candidate-identity .candidate-monogram{display:grid;place-items:center;background:linear-gradient(145deg,#173d70,#0b1f43);color:#f4d88f;font-size:30px;font-weight:800}.candidate-name-block{min-width:0}.candidate-name-block h3{font-size:18px;overflow-wrap:anywhere}.candidate-details-btn{width:100%;background:linear-gradient(120deg,#102c5b,#1b4c87);color:#fff;border:1px solid #d8b15c}.candidate-details-panel h2{color:#102c5b;margin:12px 0 18px}.candidate-details-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.candidate-detail-row{padding:12px;border:1px solid #e3e9f2;border-radius:12px;background:#f7f9fc;min-width:0}.candidate-detail-row span{display:block;color:#65748a;font-size:12px}.candidate-detail-row strong{display:block;color:#172d4d;overflow-wrap:anywhere;white-space:pre-wrap}.candidate-detail-privacy{grid-column:1/-1;padding:13px;border-radius:12px;background:#fff6df;color:#72551e;line-height:1.9}@media(max-width:560px){.candidate-details-body{grid-template-columns:1fr}.candidate-identity .candidate-avatar,.candidate-identity .candidate-monogram{width:66px;height:66px;min-width:66px}}</style>\n<script id="candidate-details-events">(function(){const box=document.getElementById("candidateDirectory"),modal=document.getElementById("candidateDetailsModal"),close=document.getElementById("closeCandidateDetails");if(box)box.addEventListener("click",e=>{const b=e.target.closest("[data-candidate-index]");if(b)window.showCandidatePublicDetails?.(window.alhumairiPublicCandidates?.[Number(b.dataset.candidateIndex)]);});function hide(){modal?.classList.add("hidden");modal?.setAttribute("aria-hidden","true");}close?.addEventListener("click",hide);modal?.addEventListener("click",e=>{if(e.target===modal)hide();});document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});})();</script>\n</body><!-- Platform release marker: member ratings and candidate card view metrics -->
+\n<style id="candidate-details-complete-photo">.candidate-detail-photo{grid-column:1/-1;display:flex;justify-content:center;padding:8px}.candidate-detail-photo img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid #d8b15c;box-shadow:0 8px 22px #102b5522}</style>\n<style id="candidate-profile-card-upgrade">.candidate-professional-card.royal-candidate-card{display:flex;flex-direction:column;gap:13px;padding:18px;background:linear-gradient(155deg,#fff,#f7f9fd 72%,#f7f0df);border:1px solid #ddc78f}.candidate-identity{display:flex;align-items:center;gap:13px}.candidate-identity .candidate-avatar,.candidate-identity .candidate-monogram{width:76px;height:76px;min-width:76px;border-radius:50%;object-fit:cover;border:3px solid #d8b15c;box-shadow:0 4px 14px #102b5520}.candidate-identity .candidate-monogram{display:grid;place-items:center;background:linear-gradient(145deg,#173d70,#0b1f43);color:#f4d88f;font-size:30px;font-weight:800}.candidate-name-block{min-width:0}.candidate-name-block h3{font-size:18px;overflow-wrap:anywhere}.candidate-details-btn{width:100%;background:linear-gradient(120deg,#102c5b,#1b4c87);color:#fff;border:1px solid #d8b15c}.candidate-details-panel h2{color:#102c5b;margin:12px 0 18px}.candidate-details-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.candidate-detail-row{padding:12px;border:1px solid #e3e9f2;border-radius:12px;background:#f7f9fc;min-width:0}.candidate-detail-row span{display:block;color:#65748a;font-size:12px}.candidate-detail-row strong{display:block;color:#172d4d;overflow-wrap:anywhere;white-space:pre-wrap}.candidate-detail-privacy{grid-column:1/-1;padding:13px;border-radius:12px;background:#fff6df;color:#72551e;line-height:1.9}@media(max-width:560px){.candidate-details-body{grid-template-columns:1fr}.candidate-identity .candidate-avatar,.candidate-identity .candidate-monogram{width:66px;height:66px;min-width:66px}}</style>\n<script id="candidate-details-events">(function(){const box=document.getElementById("candidateDirectory"),modal=document.getElementById("candidateDetailsModal"),close=document.getElementById("closeCandidateDetails");if(box)box.addEventListener("click",e=>{const b=e.target.closest("[data-candidate-index]");if(b)window.showCandidatePublicDetails?.(window.alhumairiPublicCandidates?.[Number(b.dataset.candidateIndex)]);});function hide(){modal?.classList.add("hidden");modal?.setAttribute("aria-hidden","true");}close?.addEventListener("click",hide);modal?.addEventListener("click",e=>{if(e.target===modal)hide();});document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});})();</script>\n<script id="smooth-public-search-engine">
+(function(){
+ const normalize=value=>String(value||"").toLocaleLowerCase("ar").normalize("NFD").replace(/[\\u064B-\\u065F\\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ـ/g,"").replace(/[^\\p{L}\\p{N}\\s]/gu," ").replace(/\\s+/g," ").trim();
+ const timers={};
+ function apply(kind){
+  const jobs=kind==="jobs",input=document.getElementById(jobs?"jobSearchInput":"candidateSearchInput"),list=document.getElementById(jobs?"jobsList":"candidateDirectory"),status=document.getElementById(jobs?"jobSearchStatus":"candidateSearchStatus");
+  if(!input||!list||!status)return;
+  const query=normalize(input.value),terms=query.split(" ").filter(Boolean),cards=[...list.children].filter(el=>el.matches(jobs?".job":" .candidate-professional-card"));
+  let shown=0;
+  cards.forEach(card=>{
+   const source=normalize((card.dataset.searchText||"")+" "+card.textContent);
+   const match=!terms.length||terms.every(term=>source.includes(term));
+   card.classList.toggle("search-filter-hidden",!match);
+   if(match)shown++;
+  });
+  if(!cards.length){status.textContent=jobs?"لا توجد وظائف جاهزة للبحث حالياً.":"لا توجد بطاقات كادر جاهزة للبحث حالياً.";return;}
+  status.textContent=query?(shown?("عدد النتائج: "+shown):"لا توجد نتائج مطابقة. جرّب كلمة أخرى."):(jobs?"عدد الوظائف المنشورة: "+shown:"عدد الكوادر المعروضة: "+shown);
+ }
+ window.applyPublicDirectorySearch=apply;
+ ["jobs","candidates"].forEach(kind=>{
+  const jobs=kind==="jobs",input=document.getElementById(jobs?"jobSearchInput":"candidateSearchInput");
+  if(!input)return;
+  input.addEventListener("input",()=>{
+   clearTimeout(timers[kind]);
+   timers[kind]=setTimeout(()=>apply(jobs?"jobs":"candidates"),110);
+  });
+  input.addEventListener("search",()=>apply(jobs?"jobs":"candidates"));
+ });
+ const observer=new MutationObserver(()=>{["jobs","candidates"].forEach(k=>apply(k));});
+ ["jobsList","candidateDirectory"].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true});});
+})();
+</script>
+</body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
