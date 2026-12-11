@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b55">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<title>تفاصيل فرصة وظيفية | منصة الحميري</title>
+<meta name="description" content="اطّلع على تفاصيل الفرص الوظيفية الطبية والإدارية المنشورة عبر منصة الحميري. التقديم والتواصل حصرياً عبر الإدارة المركزية مع الحفاظ على سرية جهة التوظيف.">
+<link rel="canonical" href="https://alhumairi-platform.vercel.app/job.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="منصة الحميري">
+<meta property="og:locale" content="ar_YE">
+<meta property="og:title" content="تفاصيل فرصة وظيفية | منصة الحميري">
+<meta property="og:description" content="فرص وظيفية طبية وإدارية عبر الوساطة العمياء وإدارة الحميري المركزية.">
+<meta property="og:url" content="https://alhumairi-platform.vercel.app/job.html">
+<style>
+:root{color-scheme:light;--navy:#102b55;--gold:#c9a34a;--ink:#18253a;--muted:#667085;--line:#e6eaf0;--paper:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.85}
+header{background:linear-gradient(125deg,#0c2144,#173d70);color:#fff;padding:22px 16px;border-bottom:3px solid var(--gold)}
+.wrap{width:min(900px,calc(100% - 28px));margin:auto}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:800;color:#fff;text-decoration:none}.back{color:#f4d98f;text-decoration:none}
+main{padding:28px 0 46px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 34px #14294a0d}
+.eyebrow{color:#9a7423;font-weight:700;font-size:13px}h1{color:var(--navy);font-size:clamp(24px,4vw,34px);line-height:1.4;margin:8px 0 16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.chip{background:#f4f6fa;border:1px solid var(--line);border-radius:30px;padding:5px 12px;font-size:13px}
+.salary{background:#102b55;color:#fff;border-right:4px solid var(--gold);padding:14px 18px;border-radius:12px;margin:18px 0}.salary strong{display:block;color:#f4d98f;font-size:21px}
+.block{padding:15px 0;border-bottom:1px solid var(--line)}.block:last-of-type{border:0}.block h2{font-size:17px;color:var(--navy);margin:0 0 5px}.block p{margin:0;white-space:pre-line}
+.notice{margin-top:20px;padding:14px;border:1px solid #ead9aa;background:#fffaf0;border-radius:12px;color:#604b1c}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-block;text-decoration:none;border:0;border-radius:10px;padding:11px 18px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}.btn.secondary{background:#fff;color:var(--navy);border:1px solid #cbd4e1}
+.status{color:var(--muted);text-align:center;padding:35px 10px}footer{text-align:center;color:var(--muted);font-size:13px;padding:22px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e8edf6;--muted:#aab6c8;--line:#34445c;--paper:#0b1423}body{background:var(--paper);color:var(--ink)}.card{background:#142238;border-color:var(--line)}h1,.block h2{color:#f0d58b}.chip{background:#1c2d46;border-color:var(--line)}.btn.secondary{background:#182941;color:#f0d58b;border-color:#52627a}.notice{background:#342d1b;color:#f3dda2;border-color:#796333}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/">منصة الحميري</a><a class="back" href="/#jobsSection">العودة إلى الوظائف ←</a></div></header>
+<main class="wrap"><article class="card" id="jobPage"><div class="status">جارٍ تحميل تفاصيل الوظيفة…</div></article></main>
+<footer>© منصة الحميري الدولية للتوظيف الطبي والإداري · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a></footer>
+<script>
+(()=>{
+ const root=document.getElementById("jobPage");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const params=new URLSearchParams(location.search),id=params.get("id");
+ const base="https://alhumairi-platform.vercel.app";
+ if(id){const canonical=base+"/job.html?id="+encodeURIComponent(id);document.querySelector('link[rel="canonical"]').href=canonical;document.querySelector('meta[property="og:url"]').content=canonical;}
+ const unavailable=()=>{document.querySelector('meta[name="robots"]').content="noindex,follow";root.innerHTML='<div class="status"><h1>الوظيفة غير متاحة حالياً</h1><p>قد يكون الإعلان انتهى أو لم يعد منشوراً.</p><a class="btn" href="/#jobsSection">العودة إلى الوظائف المنشورة</a></div>';};
+ if(!id){unavailable();return;}
+ if(!window.supabase?.createClient){root.innerHTML='<div class="status">تعذر تحميل تفاصيل الوظيفة. تحقق من الاتصال ثم أعد المحاولة.</div>';return;}
+ const db=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
+ db.from("jobs").select("id,title,specialty,country,city,status,employment_type,salary_min,salary_max,currency,expires_at,created_at,published_at,required_experience_years,description,requirements,housing_details,food_details,commission_details,working_hours,other_benefits").eq("id",id).eq("status","published").maybeSingle().then(({data,error})=>{
+  if(error||!data){unavailable();return;}
+  const j=data,now=Date.now(),expiry=j.expires_at?new Date(j.expires_at).getTime():null;
+  if(expiry&&Number.isFinite(expiry)&&expiry<now){unavailable();return;}
+  const salary=(j.salary_min!==null||j.salary_max!==null)?(j.salary_min??"—")+" - "+(j.salary_max??"—")+" "+(j.currency||""):"يحدد بعد المقابلة";
+  const place=[j.city,j.country].filter(Boolean).join("، ")||"يحدد وفق تفاصيل الإعلان";
+  const published=j.published_at||j.created_at;
+  const date=published?new Date(published).toLocaleDateString("ar-YE"):"—";
+  const description=j.description||"فرصة مهنية متاحة عبر منصة الحميري.";
+  document.title=esc(j.title)+" | وظائف منصة الحميري";
+  document.querySelector('meta[name="description"]').content=("فرصة وظيفية: "+j.title+"، "+(j.specialty||"تخصص طبي أو إداري")+". الموقع: "+place+". التقديم والتواصل عبر إدارة منصة الحميري فقط مع الحفاظ على سرية جهة التوظيف.").slice(0,300);
+  document.querySelector('meta[property="og:title"]').content=document.title;
+  document.querySelector('meta[property="og:description"]').content=document.querySelector('meta[name="description"]').content;
+  root.innerHTML=`<span class="eyebrow">فرصة وظيفية منشورة عبر منصة الحميري</span><h1>${esc(j.title)}</h1>
+   <div class="salary"><span>الراتب المعروض</span><strong>${esc(salary)}</strong></div>
+   <div class="meta"><span class="chip">${esc(j.specialty||"التخصص حسب الإعلان")}</span><span class="chip">${esc(place)}</span><span class="chip">الخبرة: ${j.required_experience_years===null?"غير محددة":esc(j.required_experience_years+" سنة")}</span><span class="chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
+   <section class="block"><h2>الوصف الوظيفي</h2><p>${esc(description)}</p></section>
+   <section class="block"><h2>الشروط والمتطلبات</h2><p>${esc(j.requirements||"تحدد من خلال إدارة المنصة.")}</p></section>
+   <section class="block"><h2>السكن</h2><p>${esc(j.housing_details||"غير محدد")}</p></section>
+   <section class="block"><h2>التغذية</h2><p>${esc(j.food_details||"غير محددة")}</p></section>
+   <section class="block"><h2>النسبة والعمولة</h2><p>${esc(j.commission_details||"غير محددة")}</p></section>
+   <section class="block"><h2>ساعات وأيام العمل</h2><p>${esc(j.working_hours||"غير محددة")}</p></section>
+   <section class="block"><h2>مزايا وبدلات أخرى</h2><p>${esc(j.other_benefits||"لا يوجد")}</p></section>
+   <section class="block"><h2>تاريخ النشر</h2><p>${esc(date)}</p></section>
+   <div class="notice"><strong>الوساطة العمياء:</strong> لا يتم إظهار اسم جهة التوظيف أو بياناتها أو أرقام مسؤوليها. جميع الاستفسارات والتقديم والترشيح تتم حصرياً عبر إدارة منصة الحميري.</div>
+   <div class="actions"><a class="btn" href="https://wa.me/967772689391?text=${encodeURIComponent("السلام عليكم، أرغب بالتقديم على فرصة: "+j.title+" (رقم الإعلان: "+j.id+")")}">التقديم عبر إدارة المنصة</a><a class="btn secondary" href="/#jobsSection">استعراض بقية الوظائف</a></div>`;
+  const schema={"@context":"https://schema.org","@type":"WebPage","name":j.title+" | منصة الحميري","description":document.querySelector('meta[name="description"]').content,"url":location.href,"datePublished":published||undefined,"publisher":{"@type":"Organization","name":"منصة الحميري"}};
+  const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify(schema);document.head.appendChild(ld);
+ }).catch(()=>unavailable());
+})();
+</script>
+</body></html>
