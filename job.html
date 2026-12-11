@@ -72,7 +72,7 @@ main{padding:28px 0 46px}.card{background:#fff;border:1px solid var(--line);bord
    <section class="block"><h2>مزايا وبدلات أخرى</h2><p>${esc(j.other_benefits||"لا يوجد")}</p></section>
    <section class="block"><h2>تاريخ النشر</h2><p>${esc(date)}</p></section>
    <div class="notice"><strong>الوساطة العمياء:</strong> لا يتم إظهار اسم جهة التوظيف أو بياناتها أو أرقام مسؤوليها. جميع الاستفسارات والتقديم والترشيح تتم حصرياً عبر إدارة منصة الحميري.</div>
-   <div class="actions"><a class="btn" href="https://wa.me/967772689391?text=${encodeURIComponent("السلام عليكم، أرغب بالتقديم على فرصة: "+j.title+" (رقم الإعلان: "+j.id+")")}">التقديم عبر إدارة المنصة</a><a class="btn secondary" href="/#jobsSection">استعراض بقية الوظائف</a></div>`;
+   <div class="actions"><a class="btn" href="/?job=${encodeURIComponent(j.id)}#jobsSection">التقديم عبر المنصة</a><a class="btn secondary" href="https://wa.me/967772689391?text=${encodeURIComponent("السلام عليكم، أستفسر عن فرصة: "+j.title+" (رقم الإعلان: "+j.id+")")}">استفسار إدارة الحميري</a><a class="btn secondary" href="/#jobsSection">استعراض بقية الوظائف</a></div>`;
   const schema={"@context":"https://schema.org","@type":"WebPage","name":j.title+" | منصة الحميري","description":document.querySelector('meta[name="description"]').content,"url":location.href,"datePublished":published||undefined,"publisher":{"@type":"Organization","name":"منصة الحميري"}};
   const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify(schema);document.head.appendChild(ld);
  }).catch(()=>unavailable());
