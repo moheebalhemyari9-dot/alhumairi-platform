@@ -38,6 +38,7 @@ export default async function handler(req, res) {
 ${urls.join("\n")}
 </urlset>`;
 
+    res.setHeader("X-Robots-Tag", "index, follow");
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
     return res.status(200).send(xml);
