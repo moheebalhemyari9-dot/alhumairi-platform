@@ -4,3 +4,4 @@ Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/
 Sitemap: https://alhumairi-platform.vercel.app/sitemap.xml
+Sitemap: https://alhumairi-platform.vercel.app/jobs-sitemap.xml
