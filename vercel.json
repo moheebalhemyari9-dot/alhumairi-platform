@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/jobs/:category",
+      "destination": "/api/job-category?category=:category"
+    },
+    {
       "source": "/job/:id",
       "destination": "/api/job-page?id=:id"
     },
