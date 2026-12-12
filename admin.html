@@ -1402,10 +1402,10 @@ function normalizeMatchText(value){return String(value||"").toLocaleLowerCase("a
  }
  async function loadBlindReferrals(){
  const box=$("blindReferralsList"),button=$("refreshBlindReferrals");if(button){button.disabled=true;button.textContent="جارٍ التحديث…";}box.textContent="جارٍ تحميل الترشيحات ومواعيد المقابلات…";
- const statusLabels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"تم تحديد مقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"},statusOptions=["prepared","sent","interview","accepted","declined","cancelled"];
+ const statusLabels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"تم تحديد مقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"},statusOptions=["prepared","sent","interview","accepted","declined","cancelled"],resultLabels={pending:"بانتظار النتيجة",passed:"اجتاز المقابلة",second_interview:"مقابلة أخرى",unsuccessful:"غير مناسب"};
  try{
   const [referrals,organizations,eventResult]=await Promise.all([
-   adminRest("blind_referrals?select=id,application_id,organization_id,anonymous_code,summary_for_employer,status,candidate_consent_at,identity_disclosed_at,created_at,updated_at,interview_at,interview_mode,interview_instructions&order=created_at.desc"),
+   adminRest("blind_referrals?select=id,application_id,organization_id,anonymous_code,summary_for_employer,status,candidate_consent_at,identity_disclosed_at,created_at,updated_at,interview_at,interview_mode,interview_instructions,interview_result,interview_result_note,interview_completed_at&order=created_at.desc"),
    adminRest("organizations?select=id,name,verification_status"),
    db.functions.invoke("admin-update-blind-referral-status",{body:{action:"list_events"}})
   ]);
@@ -1419,7 +1419,9 @@ function normalizeMatchText(value){return String(value||"").toLocaleLowerCase("a
    const localValue=r.interview_at?(()=>{const d=new Date(r.interview_at);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);})():"";
    const modeLabels={phone:"مكالمة هاتفية",online:"عن بُعد",platform_office:"مكتب الحميري"};
    const meeting=r.interview_at?'<b>'+date(r.interview_at)+'</b><div class="muted">'+esc(modeLabels[r.interview_mode]||"غير محدد")+'</div><div class="muted">'+esc(r.interview_instructions||"لا توجد تعليمات إضافية")+'</div>':'<span class="muted">لم يحدد موعد بعد</span>';
-   const editor=closed?'<span class="muted">أُغلق هذا الترشيح</span>':'<select data-ref-status="'+r.id+'">'+options+'</select><label class="muted">تاريخ ووقت المقابلة (بتوقيت جهازك)</label><input type="datetime-local" data-ref-at="'+r.id+'" value="'+esc(localValue)+'" style="margin:4px 0"><label class="muted">طريقة المقابلة</label><select data-ref-mode="'+r.id+'"><option value="">اختر الطريقة</option><option value="phone" '+(r.interview_mode==="phone"?"selected":"")+'>مكالمة هاتفية</option><option value="online" '+(r.interview_mode==="online"?"selected":"")+'>مقابلة عن بُعد</option><option value="platform_office" '+(r.interview_mode==="platform_office"?"selected":"")+'>في مكتب الحميري</option></select><textarea data-ref-instructions="'+r.id+'" maxlength="1000" rows="2" placeholder="تعليمات آمنة للمرشح، دون بيانات اتصال مباشرة">'+esc(r.interview_instructions||"")+'</textarea><input data-ref-note="'+r.id+'" maxlength="1000" placeholder="ملاحظة داخلية للإدارة فقط" style="margin:6px 0"><button data-ref-save="'+r.id+'">حفظ وإشعار المرشح</button>';
+   const resultValue=r.interview_result||"pending";
+   const resultEditor=r.interview_at?'<label class="muted">نتيجة المقابلة</label><select data-ref-result="'+r.id+'"><option value="pending" '+(resultValue==="pending"?"selected":"")+'>بانتظار النتيجة</option><option value="passed" '+(resultValue==="passed"?"selected":"")+'>اجتاز المقابلة</option><option value="second_interview" '+(resultValue==="second_interview"?"selected":"")+'>يحتاج مقابلة أخرى</option><option value="unsuccessful" '+(resultValue==="unsuccessful"?"selected":"")+'>غير مناسب</option></select><textarea data-ref-result-note="'+r.id+'" maxlength="2000" rows="2" placeholder="ملاحظات داخلية عن نتيجة المقابلة، لا تظهر للمرشح">'+esc(r.interview_result_note||"")+'</textarea>':'';
+   const editor=closed?'<span class="muted">أُغلق هذا الترشيح</span>':'<select data-ref-status="'+r.id+'">'+options+'</select><label class="muted">تاريخ ووقت المقابلة (بتوقيت جهازك)</label><input type="datetime-local" data-ref-at="'+r.id+'" value="'+esc(localValue)+'" style="margin:4px 0"><label class="muted">طريقة المقابلة</label><select data-ref-mode="'+r.id+'"><option value="">اختر الطريقة</option><option value="phone" '+(r.interview_mode==="phone"?"selected":"")+'>مكالمة هاتفية</option><option value="online" '+(r.interview_mode==="online"?"selected":"")+'>مقابلة عن بُعد</option><option value="platform_office" '+(r.interview_mode==="platform_office"?"selected":"")+'>في مكتب الحميري</option></select><textarea data-ref-instructions="'+r.id+'" maxlength="1000" rows="2" placeholder="تعليمات آمنة للمرشح، دون بيانات اتصال مباشرة">'+esc(r.interview_instructions||"")+'</textarea><input data-ref-note="'+r.id+'" maxlength="1000" placeholder="ملاحظة داخلية للإدارة فقط" style="margin:6px 0">'+resultEditor+'<button data-ref-save="'+r.id+'">حفظ وتحديث الترشيح</button>'
    return '<tr><td><b>'+esc(r.anonymous_code||"—")+'</b><div class="muted">طلب '+esc((r.application_id||"").slice(0,8))+'</div></td><td>'+esc(org?.name||"جهة غير معروفة")+'<div class="muted">'+esc(org?.verification_status||"")+'</div></td><td style="min-width:200px">'+esc(r.summary_for_employer||"—")+'</td><td>'+esc(statusLabels[r.status]||r.status||"—")+historyHtml+'</td><td style="min-width:190px">'+meeting+'</td><td>'+date(r.created_at)+'</td><td>'+(r.identity_disclosed_at?"يوجد إجراء كشف مسجل":"الهوية محجوبة")+'</td><td style="min-width:230px">'+editor+'</td></tr>';
   }).join("")+'</table></div><p class="muted">بيانات المرشح التعريفية لا تظهر هنا. عند حفظ موعد المقابلة، يُرسل إشعار للمرشح بالتاريخ والطريقة والتعليمات، دون اسم المنشأة أو وسيلة اتصال مباشرة. المنطقة الزمنية في الإشعار: اليمن.</p>';
   box.querySelectorAll("[data-ref-save]").forEach(b=>b.onclick=()=>updateBlindReferralStatus(b.dataset.refSave));
@@ -1429,7 +1431,7 @@ function normalizeMatchText(value){return String(value||"").toLocaleLowerCase("a
 async function updateBlindReferralStatus(referralId){
  const get=(key)=>document.querySelector('[data-'+key+'="'+referralId+'"]');
  const select=get("ref-status"),button=get("ref-save");if(!select||!button)return;
- const status=select.value,note=get("ref-note")?.value.trim()||"",interviewAt=get("ref-at")?.value||"",interviewMode=get("ref-mode")?.value||"",interviewInstructions=get("ref-instructions")?.value.trim()||"";
+ const status=select.value,note=get("ref-note")?.value.trim()||"",interviewAt=get("ref-at")?.value||"",interviewMode=get("ref-mode")?.value||"",interviewInstructions=get("ref-instructions")?.value.trim()||"",interviewResult=get("ref-result")?.value||"",interviewResultNote=get("ref-result-note")?.value.trim()||"";
  const labels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"تم تحديد مقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"};
  if(status==="interview"&&(!interviewAt||!interviewMode)){msg("حدد تاريخ ووقت المقابلة وطريقتها أولاً.","error");return;}
  if(status==="interview"&&new Date(interviewAt)<=new Date()){msg("اختر موعداً قادماً.","error");return;}
@@ -1438,10 +1440,11 @@ async function updateBlindReferralStatus(referralId){
  try{
   const body={referral_id:referralId,status,note};
   if(status==="interview")Object.assign(body,{interview_at:new Date(interviewAt).toISOString(),interview_mode:interviewMode,interview_instructions:interviewInstructions});
+  if(interviewResult)Object.assign(body,{interview_result:interviewResult,interview_result_note:interviewResultNote});
   const {data,error}=await db.functions.invoke("admin-update-blind-referral-status",{body});
   if(error){let detail=error.message||"تعذر تحديث الحالة";try{const response=await error.context?.json?.();if(response?.error)detail=response.error;}catch(e){}throw new Error(detail);}
   if(!data?.success)throw new Error(data?.error||"لم يتم تأكيد الحفظ.");
-  msg(status==="interview"?"تم حفظ موعد المقابلة وإرسال إشعار للمرشح.":"تم تحديث حالة الترشيح وتسجيل العملية.","success");await loadBlindReferrals();
+  msg(interviewResult&&interviewResult!=="pending"?"تم حفظ نتيجة المقابلة وتحديث طلب التقديم وإشعار المرشح.":status==="interview"?"تم حفظ موعد المقابلة وإرسال إشعار للمرشح.":"تم تحديث حالة الترشيح وتسجيل العملية.","success");await loadBlindReferrals();
  }catch(error){msg("تعذر حفظ الترشيح: "+(error?.message||"خطأ غير معروف"),"error");button.disabled=false;button.textContent="حفظ وإشعار المرشح";}
 }
 async function loadReferralChoices(){
