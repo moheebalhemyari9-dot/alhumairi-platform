@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/job/:id",
+      "destination": "/api/job-page?id=:id"
+    },
+    {
       "source": "/jobs-sitemap.xml",
       "destination": "/api/jobs-sitemap"
     }
