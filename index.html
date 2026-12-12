@@ -1600,9 +1600,22 @@ async function addJob(){
   });
  }
  async function adminApps(){
+  const box=$("adminApps");
+  box.textContent="جارٍ تحميل طلبات التقديم…";
   const {data,error}=await db.from("applications").select("id,status,submitted_at,candidate_id,job_id,jobs(title)").order("submitted_at",{ascending:false});
-  if(error){$("adminApps").textContent="تعذر تحميل الطلبات.";return;}
-  $("adminApps").innerHTML=data?.length?`<table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td>${esc(a.status)}</td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table>`:"لا توجد طلبات.";
+  if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}
+  const labels={submitted:"وصل الطلب",under_review:"قيد المراجعة",shortlisted:"مرشح مبدئياً",rejected:"غير مختار",withdrawn:"منسحب",hired:"تم التوظيف"};
+  box.innerHTML=data?.length?`<div class="muted" style="margin-bottom:10px">يمكن للإدارة المركزية تحديث حالة الطلب. سيظهر التحديث في مساحة المرشح.</div><div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة الحالية</th><th>تحديث الحالة</th><th>تاريخ التقديم</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td><span class="status">${esc(labels[a.status]||a.status||"—")}</span></td><td><div style="display:flex;gap:6px;min-width:190px"><select data-app-status="${esc(a.id)}" aria-label="حالة الطلب">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${a.status===v?"selected":""}>${l}</option>`).join("")}</select><button type="button" data-save-app-status="${esc(a.id)}">حفظ</button></div></td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table></div><p class="muted">تظهر بيانات الطلب المهنية اللازمة للمراجعة فقط. تبقى بيانات الاتصال والجهة محمية وفق نظام الوساطة العمياء.</p>`:"لا توجد طلبات.";
+  box.querySelectorAll("[data-save-app-status]").forEach(button=>button.onclick=async()=>{
+   const id=button.dataset.saveAppStatus,select=box.querySelector('[data-app-status="'+id+'"]');
+   if(!select)return;
+   button.disabled=true;
+   const {data:updated,error:updateError}=await db.from("applications").update({status:select.value}).eq("id",id).select("id,status").maybeSingle();
+   if(updateError||!updated){msg("تعذر تحديث حالة الطلب: "+(updateError?.message||"لم يتم تحديث أي سجل. تحقق من صلاحيات الإدارة."),"error");button.disabled=false;return;}
+   msg("تم تحديث حالة الطلب بنجاح. ستظهر الحالة الجديدة للمرشح عند تحديث طلباته.","success");
+   await adminApps();
+   button.disabled=false;
+  });
  }
  async function loadReferralChoices(){
   const app=$("refApplication"),org=$("refOrganization");
