@@ -1514,18 +1514,46 @@ async function reviewFacilityRequest(id,status){
  }catch(e){msg("تعذر تنفيذ القرار: "+e.message,"error");}
 }
 async function publishFacilityJobRequest(id){
- if(!confirm("نشر الوظيفة بالبيانات والمزايا التي حددتها المنشأة؟"))return;
+ if(!confirm("نشر الوظيفة عبر الإدارة المركزية؟ سيتم ربط الإعلان بطلب المنشأة وحسابها، ولن تظهر بيانات الاتصال للعامة."))return;
  try{
-  const found=await adminRest("facility_staffing_requests?select=*&id=eq."+encodeURIComponent(id));
-  const x=found.data?.[0];if(!x||x.request_type!=="job")throw new Error("طلب الوظيفة غير موجود.");
-  if(x.status==="rejected"||x.status==="cancelled")throw new Error("لا يمكن نشر طلب مرفوض أو ملغى.");
-  const inserted=await adminRest("jobs",{method:"POST",headers:{Prefer:"return=representation"},body:{title:x.title,specialty:x.specialty,description:x.details||"تفاصيل الوظيفة لدى إدارة المنصة",requirements:x.details||null,country:x.country,city:x.city,employment_type:x.employment_type,salary_min:x.salary_min,salary_max:x.salary_max,currency:x.currency,housing_details:x.housing_details,food_details:x.food_details,commission_details:x.commission_details,working_hours:x.working_hours,other_benefits:x.other_benefits,status:"published",published_at:new Date().toISOString(),created_by:currentUser.id}});
-  if(inserted.error)throw inserted.error;
-  await adminRest("facility_staffing_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"approved",admin_notes:"تمت المراجعة ونشر الإعلان.",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}});
-  msg("تم نشر الوظيفة بالمزايا التي حددتها المنشأة.","success");await adminFacilityStaffingRequests();await adminJobs();await adminStats();
+  const result=await adminRest("rpc/admin_publish_facility_job_request",{method:"POST",body:{p_request_id:id}});
+  const jobId=typeof result.data==="string"?result.data:(result.data?.admin_publish_facility_job_request||result.data?.id);
+  if(!jobId)throw new Error("لم يُرجع النظام معرّف الإعلان بعد النشر.");
+  msg("تم نشر الوظيفة وربطها بطلب المنشأة. رقم الإعلان: "+jobId,"success");
+  await adminFacilityStaffingRequests();await adminJobs();await adminStats();
  }catch(e){msg("تعذر نشر الوظيفة: "+(e.message||"خطأ غير معروف"),"error");}
 }
-async function adminFacilityStaffingRequests(){const box=$("adminFacilityStaffing");box.textContent="جارٍ تحميل طلبات المنشآت…";try{const {data,error}=await adminRest("facility_staffing_requests?select=*&order=created_at.desc");if(error)throw error;if(!data?.length){box.textContent="لا توجد طلبات وظائف أو كوادر واردة من المنشآت.";return;}const labels={pending:"قيد المراجعة",under_review:"تحت الدراسة",approved:"تمت الموافقة",rejected:"مرفوض",fulfilled:"تم توفير الاحتياج",cancelled:"ملغى"};box.innerHTML='<div style="overflow-x:auto"><table><tr><th>النوع</th><th>الطلب</th><th>الراتب والمزايا المحددة من المنشأة</th><th>الشروط والتفاصيل</th><th>الموقع</th><th>الحالة</th><th>ملاحظات الإدارة</th><th>الإجراء</th></tr>'+data.map(x=>'<tr><td>'+(x.request_type==="job"?"وظيفة شاغرة":"طلب كادر")+'</td><td><b>'+esc(x.title)+'</b><br>'+esc(x.specialty||"")+'<br>العدد: '+esc(x.quantity||1)+'</td><td>'+(x.salary_min!=null||x.salary_max!=null?esc(x.salary_min??"—")+" - "+esc(x.salary_max??"—")+" "+esc(x.currency||""):"الراتب غير محدد")+'<br>السكن: '+esc(x.housing_details||"غير محدد")+'<br>التغذية: '+esc(x.food_details||"غير محددة")+'<br>العمولة: '+esc(x.commission_details||"غير محددة")+'<br>الدوام: '+esc(x.working_hours||"غير محدد")+'<br>مزايا أخرى: '+esc(x.other_benefits||"لا يوجد")+'</td><td>'+esc(x.details||"—")+'<br>الخبرة: '+esc(x.experience_years??"—")+'<br>المؤهل: '+esc(x.qualification||"—")+'</td><td>'+esc([x.city,x.country].filter(Boolean).join("، ")||"—")+'</td><td>'+esc(labels[x.status]||x.status)+'</td><td><input data-staff-note="'+x.id+'" value="'+esc(x.admin_notes||"")+'" placeholder="ملاحظة للإدارة"></td><td>'+(x.request_type==="job"&&(x.status==="pending"||x.status==="under_review")?'<button data-facility-publish="'+x.id+'">مراجعة ونشر الوظيفة</button><br>':"")+'<select data-staff-status="'+x.id+'">'+["pending","under_review","approved","rejected","fulfilled","cancelled"].map(s=>'<option value="'+s+'" '+(x.status===s?"selected":"")+'>'+labels[s]+'</option>').join("")+'</select><button data-staff-save="'+x.id+'" style="margin-top:6px">حفظ الحالة</button></td></tr>').join("")+'</table></div>';box.querySelectorAll("[data-facility-publish]").forEach(b=>b.onclick=()=>publishFacilityJobRequest(b.dataset.facilityPublish));box.querySelectorAll("[data-staff-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.staffSave,status=box.querySelector('[data-staff-status="'+id+'"]').value,admin_notes=box.querySelector('[data-staff-note="'+id+'"]').value.trim()||null;try{await adminRest("facility_staffing_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,admin_notes,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}});msg("تم تحديث طلب المنشأة.","success");await adminFacilityStaffingRequests();}catch(e){msg("تعذر تحديث الطلب: "+e.message,"error");}});}catch(e){box.textContent="تعذر تحميل طلبات المنشآت: "+e.message;}}
+async function adminFacilityStaffingRequests(){
+ const box=$("adminFacilityStaffing"),button=$("adminFacilityStaffingBtn");
+ box.textContent="جارٍ تحميل طلبات المنشآت وربطها بالوظائف…";if(button)button.disabled=true;
+ try{
+  const {data,error}=await adminRest("facility_staffing_requests?select=*&order=created_at.desc");if(error)throw error;
+  if(!data?.length){box.textContent="لا توجد طلبات وظائف أو كوادر واردة من المنشآت.";return;}
+  const ownerIds=[...new Set(data.map(x=>x.facility_user_id).filter(Boolean))];
+  const jobIds=[...new Set(data.map(x=>x.published_job_id).filter(Boolean))];
+  const [orgResult,jobResult]=await Promise.all([
+   ownerIds.length?adminRest("organizations?select=owner_user_id,name,organization_type&owner_user_id=in.("+ownerIds.join(",")+")"):Promise.resolve({data:[]}),
+   jobIds.length?adminRest("jobs?select=id,title,status,published_at& id=in.("+jobIds.join(",")+")".replace("& id","&id")):Promise.resolve({data:[]})
+  ]);
+  const orgs=new Map((orgResult.data||[]).map(o=>[o.owner_user_id,o]));
+  const jobs=new Map((jobResult.data||[]).map(j=>[j.id,j]));
+  const labels={pending:"قيد المراجعة",under_review:"تحت الدراسة",approved:"تمت الموافقة / الإعلان منشور",rejected:"مرفوض",fulfilled:"تم توفير الاحتياج",cancelled:"ملغى"};
+  const jobLabels={draft:"مسودة",published:"شاغر / منشور",reserved:"تحت الحجز",occupied:"مشغول",closed:"مغلق"};
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الجهة صاحبة الطلب</th><th>نوع الاحتياج والعدد</th><th>الراتب والمزايا</th><th>الشروط والموقع</th><th>متابعة الطلب</th><th>الإعلان المرتبط</th><th>الإجراء</th></tr>'+data.map(x=>{
+   const org=orgs.get(x.facility_user_id),job=x.published_job_id?jobs.get(x.published_job_id):null;
+   const canPublish=x.request_type==="job"&&!x.published_job_id&&!["rejected","cancelled"].includes(x.status);
+   return '<tr><td><b>'+esc(org?.name||"منشأة مسجلة")+'</b><br><small>معرّف حساب الجهة: '+esc(x.facility_user_id)+'</small></td><td>'+(x.request_type==="job"?"وظيفة شاغرة":"طلب توفير كادر")+'<br><b>'+esc(x.title)+'</b><br>'+esc(x.specialty||x.professional_category||"")+'<br>العدد: '+esc(x.quantity||1)+'</td><td>'+(x.salary_min!=null||x.salary_max!=null?esc(x.salary_min??"—")+" - "+esc(x.salary_max??"—")+" "+esc(x.currency||""):"الراتب غير محدد")+'<br>السكن: '+esc(x.housing_details||"غير محدد")+'<br>التغذية: '+esc(x.food_details||"غير محددة")+'<br>العمولة: '+esc(x.commission_details||"غير محددة")+'<br>الدوام: '+esc(x.working_hours||"غير محدد")+'<br>مزايا أخرى: '+esc(x.other_benefits||"لا يوجد")+'</td><td>'+esc(x.details||"—")+'<br>الخبرة: '+esc(x.experience_years??"—")+'<br>المؤهل: '+esc(x.qualification||"—")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، ")||"—")+'</td><td><b>'+esc(labels[x.status]||x.status)+'</b><br><label>ملاحظة داخلية</label><textarea data-staff-note="'+x.id+'" rows="2">'+esc(x.admin_notes||"")+'</textarea><select data-staff-status="'+x.id+'">'+["pending","under_review","approved","rejected","fulfilled","cancelled"].map(s=>'<option value="'+s+'" '+(x.status===s?"selected":"")+'>'+labels[s]+'</option>').join("")+'</select><button class="secondary" data-staff-save="'+x.id+'" style="margin-top:6px">حفظ المتابعة</button></td><td>'+(x.published_job_id?'<b>مرتبط بإعلان</b><br>'+esc(job?.title||x.title)+'<br>حالة الإعلان: '+esc(jobLabels[job?.status]||job?.status||"غير متاحة")+'<br><small>رقم الإعلان: '+esc(x.published_job_id)+'</small><br><a href="/job/'+encodeURIComponent(x.published_job_id)+'" target="_blank" rel="noopener">فتح الإعلان العام</a>':"لم يُنشر بعد")+'</td><td>'+(canPublish?'<button data-facility-publish="'+x.id+'">مراجعة ونشر وربط</button>':x.published_job_id?"تم الربط":x.request_type==="candidate"?"طلب توفير كادر":"لا يمكن النشر")+'</td></tr>';
+  }).join("")+'</table></div>';
+  box.querySelectorAll("[data-facility-publish]").forEach(b=>b.onclick=()=>publishFacilityJobRequest(b.dataset.facilityPublish));
+  box.querySelectorAll("[data-staff-save]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.staffSave,status=box.querySelector('[data-staff-status="'+id+'"]').value,admin_notes=box.querySelector('[data-staff-note="'+id+'"]').value.trim()||null;
+   if(!confirm("حفظ حالة الطلب وملاحظات الإدارة؟"))return;b.disabled=true;
+   try{await adminRest("facility_staffing_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,admin_notes,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}});msg("تم تحديث متابعة الطلب.","success");await adminFacilityStaffingRequests();}
+   catch(e){msg("تعذر تحديث الطلب: "+e.message,"error");b.disabled=false;}
+  });
+ }catch(e){box.textContent="تعذر تحميل طلبات المنشآت: "+e.message;}
+ finally{if(button)button.disabled=false;}
+}
 
 async function adminMemberRatings(){
  const box=$("adminMemberRatings"),button=$("adminMemberRatingsBtn");if(!box)return;
