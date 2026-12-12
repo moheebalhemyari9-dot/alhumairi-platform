@@ -1531,12 +1531,24 @@ async function addJob(){
   if(error){msg("تعذر حفظ الجهة: "+error.message,"error");return;}
   msg("تم حفظ الجهة بحالة غير معتمدة. لا يمكن إحالة مرشحين إليها قبل اعتمادها.","success");$("orgName").value="";
  }
+ function adminCandidateDetailsHtml(p,cvUrl){
+  const asText=value=>Array.isArray(value)?value.map(item=>typeof item==="string"?item:[item?.employer,item?.position,item?.period].filter(Boolean).join(" — ")).filter(Boolean).join("\n"):(value??"");
+  const fields=[["التخصص الفرعي",p.sub_specialty],["الجامعة / جهة التخرج",p.university],["سنة التخرج",p.graduation_year],["اللغات",asText(p.languages)],["المهارات المهنية",asText(p.skills)],["الخبرات العملية السابقة",asText(p.work_history)],["النبذة المهنية",p.professional_bio],["رقم الترخيص",p.license_number],["دولة الترخيص",p.license_country],["انتهاء الترخيص",p.license_expiry],["حالة التوفر",p.availability_status]];
+  return '<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--blue);font-weight:bold">عرض الملف المهني الكامل</summary><div class="grid" style="margin-top:8px">'+fields.map(([label,value])=>'<div class="card" style="padding:10px"><small class="muted">'+label+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(value||"غير مدخل")+'</div></div>').join("")+'</div>'+(cvUrl?'<p><a href="'+esc(cvUrl)+'" target="_blank" rel="noopener">فتح السيرة الذاتية الخاصة</a></p>':'<p class="muted">لا توجد سيرة ذاتية مرفوعة في الملف الشخصي.</p>')+'</details>';
+ }
  async function adminUsers(){
-  const {data,error}=await db.from("profiles").select("id,full_name,phone,role,account_status,created_at,professional_category,specialty,qualification,experience_years,country,city,profile_photo_path").eq("role","candidate").order("created_at",{ascending:false});
-  if(error){$("adminUsers").textContent="تعذر تحميل الحسابات: "+error.message;return;}
-  const rows=await Promise.all((data||[]).map(async p=>{let photo="";if(p.profile_photo_path){const s=await db.storage.from("candidate-photos").createSignedUrl(p.profile_photo_path,1800);if(!s.error)photo=s.data.signedUrl;}return {...p,photo};}));
-  $("adminUsers").innerHTML=rows.length?'<div style="overflow-x:auto"><table><tr><th>الصورة</th><th>الاسم والتواصل</th><th>التصنيف والتخصص</th><th>المؤهل والخبرة</th><th>الموقع</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(p=>'<tr><td>'+(p.photo?'<img src="'+p.photo+'" alt="صورة المرشح" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':'—')+'</td><td>'+esc(p.full_name||"—")+'<br><span class="muted">'+esc(p.phone||"—")+'</span></td><td>'+esc(p.professional_category||"—")+'<br>'+esc(p.specialty||"—")+'</td><td>'+esc(p.qualification||"—")+'<br>'+esc(p.experience_years??"—")+' سنة</td><td>'+esc([p.city,p.country].filter(Boolean).join("، ")||"—")+'</td><td>'+esc(p.account_status)+'</td><td><button data-user="'+p.id+'" data-state="'+(p.account_status==="active"?"pending":"active")+'">'+(p.account_status==="active"?"تعليق":"تفعيل")+'</button></td></tr>').join("")+'</table></div>':"لا توجد حسابات مرشحين.";
-  $("adminUsers").querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
+  const box=$("adminUsers");box.textContent="جارٍ تحميل ملفات المرشحين…";
+  const columns="id,full_name,phone,role,account_status,created_at,professional_category,specialty,sub_specialty,qualification,university,graduation_year,experience_years,country,city,profile_photo_path,languages,skills,work_history,professional_bio,license_number,license_country,license_expiry,availability_status,cv_object_path";
+  const {data,error}=await db.from("profiles").select(columns).eq("role","candidate").order("created_at",{ascending:false});
+  if(error){box.textContent="تعذر تحميل الحسابات: "+error.message;return;}
+  const rows=await Promise.all((data||[]).map(async p=>{
+   let photo="",cvUrl="";
+   if(p.profile_photo_path){const s=await db.storage.from("candidate-photos").createSignedUrl(p.profile_photo_path,1800);if(!s.error)photo=s.data.signedUrl;}
+   if(p.cv_object_path){const s=await db.storage.from("candidate-cvs").createSignedUrl(p.cv_object_path,1800);if(!s.error)cvUrl=s.data.signedUrl;}
+   return {...p,photo,cvUrl};
+  }));
+  box.innerHTML=rows.length?'<div class="muted" style="margin-bottom:8px">هذه البيانات خاصة بالإدارة المركزية فقط. لا تُعرض بيانات الاتصال أو السيرة الذاتية في البطاقات العامة.</div><div style="overflow-x:auto"><table><tr><th>الصورة</th><th>الاسم والتواصل الإداري</th><th>التصنيف والتخصص</th><th>المؤهل والخبرة</th><th>الموقع</th><th>الملف المهني والسيرة</th><th>الحالة</th><th>إجراء</th></tr>'+rows.map(p=>'<tr><td>'+(p.photo?'<img src="'+esc(p.photo)+'" alt="صورة المرشح" style="width:48px;height:48px;object-fit:cover;border-radius:50%">':'—')+'</td><td>'+esc(p.full_name||"—")+'<br><span class="muted">'+esc(p.phone||"—")+'</span></td><td>'+esc(p.professional_category||"—")+'<br>'+esc(p.specialty||"—")+'</td><td>'+esc(p.qualification||"—")+'<br>'+esc(p.experience_years??"—")+' سنة</td><td>'+esc([p.city,p.country].filter(Boolean).join("، ")||"—")+'</td><td>'+adminCandidateDetailsHtml(p,p.cvUrl)+'</td><td>'+esc(p.account_status||"—")+'</td><td><button data-user="'+esc(p.id)+'" data-state="'+(p.account_status==="active"?"pending":"active")+'">'+(p.account_status==="active"?"تعليق":"تفعيل")+'</button></td></tr>').join("")+'</table></div>':"لا توجد حسابات مرشحين.";
+  box.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
    const {error}=await db.from("profiles").update({account_status:b.dataset.state}).eq("id",b.dataset.user);
    if(error){msg("تعذر تحديث الحساب: "+error.message,"error");return;}adminUsers();
   });
@@ -1673,11 +1685,25 @@ async function addJob(){
  }
  async function adminApps(){
   const box=$("adminApps");
-  box.textContent="جارٍ تحميل طلبات التقديم…";
-  const {data,error}=await db.from("applications").select("id,status,submitted_at,candidate_id,job_id,jobs(title)").order("submitted_at",{ascending:false});
+  box.textContent="جارٍ تحميل طلبات التقديم وملفاتها المهنية…";
+  const {data,error}=await db.from("applications").select("id,status,submitted_at,candidate_id,job_id,cv_object_path,jobs(title)").order("submitted_at",{ascending:false});
   if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}
+  const candidateIds=[...new Set((data||[]).map(a=>a.candidate_id).filter(Boolean))];
+  let profileMap=new Map();
+  if(candidateIds.length){
+   const profiles=await db.from("profiles").select("id,full_name,phone,professional_category,specialty,qualification,experience_years,city,country,university,graduation_year,sub_specialty,languages,skills,work_history,professional_bio,license_number,license_country,license_expiry,availability_status,cv_object_path").in("id",candidateIds);
+   if(profiles.error){box.textContent="تعذر تحميل بيانات المرشحين المرتبطة بالطلبات: "+profiles.error.message;return;}
+   profileMap=new Map((profiles.data||[]).map(p=>[p.id,p]));
+  }
   const labels={submitted:"وصل الطلب",under_review:"قيد المراجعة",shortlisted:"مرشح مبدئياً",rejected:"غير مختار",withdrawn:"منسحب",hired:"تم التوظيف"};
-  box.innerHTML=data?.length?`<div class="muted" style="margin-bottom:10px">يمكن للإدارة المركزية تحديث حالة الطلب. سيظهر التحديث في مساحة المرشح.</div><div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>الحالة الحالية</th><th>تحديث الحالة</th><th>تاريخ التقديم</th></tr>${data.map(a=>`<tr><td>${esc(a.jobs?.title||"—")}</td><td>${esc(a.id.slice(0,8))}</td><td><span class="status">${esc(labels[a.status]||a.status||"—")}</span></td><td><div style="display:flex;gap:6px;min-width:190px"><select data-app-status="${esc(a.id)}" aria-label="حالة الطلب">${Object.entries(labels).map(([v,l])=>`<option value="${v}" ${a.status===v?"selected":""}>${l}</option>`).join("")}</select><button type="button" data-save-app-status="${esc(a.id)}">حفظ</button></div></td><td>${date(a.submitted_at)}</td></tr>`).join("")}</table></div><p class="muted">تظهر بيانات الطلب المهنية اللازمة للمراجعة فقط. تبقى بيانات الاتصال والجهة محمية وفق نظام الوساطة العمياء.</p>`:"لا توجد طلبات.";
+  const rows=await Promise.all((data||[]).map(async a=>{
+   const p=profileMap.get(a.candidate_id)||{};
+   let cvUrl="";
+   const path=a.cv_object_path||p.cv_object_path;
+   if(path){const signed=await db.storage.from("candidate-cvs").createSignedUrl(path,1800);if(!signed.error)cvUrl=signed.data.signedUrl;}
+   return {...a,person:p,cvUrl};
+  }));
+  box.innerHTML=rows.length?'<div class="muted" style="margin-bottom:10px">تظهر التفاصيل المهنية والسيرة الخاصة للإدارة المركزية فقط. لا تعرض هذه القائمة بيانات المنشأة للمرشح أو للزوار.</div><div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>المرشح والملف المهني</th><th>السيرة الذاتية</th><th>رقم الطلب</th><th>الحالة الحالية</th><th>تحديث الحالة</th><th>تاريخ التقديم</th></tr>'+rows.map(a=>'<tr><td>'+esc(a.jobs?.title||"—")+'</td><td><strong>'+esc(a.person.full_name||"ملف مرشح")+'</strong><br><span class="muted">'+esc(a.person.professional_category||"")+' · '+esc(a.person.specialty||"")+' · '+esc(a.person.experience_years??"—")+' سنة خبرة</span>'+adminCandidateDetailsHtml(a.person,a.cvUrl)+'</td><td>'+(a.cvUrl?'<a href="'+esc(a.cvUrl)+'" target="_blank" rel="noopener">فتح السيرة</a>':'<span class="muted">غير متاحة</span>')+'</td><td>'+esc(a.id.slice(0,8))+'</td><td><span class="status">'+esc(labels[a.status]||a.status||"—")+'</span></td><td><div style="display:flex;gap:6px;min-width:190px"><select data-app-status="'+esc(a.id)+'" aria-label="حالة الطلب">'+Object.entries(labels).map(([v,l])=>'<option value="'+v+'" '+(a.status===v?"selected":"")+'>'+l+'</option>').join("")+'</select><button type="button" data-save-app-status="'+esc(a.id)+'">حفظ</button></div></td><td>'+date(a.submitted_at)+'</td></tr>').join("")+'</table></div><p class="muted">بيانات الاتصال متاحة للإدارة المركزية المخوّلة فقط، ويظل التواصل مع الجهات عبر الوساطة المركزية.</p>':"لا توجد طلبات.";
   box.querySelectorAll("[data-save-app-status]").forEach(button=>button.onclick=async()=>{
    const id=button.dataset.saveAppStatus,select=box.querySelector('[data-app-status="'+id+'"]');
    if(!select)return;
@@ -1686,7 +1712,6 @@ async function addJob(){
    if(updateError||!updated){msg("تعذر تحديث حالة الطلب: "+(updateError?.message||"لم يتم تحديث أي سجل. تحقق من صلاحيات الإدارة."),"error");button.disabled=false;return;}
    msg("تم تحديث حالة الطلب بنجاح. ستظهر الحالة الجديدة للمرشح عند تحديث طلباته.","success");
    await adminApps();
-   button.disabled=false;
   });
  }
  async function loadReferralChoices(){
