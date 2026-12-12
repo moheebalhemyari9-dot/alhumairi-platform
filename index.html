@@ -896,6 +896,17 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
  <div class="card" style="margin-top:16px">
   <div class="section-title"><h3>إحصائيات المنصة</h3><button class="secondary" id="refreshStatsBtn">تحديث الإحصائيات</button></div>
   <div id="adminStats" class="grid"><div class="card muted">اضغط تحديث لعرض الإحصائيات.</div></div>
+  <div class="card" style="margin-top:14px;border:1px solid var(--line)">
+   <h3>التقارير الدورية</h3>
+   <p class="muted">تقرير شهري أو سنوي لطلبات التقديم وحالاتها، دون إظهار أسماء المرشحين أو بيانات الاتصال.</p>
+   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+    <div style="flex:1;min-width:130px"><label for="adminReportPeriod">نوع التقرير</label><select id="adminReportPeriod"><option value="monthly">تقرير شهري</option><option value="yearly">تقرير سنوي</option></select></div>
+    <div style="flex:1;min-width:110px"><label for="adminReportYear">السنة</label><input id="adminReportYear" type="number" min="2020" max="2100" value="2026"></div>
+    <div id="adminReportMonthWrap" style="flex:1;min-width:130px"><label for="adminReportMonth">الشهر</label><select id="adminReportMonth"><option value="1">يناير</option><option value="2">فبراير</option><option value="3">مارس</option><option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option><option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option><option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option></select></div>
+    <button type="button" id="adminReportExportBtn">تصدير التقرير إلى Excel</button>
+   </div>
+   <div id="adminReportStatus" class="muted" style="margin-top:10px" aria-live="polite">اختر الفترة ثم اضغط تصدير التقرير.</div>
+  </div>
  </div>
  <div class="card" style="margin-top:16px">
   <div class="section-title"><h3>إدارة الوظائف والإعلانات</h3><button class="secondary" id="adminJobsBtn">تحديث الوظائف</button></div>
@@ -1607,6 +1618,42 @@ async function addJob(){
   const updated=new Date().toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"});
   box.insertAdjacentHTML("beforeend",'<div class="muted" style="grid-column:1/-1;text-align:left;font-size:12px">آخر تحديث: '+updated+'</div>');
  }
+ async function exportAdminReport(){
+  const statusBox=$("adminReportStatus"),button=$("adminReportExportBtn");
+  const period=$("adminReportPeriod").value,year=Number($("adminReportYear").value),month=Number($("adminReportMonth").value);
+  if(!Number.isInteger(year)||year<2020||year>2100){statusBox.textContent="أدخل سنة صحيحة بين 2020 و2100.";return;}
+  if(period==="monthly"&&(!Number.isInteger(month)||month<1||month>12)){statusBox.textContent="اختر شهراً صحيحاً.";return;}
+  button.disabled=true;statusBox.textContent="جارٍ إعداد التقرير من قاعدة البيانات…";
+  try{
+   const start=period==="monthly"?new Date(Date.UTC(year,month-1,1)):new Date(Date.UTC(year,0,1));
+   const finish=period==="monthly"?new Date(Date.UTC(year,month,1)):new Date(Date.UTC(year+1,0,1));
+   let rows=[],from=0,batchSize=500;
+   while(true){
+    const result=await db.from("applications").select("id,status,submitted_at").gte("submitted_at",start.toISOString()).lt("submitted_at",finish.toISOString()).order("submitted_at",{ascending:true}).range(from,from+batchSize-1);
+    if(result.error)throw result.error;
+    const batch=result.data||[];rows=rows.concat(batch);
+    if(batch.length<batchSize)break;
+    from+=batchSize;
+    if(from>50000)throw new Error("عدد السجلات كبير جداً لإعداد التقرير دفعة واحدة؛ يرجى تضييق الفترة.");
+   }
+   const labels={submitted:"وصل الطلب",under_review:"قيد المراجعة",shortlisted:"مرشح مبدئياً",rejected:"غير مختار",withdrawn:"منسحب",hired:"تم التوظيف"};
+   const groups=new Map();
+   const keyFor=record=>{const d=new Date(record.submitted_at);return period==="monthly"?"الإجمالي":d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0");};
+   const keys=period==="monthly"?["الإجمالي"]:Array.from({length:12},(_,i)=>year+"-"+String(i+1).padStart(2,"0"));
+   keys.forEach(key=>groups.set(key,{total:0,counts:Object.fromEntries(Object.keys(labels).map(k=>[k,0]))}));
+   rows.forEach(record=>{const key=keyFor(record);if(!groups.has(key))groups.set(key,{total:0,counts:Object.fromEntries(Object.keys(labels).map(k=>[k,0]))});const item=groups.get(key);item.total++;if(item.counts[record.status]!==undefined)item.counts[record.status]++;});
+   const headers=["الفترة","إجمالي الطلبات",...Object.values(labels)];
+   const csvRows=[headers,...Array.from(groups.entries()).map(([key,item])=>[key,item.total,...Object.keys(labels).map(k=>item.counts[k])])];
+   const csv="\\uFEFF"+csvRows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+   const url=URL.createObjectURL(blob),link=document.createElement("a");
+   link.href=url;link.download="alhumairi-applications-"+(period==="monthly"?year+"-"+String(month).padStart(2,"0"):year)+".csv";
+   document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+   statusBox.textContent="تم إعداد التقرير: "+rows.length.toLocaleString("ar")+" طلب. الملف بصيغة CSV المتوافقة مع Excel، ولا يتضمن بيانات شخصية.";
+  }catch(error){statusBox.textContent="تعذر إعداد التقرير: "+(error?.message||"خطأ غير معروف");}
+  finally{button.disabled=false;}
+ }
+
  async function adminOrganizations(){
   const box=$("adminOrganizations");box.textContent="جارٍ تحميل الجهات…";
   const {data,error}=await db.from("organizations").select("id,name,organization_type,country,city,verification_status,internal_notes,created_at").order("created_at",{ascending:false});
@@ -1808,7 +1855,7 @@ async function adminInbox(){
  $("candidateDirectoryNav").onclick=()=>{const section=$("candidateDirectorySection");if(section){section.scrollIntoView({behavior:"smooth",block:"start"});loadPublicCandidates();}};
  if($("refreshJobs"))$("refreshJobs").onclick=loadJobs;$("sendCandidateAdminMessage").onclick=sendCandidateAdminMessage;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("submitFacilityJobRequest").onclick=()=>submitFacilityStaffingRequest("job");$("submitFacilityStaffRequest").onclick=()=>submitFacilityStaffingRequest("candidate");$("refreshFacilityStaffingRequests").onclick=loadFacilityStaffingHistory;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
- $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
+ $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminReportExportBtn").onclick=exportAdminReport;$("adminReportPeriod").onchange=()=>{$("adminReportMonthWrap").style.display=$("adminReportPeriod").value==="monthly"?"block":"none";};$("adminReportMonth").value=String(new Date().getMonth()+1);$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
  bootDiagnostic.textContent="جارٍ التحقق من حسابك…";
