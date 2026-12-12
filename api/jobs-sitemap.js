@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       .map(job => {
         const lastmod = job.updated_at || job.published_at;
         return `  <url>
-    <loc>https://alhumairi-platform.vercel.app/job.html?id=${encodeURIComponent(job.id)}</loc>
+    <loc>https://alhumairi-platform.vercel.app/job/${encodeURIComponent(job.id)}</loc>
     ${lastmod ? "<lastmod>" + new Date(lastmod).toISOString() + "</lastmod>" : ""}
   </url>`;
       });
