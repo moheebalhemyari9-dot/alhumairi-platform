@@ -1475,14 +1475,24 @@ async function createBlindReferral(){
  }
 async function submitPartnerRequest(){const office_name=$("partnerOfficeName").value.trim(),contact_person=$("partnerContact").value.trim(),phone=$("partnerPhone").value.trim(),email=$("partnerEmail").value.trim();if(!office_name||!contact_person||!phone||!email){msg("أكمل الحقول الأساسية لطلب الشراكة.","error");return;}const old=await db.from("partner_office_requests").select("id,status").eq("user_id",currentUser.id).in("status",["pending","approved"]).maybeSingle();if(old.error){msg(old.error.message,"error");return;}if(old.data){$("partnerRequestStatus").textContent="لديك طلب سابق: "+old.data.status;return;}const {error}=await db.from("partner_office_requests").insert({user_id:currentUser.id,office_name,contact_person,phone,email,country:$("partnerCountry").value.trim()||null,city:$("partnerCity").value.trim()||null,license_number:$("partnerLicense").value.trim()||null,service_regions:$("partnerRegions").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:$("partnerExperience").value.trim()||null});if(error){msg("تعذر إرسال الطلب: "+error.message,"error");return;}$("partnerRequestStatus").textContent="تم استلام طلبك، وهو قيد مراجعة الإدارة المركزية.";msg("تم إرسال طلب الشراكة.","success");}
 async function adminFacilityRequests(){
- const box=$("adminFacilityRequests");box.textContent="جارٍ تحميل طلبات المنشآت…";
+ const box=$("adminFacilityRequests"),button=$("adminFacilityRequestsBtn");
+ box.textContent="جارٍ تحميل طلبات المنشآت…";if(button)button.disabled=true;
  try{
   const {data}=await adminRest("facility_registration_requests?select=*&order=created_at.desc");
   if(!data?.length){box.textContent="لا توجد طلبات منشآت حتى الآن.";return;}
-  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المنشأة</th><th>المسؤول والتواصل</th><th>الموقع والترخيص</th><th>التفاصيل</th><th>الحالة</th><th>الإجراء</th></tr>'+data.map(r=>'<tr><td>'+esc(r.facility_name||"—")+'<br>'+esc(r.facility_type||"—")+'</td><td>'+esc(r.contact_person||"—")+'<br>'+esc(r.email||"—")+'<br>'+esc(r.phone||"—")+'</td><td>'+esc([r.city,r.country].filter(Boolean).join("، "))+'<br>'+esc(r.license_number||"—")+'</td><td>'+esc(r.details||"—")+'</td><td>'+esc(r.status||"—")+(r.admin_notes?'<br>'+esc(r.admin_notes):"")+'</td><td>'+(r.status==="pending"?'<button data-facility-approve="'+r.id+'">اعتماد الحساب</button> <button class="danger" data-facility-reject="'+r.id+'">رفض</button>':"—")+'</td></tr>').join("")+'</table></div>';
+  const statusLabels={pending:"قيد المراجعة",approved:"مقبول مبدئياً",rejected:"مرفوض"};
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المنشأة والمسؤول</th><th>التواصل</th><th>الموقع والترخيص</th><th>التفاصيل</th><th>ملاحظات الإدارة</th><th>الحالة والإجراء</th></tr>'+data.map(r=>{
+   const pending=r.status==="pending";
+   return '<tr><td><b>'+esc(r.facility_name||"—")+'</b><br>'+esc(r.facility_type||"—")+'<br>'+esc(r.contact_person||"—")+'<br><small>معرّف الحساب: '+esc(r.user_id||"—")+'</small></td><td>'+esc(r.email||"—")+'<br>'+esc(r.phone||"—")+'</td><td>'+esc([r.city,r.country].filter(Boolean).join("، "))+'<br>الترخيص: '+esc(r.license_number||"غير مسجل")+'</td><td>'+esc(r.details||"—")+'</td><td><textarea data-facility-note="'+r.id+'" rows="3" placeholder="ملاحظات داخلية">'+esc(r.admin_notes||"")+'</textarea><button class="secondary" data-save-facility-note="'+r.id+'">حفظ الملاحظة</button></td><td><b>'+esc(statusLabels[r.status]||r.status||"—")+'</b><br>'+(pending?'<button data-facility-approve="'+r.id+'">قبول وربط الحساب</button> <button class="danger" data-facility-reject="'+r.id+'">رفض</button>':"تمت المراجعة")+'</td></tr>';
+  }).join("")+'</table></div>';
+  box.querySelectorAll("[data-save-facility-note]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.saveFacilityNote,notes=box.querySelector('[data-facility-note="'+id+'"]').value.trim();
+   b.disabled=true;try{await adminRest("facility_registration_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{admin_notes:notes||null,updated_at:new Date().toISOString()}});msg("تم حفظ ملاحظة المنشأة.","success");await adminFacilityRequests();}catch(e){msg("تعذر حفظ الملاحظة: "+e.message,"error");b.disabled=false;}
+  });
   box.querySelectorAll("[data-facility-approve]").forEach(b=>b.onclick=()=>reviewFacilityRequest(b.dataset.facilityApprove,"approved"));
   box.querySelectorAll("[data-facility-reject]").forEach(b=>b.onclick=()=>reviewFacilityRequest(b.dataset.facilityReject,"rejected"));
  }catch(e){box.textContent="تعذر تحميل طلبات المنشآت: "+e.message;}
+ finally{if(button)button.disabled=false;}
 }
 async function reviewFacilityRequest(id,status){
  if(!confirm(status==="approved"?"اعتماد المنشأة وربطها بحسابها وإنشاء سجل الجهة؟":"رفض طلب المنشأة؟"))return;
