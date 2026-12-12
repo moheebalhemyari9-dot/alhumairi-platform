@@ -44,7 +44,8 @@ main{padding:28px 0 46px}.card{background:#fff;border:1px solid var(--line);bord
  const base="https://alhumairi-platform.vercel.app";
  if(id){const canonical=base+"/job.html?id="+encodeURIComponent(id);document.querySelector('link[rel="canonical"]').href=canonical;document.querySelector('meta[property="og:url"]').content=canonical;}
  const unavailable=()=>{document.querySelector('meta[name="robots"]').content="noindex,follow";root.innerHTML='<div class="status"><h1>الوظيفة غير متاحة حالياً</h1><p>قد يكون الإعلان انتهى أو لم يعد منشوراً.</p><a class="btn" href="/#jobsSection">العودة إلى الوظائف المنشورة</a></div>';};
- if(id){location.replace(base+"/job/"+encodeURIComponent(id));return;}\n if(!id){unavailable();return;}
+ if(id){location.replace(base+"/job/"+encodeURIComponent(id));return};
+ if(!id){unavailable();return;}
  if(!window.supabase?.createClient){root.innerHTML='<div class="status">تعذر تحميل تفاصيل الوظيفة. تحقق من الاتصال ثم أعد المحاولة.</div>';return;}
  const db=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
  db.from("jobs").select("id,title,specialty,country,city,status,employment_type,salary_min,salary_max,currency,expires_at,created_at,published_at,required_experience_years,description,requirements,housing_details,food_details,commission_details,working_hours,other_benefits").eq("id",id).eq("status","published").maybeSingle().then(({data,error})=>{
