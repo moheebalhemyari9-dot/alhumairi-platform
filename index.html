@@ -585,6 +585,12 @@ body[data-theme="dark"] hr{border-color:#3a4a60}
 #jobsSection.jobs-showcase{margin:30px 0 38px;padding:clamp(17px,3vw,30px);border:1px solid #d9c28d;border-radius:25px;background:linear-gradient(145deg,#fff 0%,#f8fafd 68%,#f7f0df 100%);box-shadow:0 18px 42px rgba(10,34,69,.11);scroll-margin-top:22px}
 .jobs-showcase-top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
 .jobs-showcase-copy{min-width:0;flex:1}
+.jobs-header-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.jobs-refresh-btn{display:inline-grid;place-items:center;width:48px;height:48px;border:1px solid #d8b15c;border-radius:13px;background:#fff;color:#17365e;font-size:25px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px #102b5512;transition:transform .18s,background .18s}
+.jobs-refresh-btn:hover{transform:rotate(35deg);background:#fff8e8}
+.jobs-refresh-btn:focus-visible{outline:3px solid #d8b15c;outline-offset:3px}
+body[data-theme="dark"] .jobs-refresh-btn{background:#192b44;color:#f0d58f;border-color:#8f743c}
+@media(max-width:650px){.jobs-header-actions{width:100%}.jobs-header-actions .jobs-all-specialties{flex:1}.jobs-refresh-btn{flex:0 0 48px}}
 .jobs-showcase-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:30px;background:#fff5dc;color:#805f20;font-size:12px;font-weight:800;border:1px solid #ecd69f}
 .jobs-live-dot{width:8px;height:8px;border-radius:50%;background:#179b69;box-shadow:0 0 0 4px #179b6920}
 .jobs-showcase-copy h2{margin:9px 0 3px;color:#102b55;font-size:clamp(23px,3vw,32px);font-weight:900}
@@ -624,7 +630,8 @@ body[data-theme="dark"] .jobs-trust-note{background:#302a1b;border-color:#66532c
   <div class="clock-digital" id="clockDigital">--:--:--</div><div class="clock-weekday" id="clockWeekday">—</div><div class="clock-date" id="clockDate">—</div><div class="clock-city">صنعاء، اليمن <span>•</span> Asia/Aden (UTC+3)</div>
  </aside>
 </section>
-<section class="ticker-shell" aria-label="إعلانات المنصة"><span class="ticker-label">آخر الإعلانات</span><div class="ticker-viewport"><div id="tickerTrack" class="ticker-track"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div></div></section>\n<section id="jobsSection" class="jobs-showcase" aria-labelledby="publishedJobsTitle">
+<section class="ticker-shell" aria-label="إعلانات المنصة"><span class="ticker-label">آخر الإعلانات</span><div class="ticker-viewport"><div id="tickerTrack" class="ticker-track"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div></div></section>
+<section id="jobsSection" class="jobs-showcase" aria-labelledby="publishedJobsTitle">
  <div class="jobs-showcase-top">
   <div class="jobs-showcase-copy">
    <span class="jobs-showcase-eyebrow"><span class="jobs-live-dot"></span> فرص مهنية معتمدة</span>
@@ -1669,7 +1676,7 @@ async function adminInbox(){
  $("dashBtn").onclick=()=>{if(isAdmin){window.location.href="/admin.html";return;}(isAgency?$("agencyPanel"):isFacility?$("facilityPanel"):$("candidatePanel")).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
  $("candidateDirectoryNav").onclick=()=>{const section=$("candidateDirectorySection");if(section){section.scrollIntoView({behavior:"smooth",block:"start"});loadPublicCandidates();}};
- $("refreshJobs").onclick=loadJobs;$("sendCandidateAdminMessage").onclick=sendCandidateAdminMessage;$("refreshApps").onclick=loadMyApps;
+ if($("refreshJobs"))$("refreshJobs").onclick=loadJobs;$("sendCandidateAdminMessage").onclick=sendCandidateAdminMessage;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("submitFacilityJobRequest").onclick=()=>submitFacilityStaffingRequest("job");$("submitFacilityStaffRequest").onclick=()=>submitFacilityStaffingRequest("candidate");$("refreshFacilityStaffingRequests").onclick=loadFacilityStaffingHistory;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;
  $("adminUsersBtn").onclick=adminUsers;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
