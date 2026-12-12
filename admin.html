@@ -1337,41 +1337,40 @@ async function adminOrganizations(){
   finally{if(button)button.disabled=false;}
 }
 async function adminApps(){
-  const box=$("adminApps"),button=$("adminAppsBtn");
-  box.textContent="جارٍ تحميل طلبات التقديم…";
-  if(button)button.disabled=true;
-  const statusLabels={submitted:"وصل حديثاً",under_review:"قيد المراجعة",shortlisted:"مرشح مبدئياً",rejected:"مرفوض",withdrawn:"منسحب",hired:"تم التوظيف"};
-  try{
-   const {data}=await adminRest("applications?select=id,status,submitted_at,cv_object_path,jobs(title)&order=submitted_at.desc");
-   if(!data?.length){box.textContent="لا توجد طلبات تقديم حتى الآن. ستظهر الطلبات هنا بعد أن يتقدم أحد المرشحين إلى وظيفة منشورة.";return;}
-   const rows=await Promise.all(data.map(async a=>{
-    let cvLink="";
-    if(a.cv_object_path){
-     const signed=await db.storage.from("candidate-cvs").createSignedUrl(a.cv_object_path,300);
-     if(!signed.error&&signed.data?.signedUrl)cvLink=signed.data.signedUrl;
-    }
-    const cvCell=cvLink?'<a class="btn" href="'+esc(cvLink)+'" target="_blank" rel="noopener">فتح / تنزيل السيرة</a>':'<span class="muted">'+(a.cv_object_path?"تعذر إنشاء رابط آمن":"لم تُرفق سيرة")+'</span>';
-    return '<tr><td>'+esc(a.jobs?.title||"—")+'</td><td>'+esc(a.id.slice(0,8))+'</td><td>'+cvCell+'<div class="muted">رابط خاص مؤقت: خمس دقائق</div></td><td><select data-appstatus="'+a.id+'"><option value="submitted" '+(a.status==="submitted"?"selected":"")+'>وصل حديثاً</option><option value="under_review" '+(a.status==="under_review"?"selected":"")+'>قيد المراجعة</option><option value="shortlisted" '+(a.status==="shortlisted"?"selected":"")+'>مرشح مبدئياً</option><option value="rejected" '+(a.status==="rejected"?"selected":"")+'>مرفوض</option><option value="withdrawn" '+(a.status==="withdrawn"?"selected":"")+'>منسحب</option><option value="hired" '+(a.status==="hired"?"selected":"")+'>تم التوظيف</option></select><div class="muted">'+esc(statusLabels[a.status]||a.status||"—")+'</div></td><td>'+date(a.submitted_at)+'</td><td><button data-saveapp="'+a.id+'">حفظ الحالة</button></td></tr>';
-   }));
-   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>رقم الطلب</th><th>السيرة الذاتية</th><th>حالة الطلب</th><th>تاريخ التقديم</th><th>الإجراء</th></tr>'+rows.join("")+'</table></div><p class="muted">السير الذاتية لا تظهر إلا للإدارة المركزية عبر روابط خاصة مؤقتة. لا تُعرض بيانات اتصال المرشح للمنشآت أو المكاتب الشريكة.</p>';
-   box.querySelectorAll("[data-saveapp]").forEach(b=>b.onclick=async()=>{
-    const id=b.dataset.saveapp,select=box.querySelector('[data-appstatus="'+id+'"]'),status=select?.value;
-    if(!status)return;
-    b.disabled=true;b.textContent="جارٍ الحفظ…";
-    try{
-     const {data:updated}=await adminRest("applications?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:{status,updated_at:new Date().toISOString()}});
-     if(Array.isArray(updated)&&!updated.length)throw new Error("لم يتم تحديث الطلب. تحقق من صلاحية المدير ثم أعد المحاولة.");
-     msg("تم تحديث حالة طلب التقديم بنجاح.");
-     await adminApps();
-     await loadReferralChoices();
-    }catch(error){msg("تعذر حفظ حالة الطلب: "+error.message,"error");b.disabled=false;b.textContent="حفظ الحالة";}
-   });
-  }catch(error){
-   box.textContent="تعذر تحميل طلبات التقديم: "+(error?.message||"خطأ غير معروف");
-   console.error("adminApps:",error);
-  }finally{if(button)button.disabled=false;}
- }
- function normalizeMatchText(value){return String(value||"").toLocaleLowerCase("ar").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/[\u064B-\u065F]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();}
+ const box=$("adminApps"),button=$("adminAppsBtn");box.textContent="جارٍ تحميل مسار المرشحين…";if(button)button.disabled=true;
+ const labels={submitted:"وصل حديثاً",under_review:"قيد المراجعة",shortlisted:"مرشح للمقابلة",rejected:"مرفوض",withdrawn:"منسحب",hired:"تم التوظيف"};
+ const refLabels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"المقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"};
+ try{
+  const {data,error}=await adminRest("applications?select=id,candidate_id,job_id,status,submitted_at,cv_object_path,jobs(title)&order=submitted_at.desc");if(error)throw error;
+  if(!data?.length){box.textContent="لا توجد طلبات تقديم حتى الآن.";return;}
+  const ids=[...new Set(data.map(a=>a.candidate_id).filter(Boolean))],appIds=data.map(a=>a.id);
+  const [pr,rr]=await Promise.all([
+   ids.length?adminRest("profiles?select=id,full_name,professional_category,specialty,sub_specialty,qualification,experience_years,country,city&id=in.("+ids.join(",")+")"):Promise.resolve({data:[]}),
+   adminRest("blind_referrals?select=id,application_id,anonymous_code,status&application_id=in.("+appIds.join(",")+")")
+  ]);
+  if(pr.error)throw pr.error;if(rr.error)throw rr.error;
+  const people=new Map((pr.data||[]).map(p=>[p.id,p])),refs=new Map((rr.data||[]).map(x=>[x.application_id,x]));
+  const rows=await Promise.all(data.map(async a=>{
+   const p=people.get(a.candidate_id)||{},r=refs.get(a.id);let cv="";
+   if(a.cv_object_path){const x=await db.storage.from("candidate-cvs").createSignedUrl(a.cv_object_path,300);if(!x.error)cv=x.data?.signedUrl||"";}
+   const cvHtml=cv?'<a class="btn" href="'+esc(cv)+'" target="_blank" rel="noopener">فتح السيرة الخاصة</a>':'<span class="muted">'+(a.cv_object_path?"تعذر إنشاء رابط آمن":"لا توجد سيرة مرفقة")+'</span>';
+   const candidate='<b>'+esc(p.full_name||"مرشح")+'</b><br>'+esc(p.specialty||p.sub_specialty||p.professional_category||"التخصص غير مسجل")+'<br>'+esc(p.qualification||"المؤهل غير مسجل")+' · '+esc(p.experience_years??"—")+' سنة خبرة<br>'+esc([p.city,p.country].filter(Boolean).join("، ")||"الموقع غير محدد")+'<div class="muted">طلب '+esc(a.id.slice(0,8))+'</div>';
+   const referral=r?'<b>'+esc(r.anonymous_code||"ترشيح مجهول")+'</b><br>'+esc(refLabels[r.status]||r.status)+'<br><a href="#blindReferralsList">متابعة المقابلة وسجل الترشيح</a>':'<span class="muted">لم ينشأ ترشيح مجهول</span>';
+   return '<tr><td>'+esc(a.jobs?.title||"—")+'</td><td>'+candidate+'</td><td>'+cvHtml+'<div class="muted">رابط مؤقت 5 دقائق</div></td><td><select data-appstatus="'+a.id+'">'+Object.entries(labels).map(([v,t])=>'<option value="'+v+'" '+(a.status===v?"selected":"")+'>'+t+'</option>').join("")+'</select></td><td>'+referral+'</td><td>'+date(a.submitted_at)+'</td><td><button data-saveapp="'+a.id+'">حفظ المرحلة</button></td></tr>';
+  }));
+  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>المرشح وملفه المهني</th><th>السيرة الذاتية</th><th>مرحلة الطلب</th><th>الترشيح والمقابلة</th><th>تاريخ التقديم</th><th>الإجراء</th></tr>'+rows.join("")+'</table></div><p class="muted">هذه البيانات للإدارة المركزية فقط. لا تظهر بيانات اتصال المرشح، ولا تُكشف هويته للمنشأة. تابع المقابلة من سجل الترشيح المجهول.</p>';
+  box.querySelectorAll("[data-saveapp]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.saveapp,status=box.querySelector('[data-appstatus="'+id+'"]')?.value;if(!status)return;
+   if(status==="shortlisted"&&!confirm("تأكيد ترشيح المرشح للمقابلة؟ ستتابع المقابلة من قسم الترشيحات المجهولة."))return;
+   if(status==="hired"&&!confirm("تأكيد إتمام التوظيف؟"))return;
+   b.disabled=true;b.textContent="جارٍ الحفظ…";
+   try{const {data:updated,error:e}=await adminRest("applications?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:{status,updated_at:new Date().toISOString()}});if(e)throw e;if(Array.isArray(updated)&&!updated.length)throw new Error("لم يتم تحديث الطلب.");msg("تم تحديث المرحلة: "+labels[status],"success");await adminApps();await loadReferralChoices();await adminStats();}
+   catch(e){msg("تعذر حفظ المرحلة: "+e.message,"error");b.disabled=false;b.textContent="حفظ المرحلة";}
+  });
+ }catch(e){box.textContent="تعذر تحميل مسار المرشحين: "+(e?.message||"خطأ غير معروف");console.error("adminApps:",e);}
+ finally{if(button)button.disabled=false;}
+}
+function normalizeMatchText(value){return String(value||"").toLocaleLowerCase("ar").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/[\u064B-\u065F]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();}
  function scoreCandidateForJob(job,person){
   let score=0,reasons=[];const wanted=normalizeMatchText([job.specialty,job.title,job.requirements].filter(Boolean).join(" "));const specialty=normalizeMatchText([person.specialty,person.sub_specialty,person.professional_category].filter(Boolean).join(" "));
   if(wanted&&specialty){if(wanted.includes(specialty)||specialty.includes(wanted)){score+=55;reasons.push("توافق التخصص");}else{const tokens=specialty.split(" ").filter(t=>t.length>2),hits=tokens.filter(t=>wanted.includes(t)).length;if(hits){score+=Math.min(45,Math.round(45*hits/Math.max(tokens.length,1)));reasons.push("تقارب التخصص");}}}
