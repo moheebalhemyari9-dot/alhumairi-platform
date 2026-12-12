@@ -114,6 +114,7 @@ export default async function handler(req, res) {
 <meta property="og:locale" content="ar_YE"><meta property="og:title" content="${e(category.title)} | منصة الحميري"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="${e(category.title)} | منصة الحميري"><meta name="twitter:description" content="${e(description)}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>
+<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://alhumairi-platform.vercel.app/"},{"@type":"ListItem","position":2,"name":"دليل الوظائف الطبية في اليمن والخليج","item":"https://alhumairi-platform.vercel.app/medical-jobs-yemen.html"},{"@type":"ListItem","position":3,"name":category.heading,"item":canonical}]})}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#17243a;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
 header{background:linear-gradient(125deg,#0c2144,#173d70);color:white;padding:20px;border-bottom:3px solid #d8b15c}
@@ -125,7 +126,7 @@ h1{color:#102b55;margin:4px 0 10px;font-size:clamp(24px,4vw,34px)}.muted{color:#
 .button{display:inline-block;background:#102b55;color:white;padding:9px 14px;border-radius:9px;text-decoration:none;font-weight:bold}
 footer{text-align:center;color:#68758a;padding:22px;font-size:13px}
 @media(prefers-color-scheme:dark){body{background:#0b1423;color:#e8edf6}.intro,.job,.empty{background:#142238;border-color:#34445c}h1,.job h2{color:#f0d58b}.chips span{background:#1c2d46;color:#e8edf6}}
-</style></head><body><header><div class="wrap"><a class="brand" href="/">منصة الحميري</a><a class="back" href="/#jobsSection">العودة إلى الوظائف ←</a></div></header>
+</style></head><body><header><div class="wrap"><a class="brand" href="/">منصة الحميري</a><nav class="back"><a href="/medical-jobs-yemen.html" style="color:#f4d98f;margin-left:14px">دليل الوظائف الطبية</a><a href="/#jobsSection" style="color:#f4d98f">العودة إلى الوظائف ←</a></nav></div></header>
 <main class="wrap"><section class="intro"><h1>${e(category.heading)}</h1><p>${e(category.intro)}</p><p class="muted">الفرص المعروضة منشورة بعد مراجعة الإدارة المركزية. لا تظهر أسماء المنشآت أو بيانات مسؤوليها، ويجري التقديم والتواصل عبر إدارة منصة الحميري فقط.</p></section>
 ${noJobs ? '<section class="empty"><h2>لا توجد فرص منشورة في هذا التخصص حالياً</h2><p>تتحدث هذه الصفحة تلقائياً عند اعتماد فرص جديدة. يمكنك العودة إلى قائمة الوظائف أو إنشاء حساب مرشح لإكمال ملفك المهني.</p><a class="button" href="/#jobsSection">عرض جميع الوظائف</a></section>' : `<p class="muted">عدد الفرص المتاحة: ${jobs.length}</p>${jobCards}`}
 </main><footer>© منصة الحميري الدولية للتوظيف الطبي والإداري · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a></footer></body></html>`);
