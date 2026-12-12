@@ -1274,23 +1274,48 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
   }catch(error){status.textContent="تعذر رفع السيرة الذاتية.";msg("تعذر رفع السيرة الذاتية: "+(error.message||"خطأ غير معروف"),"error");}
   finally{button.disabled=false;}
  }
+ const applyingJobIds=new Set();
  async function apply(jobId){
   if(!currentUser){show("authPanel");msg("سجّل الدخول أولاً حتى تتمكن من التقديم.");return;}
   if(isAdmin){msg("حساب الإدارة لا يقدّم على الوظائف.");return;}
-  if(profile?.role!=="candidate"||profile?.account_status!=="active"){msg("حسابك بانتظار اعتماد الإدارة. يمكنك تسجيل الدخول ومتابعة حالة الحساب.");return;}
-  const fileInput=document.createElement("input");fileInput.type="file";fileInput.accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  if(profile?.role!=="candidate"||profile?.account_status!=="active"){msg("حسابك بانتظار اعتماد الإدارة. بعد اعتماد الحساب يمكنك العودة إلى الوظيفة والتقديم.");return;}
+  if(!jobId||applyingJobIds.has(jobId)){msg("طلب التقديم قيد التجهيز بالفعل. انتظر قليلاً من فضلك.");return;}
+  const fileInput=document.createElement("input");
+  fileInput.type="file";
+  fileInput.accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  fileInput.setAttribute("aria-label","اختر السيرة الذاتية للتقديم");
+  fileInput.oncancel=()=>msg("لم يتم اختيار ملف. يمكنك إعادة المحاولة متى شئت.");
   fileInput.onchange=async()=>{
-   const file=fileInput.files?.[0]; if(!file)return;
+   const file=fileInput.files?.[0];if(!file)return;
+   const ext=(file.name.split(".").pop()||"").toLowerCase();
+   if(!["pdf","doc","docx"].includes(ext)){msg("صيغة الملف غير مدعومة. اختر PDF أو DOC أو DOCX.","error");return;}
+   if(file.size===0){msg("الملف المحدد فارغ. اختر سيرة ذاتية أخرى.","error");return;}
    if(file.size>10*1024*1024){msg("حجم السيرة الذاتية يجب ألا يتجاوز 10 ميغابايت.","error");return;}
-   const ext=(file.name.split(".").pop()||"pdf").toLowerCase(); if(!["pdf","doc","docx"].includes(ext)){msg("الصيغ المقبولة PDF أو DOC أو DOCX.","error");return;}
-   msg("جارٍ رفع السيرة الذاتية…");
-   const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
-   const up=await db.storage.from("candidate-cvs").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
-   if(up.error){msg("تعذر رفع الملف: "+up.error.message,"error");return;}
-   const ins=await db.from("applications").insert({candidate_id:currentUser.id,job_id:jobId,cv_object_path:path,cover_note:"تم التقديم عبر منصة الحميري"}).select("id").single();
-   if(ins.error){msg("تم رفع السيرة لكن تعذر تسجيل الطلب: "+ins.error.message,"error");return;}
-   msg("تم استلام طلبك. تواصل الإدارة معك لمتابعة الخطوات التالية.","success");loadMyApps();
-  };fileInput.click();
+   applyingJobIds.add(jobId);
+   let uploadedPath=null;
+   try{
+    msg("جارٍ رفع السيرة الذاتية وتسجيل طلبك…");
+    const randomPart=globalThis.crypto?.randomUUID?.()||("cv-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+    const path=`${currentUser.id}/${randomPart}.${ext}`;
+    const up=await db.storage.from("candidate-cvs").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+    if(up.error)throw new Error("تعذر رفع الملف: "+up.error.message);
+    uploadedPath=path;
+    const ins=await db.from("applications").insert({candidate_id:currentUser.id,job_id:jobId,cv_object_path:path,cover_note:"تم التقديم عبر منصة الحميري"}).select("id").single();
+    if(ins.error)throw new Error("تعذر تسجيل طلب التقديم: "+ins.error.message);
+    uploadedPath=null;
+    msg("تم استلام طلبك بنجاح. ستتولى إدارة الحميري متابعة الترشيح والتواصل معك.","success");
+    try{await loadMyApps();}catch(refreshError){console.warn("Application saved; list refresh failed:",refreshError);}
+   }catch(error){
+    if(uploadedPath){
+     try{const cleanup=await db.storage.from("candidate-cvs").remove([uploadedPath]);if(cleanup.error)console.warn("Temporary CV cleanup failed:",cleanup.error.message);}catch(cleanupError){console.warn("Temporary CV cleanup failed:",cleanupError);}
+    }
+    msg(error.message||"حدث خطأ أثناء إرسال الطلب. حاول مرة أخرى.","error");
+   }finally{
+    applyingJobIds.delete(jobId);
+   }
+  };
+  msg("قبل المتابعة: اختر سيرتك الذاتية بصيغة PDF أو Word، وبحجم لا يتجاوز 10 ميغابايت. ستصل إلى الإدارة المركزية فقط.");
+  fileInput.click();
  }
  function connectCandidateNotifications(){
   const userId=currentUser?.id;
