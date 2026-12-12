@@ -1433,13 +1433,14 @@ async function updateBlindReferralStatus(referralId){
  const select=get("ref-status"),button=get("ref-save");if(!select||!button)return;
  const status=select.value,note=get("ref-note")?.value.trim()||"",interviewAt=get("ref-at")?.value||"",interviewMode=get("ref-mode")?.value||"",interviewInstructions=get("ref-instructions")?.value.trim()||"",interviewResult=get("ref-result")?.value||"",interviewResultNote=get("ref-result-note")?.value.trim()||"";
  const labels={prepared:"مجهز للمراجعة",sent:"أُرسل للجهة",interview:"تم تحديد مقابلة",accepted:"مقبول",declined:"مرفوض",cancelled:"ملغى"};
- if(status==="interview"&&(!interviewAt||!interviewMode)){msg("حدد تاريخ ووقت المقابلة وطريقتها أولاً.","error");return;}
- if(status==="interview"&&new Date(interviewAt)<=new Date()){msg("اختر موعداً قادماً.","error");return;}
+ const finalInterviewResult=["passed","unsuccessful"].includes(interviewResult);
+ if(status==="interview"&&!finalInterviewResult&&(!interviewAt||!interviewMode)){msg("حدد تاريخ ووقت المقابلة وطريقتها أولاً.","error");return;}
+ if(status==="interview"&&(!finalInterviewResult||interviewResult==="second_interview")&&new Date(interviewAt)<=new Date()){msg("اختر موعداً قادماً.","error");return;}
  if(!confirm("تأكيد تحديث الترشيح إلى: "+labels[status]+"؟"+(status==="interview"?" سيتم إرسال إشعار موعد المقابلة للمرشح.":"")) )return;
  button.disabled=true;button.textContent="جارٍ الحفظ…";
  try{
   const body={referral_id:referralId,status,note};
-  if(status==="interview")Object.assign(body,{interview_at:new Date(interviewAt).toISOString(),interview_mode:interviewMode,interview_instructions:interviewInstructions});
+  if(status==="interview"&&(!finalInterviewResult||interviewResult==="second_interview"))Object.assign(body,{interview_at:new Date(interviewAt).toISOString(),interview_mode:interviewMode,interview_instructions:interviewInstructions});
   if(interviewResult)Object.assign(body,{interview_result:interviewResult,interview_result_note:interviewResultNote});
   const {data,error}=await db.functions.invoke("admin-update-blind-referral-status",{body});
   if(error){let detail=error.message||"تعذر تحديث الحالة";try{const response=await error.context?.json?.();if(response?.error)detail=response.error;}catch(e){}throw new Error(detail);}
