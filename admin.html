@@ -561,6 +561,7 @@ hr{border-color:#dce3ec}
   <div id="adminContactDirectory" class="muted">اضغط تحديث لعرض بيانات المسجلين.</div>
  </div>
  <div class="card royal-member-rating-admin" style="margin-top:16px"><div class="section-title"><h3>التقييم المهني من الإدارة المركزية</h3><button class="secondary" id="adminMemberRatingsBtn">تحديث الكوادر والمكاتب والمنشآت</button></div><p class="muted">تقييم داخلي مهني تمنحه إدارة الحميري للحسابات المعتمدة. يمكن نشر درجة النجوم على بطاقة الكادر، ولا تُعرض الملاحظات الإدارية الخاصة للعامة.</p><div id="adminMemberRatings" class="muted">اضغط تحديث لعرض الأعضاء وتقييمهم.</div></div>
+ <div class="card" style="margin-top:16px;border:1px solid #d7b45f"><div class="section-title"><h3>إدارة حسابات المنشآت والمكاتب الشريكة</h3><button class="secondary" id="adminPartnerDirectoryBtn">تحديث دليل الحسابات</button></div><p class="muted">دليل إداري خاص يعرض بيانات المنشآت الطبية ومكاتب التوظيف المسجلة، وبيانات التواصل والجهة المرتبطة بالحساب. يمكن تفعيل الحساب أو تعليقه من هنا؛ ولا تظهر هذه البيانات لأي عضو آخر.</p><div id="adminPartnerDirectory" class="muted">اضغط تحديث لعرض حسابات المنشآت والمكاتب.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
  <div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات تسجيل المنشآت الطبية</h3><button class="secondary" id="adminFacilityRequestsBtn">تحديث الطلبات</button></div><p class="muted">لا يُفعّل حساب المنشأة إلا بعد مراجعة الإدارة المركزية واعتماده.</p><div id="adminFacilityRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف واحتياجات الكوادر من المنشآت</h3><button class="secondary" id="adminFacilityStaffingBtn">تحديث الطلبات</button></div><p class="muted">جميع الطلبات تظهر للإدارة فقط، ولا تُنشر الوظائف أو تُكشف هويات المرشحين تلقائياً.</p><div id="adminFacilityStaffing" class="muted">اضغط تحديث لعرض الطلبات.</div></div>
 <div class="card" style="margin-top:16px"><div class="section-title"><h3>إدارة تقييمات المنصة</h3><button class="secondary" id="adminReviewsBtn">تحديث التقييمات</button></div><p class="muted">يمكن للإدارة تعديل نص التعليق وتقييم النجوم أو إخفاء التقييم أو حذفه نهائياً.</p><div id="adminReviews" class="muted">اضغط تحديث لعرض التقييمات.</div></div>
@@ -1054,6 +1055,42 @@ async function deleteAnnouncement(id){
     return '<article class="candidate-professional-card"><span class="job-chip">'+esc(roleNames[p.role]||p.role||"حساب")+'</span><h3>'+esc(p.full_name||"اسم غير مكتمل")+'</h3><p><strong>البريد:</strong> '+emailLink+'</p><p><strong>الهاتف:</strong> '+phoneLink+'</p><p class="muted">الحالة: '+esc(p.account_status||"—")+'</p><p class="muted">الموقع: '+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+'</p><p class="muted">تاريخ التسجيل: '+date(p.created_at)+'</p></article>';
    }).join("")+'</div>';
   }catch(e){box.textContent="تعذر تحميل بيانات التواصل: "+(e.message||"خطأ غير معروف");}
+  finally{if(button)button.disabled=false;}
+ }
+ async function adminPartnerDirectory(){
+  const box=$("adminPartnerDirectory"),button=$("adminPartnerDirectoryBtn");
+  if(!box)return;
+  box.textContent="جارٍ تحميل حسابات المنشآت والمكاتب…";if(button)button.disabled=true;
+  try{
+   const [accountsResult,orgResult]=await Promise.all([
+    adminRest("rpc/admin_list_registered_accounts",{method:"POST",body:{}}),
+    adminRest("organizations?select=id,owner_user_id,name,organization_type,verification_status,country,city,internal_notes&order=created_at.desc")
+   ]);
+   const rows=(Array.isArray(accountsResult.data)?accountsResult.data:[]).filter(p=>["facility","agency"].includes(p.role));
+   const orgs=orgResult.data||[];
+   const orgByOwner=new Map();
+   orgs.forEach(o=>{if(o.owner_user_id&&!orgByOwner.has(o.owner_user_id))orgByOwner.set(o.owner_user_id,o);});
+   if(!rows.length){box.textContent="لا توجد حسابات منشآت أو مكاتب مسجلة حتى الآن.";return;}
+   const names={facility:"منشأة طبية",agency:"مكتب توظيف شريك"};
+   box.innerHTML='<div class="candidate-card-grid">'+rows.map(p=>{
+    const org=orgByOwner.get(p.id)||{};
+    const active=p.account_status==="active";
+    const email=p.email||"",phone=p.phone||"";
+    const emailLink=email?'<a href="mailto:'+encodeURIComponent(email)+'">'+esc(email)+'</a>':"غير مسجل";
+    const phoneLink=phone?'<a href="tel:'+encodeURIComponent(phone)+'">'+esc(phone)+'</a>':"غير مسجل";
+    return '<article class="candidate-professional-card"><span class="job-chip">'+esc(names[p.role]||p.role)+'</span><h3>'+esc(org.name||p.full_name||"جهة مسجلة")+'</h3><p><b>المسؤول:</b> '+esc(p.full_name||"غير محدد")+'</p><p><b>الهاتف:</b> '+phoneLink+'</p><p><b>البريد:</b> '+emailLink+'</p><p><b>الموقع:</b> '+esc([org.city||p.city,org.country||p.country].filter(Boolean).join("، ")||"غير محدد")+'</p><p><b>حالة الحساب:</b> '+esc(p.account_status||"غير محددة")+'</p><p><b>اعتماد الجهة:</b> '+esc(org.verification_status||"لا يوجد سجل جهة مرتبط")+'</p><p class="muted">تاريخ التسجيل: '+date(p.created_at)+'</p><button data-partner-account="'+p.id+'" data-role="'+p.role+'" data-next="'+(active?"pending":"active")+'" class="'+(active?"danger":"")+'">'+(active?"تعليق الحساب":"تفعيل الحساب")+'</button></article>';
+   }).join("")+'</div>';
+   box.querySelectorAll("[data-partner-account]").forEach(b=>b.onclick=async()=>{
+    const next=b.dataset.next,role=b.dataset.role,id=b.dataset.partnerAccount;
+    if(!confirm(next==="active"?"تفعيل حساب هذه الجهة؟":"تعليق حساب هذه الجهة مؤقتاً؟"))return;
+    b.disabled=true;
+    try{
+     await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:id,new_role:role,new_status:next}});
+     msg(next==="active"?"تم تفعيل الحساب.":"تم تعليق الحساب.","success");
+     await adminPartnerDirectory();
+    }catch(e){msg("تعذر تحديث الحساب: "+e.message,"error");b.disabled=false;}
+   });
+  }catch(e){box.textContent="تعذر تحميل دليل حسابات المنشآت والمكاتب: "+(e.message||"خطأ غير معروف");}
   finally{if(button)button.disabled=false;}
  }
  async function adminUsers(){
@@ -1736,7 +1773,7 @@ async function adminInbox(){
  $("createAdminCandidateBtn").onclick=createAdminCandidate;
  $("newCandPhoto").onchange=e=>{const file=e.target.files?.[0],preview=$("newCandPhotoPreview");if(!file){preview.textContent="لم يتم اختيار صورة بعد.";return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){preview.textContent=file.size>5*1024*1024?"حجم الصورة أكبر من 5MB.":"اختر صورة JPG أو PNG أو WEBP.";return;}const url=URL.createObjectURL(file);preview.innerHTML="<img src=\""+url+"\" alt=\"معاينة الصورة الشخصية\" style=\"width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #d8b15c\"><div>"+esc(file.name)+"</div>";};
  $("refreshCandidateEditor").onclick=loadAdminCandidateEditor;$("adminCandidateSelect").onchange=selectAdminCandidate;$("saveAdminCandidateProfile").onclick=saveAdminCandidateProfile;
- $("adminContactDirectoryBtn").onclick=adminContactDirectory;
+ $("adminContactDirectoryBtn").onclick=adminContactDirectory;$("adminPartnerDirectoryBtn").onclick=adminPartnerDirectory;
  $("adminCandidateCvsBtn").onclick=adminCandidateCvs;$("adminJobsBtn").onclick=adminJobs;$("refreshStatsBtn").onclick=adminStats;$("adminOrganizationsBtn").onclick=adminOrganizations;$("adminAppsBtn").onclick=adminApps;$("adminInboxBtn").onclick=adminInbox;$("refreshReferralChoices").onclick=loadReferralChoices;$("createReferralBtn").onclick=createBlindReferral;
  const bootDiagnostic=$("sessionDiagnostics");
  bootDiagnostic.className="notice";
