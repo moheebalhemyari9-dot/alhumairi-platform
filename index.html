@@ -615,6 +615,60 @@ body[data-theme="dark"] .jobs-category-tiles a,body[data-theme="dark"] .jobs-sea
 body[data-theme="dark"] .jobs-trust-note{background:#302a1b;border-color:#66532c;color:#f0d58f}
 @media(max-width:650px){#jobsSection.jobs-showcase{padding:15px;margin:22px 0 30px;border-radius:19px}.jobs-showcase-top{align-items:stretch}.jobs-all-specialties{width:100%}.jobs-category-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jobs-category-tiles a{justify-content:flex-start;min-height:54px;font-size:12px}.jobs-search-panel{padding:12px}.jobs-showcase-copy p{font-size:13px}}
 </style>
+
+<style id="job-card-mobile-refinement">
+/* Clear action hierarchy for published vacancy cards */
+.royal-job-card .job-actions [data-job-details]{
+ background:linear-gradient(135deg,#173b6b,#0d2850);
+ color:#fff;border:1px solid #d8b15c;font-weight:800;
+ box-shadow:0 5px 13px #102b5520
+}
+.royal-job-card .job-actions [data-apply]{
+ background:linear-gradient(135deg,#f2d894,#d6ad58);
+ color:#172b49;border:1px solid #c99e49;font-weight:900;
+ box-shadow:0 5px 13px #a77d3024
+}
+.royal-job-card .job-actions [data-job-details]:focus-visible,
+.royal-job-card .job-actions [data-apply]:focus-visible,
+.royal-job-card .job-actions a:focus-visible{
+ outline:3px solid #d8b15c;outline-offset:3px
+}
+.royal-job-card .job-salary-panel strong{overflow-wrap:anywhere}
+.royal-job-card .job-benefits-row span{line-height:1.7}
+.royal-job-card .job-share a{min-height:38px}
+@media(max-width:600px){
+ .royal-job-card{border-radius:18px}
+ .royal-job-card .job-heading-row{align-items:flex-start}
+ .royal-job-card h3{line-height:1.45;overflow-wrap:anywhere}
+ .royal-job-card .job-salary-panel{align-items:flex-start;flex-direction:column;gap:4px}
+ .royal-job-card .job-salary-panel strong{text-align:right;font-size:18px;line-height:1.5}
+ .royal-job-card .job-premium-meta{display:flex;flex-wrap:wrap}
+ .royal-job-card .job-premium-meta .job-chip{max-width:100%;white-space:normal;line-height:1.6}
+ .royal-job-card .job-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .royal-job-card .job-actions button{min-width:0;width:100%;min-height:47px;padding:10px 8px;font-size:13px}
+ .royal-job-card .job-actions a{grid-column:1/-1;min-height:42px}
+ .royal-job-card .job-footer[style*="display:block"]{line-height:1.9;overflow-wrap:anywhere}
+ .royal-job-card .job-share{display:flex;gap:7px}
+ .royal-job-card .job-share a{flex:1;min-width:0;padding:8px 5px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .royal-job-card .job-actions button{transition:none}
+}
+body[data-theme="dark"] .royal-job-card{
+ background:linear-gradient(155deg,#192b43 0%,#142238 68%,#202b3b 100%);
+ border-color:#806b42
+}
+body[data-theme="dark"] .royal-job-card h3,
+body[data-theme="dark"] .royal-job-card .job-footer[style*="display:block"]{color:#f0dcae}
+body[data-theme="dark"] .royal-job-card .job-premium-meta .job-chip,
+body[data-theme="dark"] .royal-job-card .job-benefits-row span{
+ background:#243951;color:#e1eaf5;border-color:#405570
+}
+body[data-theme="dark"] .royal-job-card .job-description-preview,
+body[data-theme="dark"] .royal-job-card .job-published,
+body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
+</style>
+
 </head>
 <body>
 <header><div class="top">
