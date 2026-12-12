@@ -669,6 +669,15 @@ body[data-theme="dark"] .royal-job-card .job-published,
 body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
 </style>
 
+
+<style id="ticker-direction-final-fix">
+/* Follow the admin direction setting, not the language of the message. */
+#tickerTrack.ticker-track[data-direction="left"]{animation-name:tickerRight!important}
+#tickerTrack.ticker-track[data-direction="right"]{animation-name:tickerLeft!important}
+#tickerTrack.ticker-track[data-direction="static"]{animation:none!important}
+@keyframes tickerRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes tickerLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+</style>
 </head>
 <body>
 <header><div class="top">
@@ -1051,12 +1060,16 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
  function setTickerLanguageMotion(track,seconds){
   if(!track||track.dataset.direction==="static")return;
-  const language=track.dataset.language||"ar";
+  const direction=track.dataset.direction||"left";
   track.style.animation="none";
   void track.offsetWidth;
   track.style.transform="translate3d(0,0,0)";
   track.style.color="var(--ticker-text,#f5e5bd)";track.style.opacity="1";track.style.visibility="visible";
-  track.style.animation=(language==="ar"?"tickerArabicLTR":"tickerEnglishRTL")+" "+seconds+"s linear infinite";
+  /* left = enter from the left and travel to the right; right = reverse */
+  track.style.animationDuration=seconds+"s";
+  track.style.animationTimingFunction="linear";
+  track.style.animationIterationCount="infinite";
+  track.style.animationName=direction==="left"?"tickerRight":"tickerLeft";
  }
  function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
