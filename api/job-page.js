@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     const canonical = "https://alhumairi-platform.vercel.app/job/" + encodeURIComponent(id);
     const description = ("فرصة وظيفية: " + title + "، " + specialty + ". الموقع: " + place + ". التقديم عبر إدارة منصة الحميري مع الحفاظ على سرية جهة التوظيف.").slice(0, 300);
     const e = escapeHtml;
-    const section = (heading, value, fallback) => `<section class="block"><h2>${heading}</h2><p>${e(value || fallback)}</p></section>`;
+    const section = (heading, value) => { const clean = String(value ?? "").trim(); return clean ? `<section class="block"><h2>${heading}</h2><p>${e(clean)}</p></section>` : ""; };
     const schema = {
       "@context": "https://schema.org",
       "@type": "WebPage",
@@ -94,7 +94,8 @@ main{padding:28px 0 46px}.card{background:#fff;border:1px solid var(--line);bord
 .block{padding:15px 0;border-bottom:1px solid var(--line)}.block:last-of-type{border:0}.block h2{font-size:17px;color:var(--navy);margin:0 0 5px}.block p{margin:0;white-space:pre-line}
 .notice{margin-top:20px;padding:14px;border:1px solid #ead9aa;background:#fffaf0;border-radius:12px;color:#604b1c}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-block;text-decoration:none;border:0;border-radius:10px;padding:11px 18px;background:var(--navy);color:#fff;font:inherit;font-weight:700}
-.btn.secondary{background:#fff;color:var(--navy);border:1px solid #cbd4e1}footer{text-align:center;color:var(--muted);font-size:13px;padding:22px}
+.btn.secondary{background:#fff;color:var(--navy);border:1px solid #cbd4e1}.actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.actions .btn.primary{background:linear-gradient(120deg,#173d70,#0b1f43);border:1px solid var(--gold);box-shadow:0 8px 18px #102b5522}.share-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}.share-row span{font-size:13px;color:var(--muted);font-weight:700}.share-row a,.share-row button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#f4f6fa;color:var(--navy);font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}.empty-safe{display:none}footer{text-align:center;color:var(--muted);font-size:13px;padding:22px}
+@media(max-width:600px){.actions{display:grid;grid-template-columns:1fr}.actions .btn{width:100%}.share-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.share-row span{grid-column:1/-1}.salary strong{font-size:19px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e8edf6;--muted:#aab6c8;--line:#34445c;--paper:#0b1423}body{background:var(--paper);color:var(--ink)}.card{background:#142238;border-color:var(--line)}h1,.block h2{color:#f0d58b}.chip{background:#1c2d46;border-color:var(--line)}.btn.secondary{background:#182941;color:#f0d58b;border-color:#52627a}.notice{background:#342d1b;color:#f3dda2;border-color:#796333}}
 </style>
 </head>
@@ -105,17 +106,19 @@ main{padding:28px 0 46px}.card{background:#fff;border:1px solid var(--line);bord
 <h1>${e(title)}</h1>
 <div class="salary"><span>الراتب المعروض</span><strong>${e(salary)}</strong></div>
 <div class="meta"><span class="chip">${e(specialty)}</span><span class="chip">${e(place)}</span><span class="chip">الخبرة: ${job.required_experience_years === null || job.required_experience_years === undefined ? "غير محددة" : e(job.required_experience_years + " سنة")}</span><span class="chip">${e(job.employment_type || "نوع العمل غير محدد")}</span></div>
-${section("الوصف الوظيفي", job.description, "فرصة مهنية متاحة عبر منصة الحميري.")}
-${section("الشروط والمتطلبات", job.requirements, "تحدد من خلال إدارة المنصة.")}
-${section("السكن", job.housing_details, "غير محدد")}
-${section("التغذية", job.food_details, "غير محددة")}
-${section("النسبة والعمولة", job.commission_details, "غير محددة")}
-${section("ساعات وأيام العمل", job.working_hours, "غير محددة")}
-${section("مزايا وبدلات أخرى", job.other_benefits, "لا يوجد")}
-${section("تاريخ النشر", date, "—")}
+${section("الوصف الوظيفي", job.description)}
+${section("الشروط والمتطلبات", job.requirements)}
+${section("السكن", job.housing_details)}
+${section("التغذية", job.food_details)}
+${section("النسبة والعمولة", job.commission_details)}
+${section("ساعات وأيام العمل", job.working_hours)}
+${section("مزايا وبدلات أخرى", job.other_benefits)}
+${published ? section("تاريخ النشر", date) : ""}
 <div class="notice"><strong>الوساطة العمياء:</strong> لا يتم إظهار اسم جهة التوظيف أو بياناتها أو أرقام مسؤوليها. جميع الاستفسارات والتقديم والترشيح تتم حصرياً عبر إدارة منصة الحميري.</div>
-<div class="actions"><a class="btn" href="/?job=${encodeURIComponent(id)}#jobsSection">التقديم عبر المنصة</a><a class="btn secondary" href="https://wa.me/967772689391?text=${encodeURIComponent("السلام عليكم، أستفسر عن فرصة: " + title + " (رقم الإعلان: " + id + ")")}">استفسار إدارة الحميري</a><a class="btn secondary" href="/#jobsSection">استعراض بقية الوظائف</a></div>
+<div class="actions"><a class="btn primary" href="/?job=${encodeURIComponent(id)}#jobsSection"><span aria-hidden="true">✦</span> التقديم عبر المنصة</a><a class="btn secondary" href="https://wa.me/967772689391?text=${encodeURIComponent("السلام عليكم، أستفسر عن فرصة: " + title + " (رقم الإعلان: " + id + ")")}"><span aria-hidden="true">◉</span> استفسار إدارة الحميري</a><a class="btn secondary" href="/#jobsSection">استعراض بقية الوظائف</a></div>
+<div class="share-row"><span>مشاركة هذه الفرصة</span><a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(title + " — " + canonical)}">واتساب</a><a target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent(title)}">تيليجرام</a><button type="button" id="copyJobLink">نسخ رابط الوظيفة</button></div>
 </article></main>
+<script>document.getElementById("copyJobLink")?.addEventListener("click",async function(){try{await navigator.clipboard.writeText(location.href);this.textContent="تم نسخ الرابط ✓";}catch(e){this.textContent="انسخ الرابط من شريط العنوان";}});</script>
 <footer>© منصة الحميري الدولية للتوظيف الطبي والإداري · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a></footer>
 </body></html>`);
   } catch (error) {
