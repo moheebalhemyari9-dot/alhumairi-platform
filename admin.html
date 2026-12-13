@@ -1358,7 +1358,7 @@ async function loadAdminAuditLog(){
   box.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>العملية</th><th>القسم</th><th>رقم السجل</th><th>الحالة المسجلة</th><th>المنفذ</th><th>التاريخ والوقت</th></tr></thead><tbody>'+
    data.map(x=>{
     const d=x.event_data||{},state=[d.status,d.verification_status,d.account_status].filter(Boolean).join(" / ")||"—";
-    return '<tr><td>'+esc(actions[x.action]||x.action||"—")+'</td><td>'+esc(x.table_name||"—")+'</td><td dir="ltr">'+esc(x.record_id||"—")+'</td><td>'+esc(state)+'</td><td dir="ltr">'+esc(x.actor_user_id||"غير محدد")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString("ar-YE"):"—")+'</td></tr>';
+    return '<tr><td>'+esc(actions[x.action]||x.action||"—")+'</td><td>'+esc(x.table_name||"—")+'</td><td dir="ltr">'+esc(x.record_id||"—")+'</td><td>'+esc(state)+'</td><td dir="ltr">'+esc(x.actor_user_id||"لا توجد هوية مستخدم في الجلسة")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString("ar-YE"):"—")+'</td></tr>';
    }).join("")+'</tbody></table></div>';
  }
  }catch(error){box.textContent="تعذر تحميل سجل العمليات: "+(error?.message||"خطأ غير معروف");console.error("loadAdminAuditLog:",error);}
