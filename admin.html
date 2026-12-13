@@ -532,6 +532,56 @@ body.admin-route.admin-night #adminPanel ::selection{
 }
 </style>
 
+
+<style id="admin-night-unified-surfaces">
+/* توحيد كل الأسطح الداخلية في الوضع الليلي ومنع البطاقات البيضاء والرمادية */
+body.admin-route.admin-night #adminPanel .card,
+body.admin-route.admin-night #adminPanel [class*="panel"],
+body.admin-route.admin-night #adminPanel [class*="box"],
+body.admin-route.admin-night #adminPanel [style*="background"],
+body.admin-route.admin-night #adminPanel [style*="background-color"]{
+ background-color:#14263d!important;
+ background-image:none!important;
+ color:#f3dfa6!important;
+ border-color:#665a3f!important;
+}
+/* الأسطح الداخلية المتدرجة: كحلي موحد بدل الأبيض والرمادي */
+body.admin-route.admin-night #adminPanel .ticker-admin-card,
+body.admin-route.admin-night #adminPanel .ticker-admin-card>.card,
+body.admin-route.admin-night #adminPanel .admin-quick-nav,
+body.admin-route.admin-night #adminPanel .section-title{
+ background:#102139!important;
+}
+/* الحقول أغمق قليلًا حتى تبرز الكتابة الذهبية */
+body.admin-route.admin-night #adminPanel input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),
+body.admin-route.admin-night #adminPanel textarea,
+body.admin-route.admin-night #adminPanel select,
+body.admin-route.admin-night #adminPanel option{
+ background:#081629!important;color:#ffe7a8!important;border:1px solid #8c7749!important;
+}
+/* لا نجعل الأزرار الذهبية داكنة */
+body.admin-route.admin-night #adminPanel button:not(.secondary):not(.danger){
+ background:linear-gradient(135deg,#f0d58e,#c69a43)!important;color:#142744!important;border-color:#f4dfaa!important;
+}
+body.admin-route.admin-night #adminPanel button.secondary{
+ background:#29415f!important;color:#ffe7a8!important;border-color:#8b774e!important;
+}
+body.admin-route.admin-night #adminPanel button.danger{
+ background:#512d38!important;color:#ffe2e2!important;border-color:#a96670!important;
+}
+body.admin-route.admin-night #adminPanel table,
+body.admin-route.admin-night #adminPanel tbody,
+body.admin-route.admin-night #adminPanel tr{
+ background:#14263d!important;
+}
+body.admin-route.admin-night #adminPanel td{background:#14263d!important;color:#f3dfa6!important}
+body.admin-route.admin-night #adminPanel th{background:#081629!important;color:#ffe7a8!important}
+body.admin-route.admin-night #adminPanel .notice,
+body.admin-route.admin-night #adminPanel [role="status"]{
+ background:#1a3049!important;color:#f3dfa6!important;border-color:#8b774e!important;
+}
+</style>
+
 </head>
 <body class="admin-route">
 <header><div class="top">
