@@ -1827,7 +1827,8 @@ async function adminInbox(){
   finally{button.disabled=false;button.textContent="إنشاء حسابات الاختبار الثلاثة";}
  };
 
- $("refreshAdminAudit").onclick=loadAdminAuditLog;\n $("adminUsersBtn").onclick=adminUsers;
+ $("refreshAdminAudit").onclick=loadAdminAuditLog;
+ $("adminUsersBtn").onclick=adminUsers;
  $("createAdminCandidateBtn").onclick=createAdminCandidate;
  $("newCandPhoto").onchange=e=>{const file=e.target.files?.[0],preview=$("newCandPhotoPreview");if(!file){preview.textContent="لم يتم اختيار صورة بعد.";return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){preview.textContent=file.size>5*1024*1024?"حجم الصورة أكبر من 5MB.":"اختر صورة JPG أو PNG أو WEBP.";return;}const url=URL.createObjectURL(file);preview.innerHTML="<img src=\""+url+"\" alt=\"معاينة الصورة الشخصية\" style=\"width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #d8b15c\"><div>"+esc(file.name)+"</div>";};
  $("refreshCandidateEditor").onclick=loadAdminCandidateEditor;$("adminCandidateSelect").onchange=selectAdminCandidate;$("saveAdminCandidateProfile").onclick=saveAdminCandidateProfile;
