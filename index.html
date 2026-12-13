@@ -2035,5 +2035,46 @@ async function adminInbox(){
  ["jobsList","candidateDirectory"].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true});});
 })();
 </script>
+<style id="royal-black-gold-night-theme">
+/* High-contrast royal black and gold palette; placed last to override legacy light styles. */
+body[data-theme="dark"]{--page-bg:#080a0f!important;--surface:#12151c!important;--surface-soft:#191d26!important;--text-main:#f4f0e6!important;--text-muted:#c4bdaE!important;--border-soft:#4a3d25!important;--navy:#e7c46e!important;--blue:#e2bd69!important;--gold:#e5c36e!important;--bg:#080a0f!important;--card:#12151c!important;--ink:#f4f0e6!important;--muted:#c4bdae!important;--line:#4a3d25!important;background:radial-gradient(ellipse at 88% 0%,#282015 0,transparent 38%),#080a0f!important;color:#f4f0e6!important}
+body[data-theme="dark"] main{color:#f4f0e6!important}
+body[data-theme="dark"] header{background:linear-gradient(115deg,#030405,#101116 70%,#1a1710)!important;border-bottom:2px solid #b99145}
+body[data-theme="dark"] .royal-hero{background:radial-gradient(circle at 85% 10%,#302718 0,transparent 34%),linear-gradient(125deg,#050608,#111318 68%,#211b10)!important;border-color:#b99145!important;color:#f4f0e6!important}
+body[data-theme="dark"] .royal-hero h2,body[data-theme="dark"] .royal-kicker,body[data-theme="dark"] .home-section-heading h2,body[data-theme="dark"] .process-copy h2,body[data-theme="dark"] .section-title h2,body[data-theme="dark"] .section-title h3{color:#e8c875!important}
+body[data-theme="dark"] .royal-hero p,body[data-theme="dark"] .hero-trust span{color:#e0d8c8!important}
+body[data-theme="dark"] .home-services,body[data-theme="dark"] .home-process,body[data-theme="dark"] .card,body[data-theme="dark"] .service-card,body[data-theme="dark"] .job,body[data-theme="dark"] .candidate-professional-card,body[data-theme="dark"] #reviewsSection{background:linear-gradient(150deg,#171a20,#101217)!important;color:#f4f0e6!important;border:1px solid #4a3d25!important;box-shadow:0 12px 28px #0008!important}
+body[data-theme="dark"] .card h3,body[data-theme="dark"] .job h3,body[data-theme="dark"] .candidate-professional-card h3,body[data-theme="dark"] .service-card h3,body[data-theme="dark"] label,body[data-theme="dark"] summary{color:#e8c875!important}
+body[data-theme="dark"] p,body[data-theme="dark"] .muted,body[data-theme="dark"] small,body[data-theme="dark"] .job-summary,body[data-theme="dark"] .job-published,body[data-theme="dark"] .job-views,body[data-theme="dark"] .service-card p,body[data-theme="dark"] .process-copy>p{color:#c4bdae!important}
+body[data-theme="dark"] .service-icon,body[data-theme="dark"] .service-link,body[data-theme="dark"] .job-chip,body[data-theme="dark"] .job-share a,body[data-theme="dark"] .process-points>div{background:#242016!important;color:#ecd18a!important;border-color:#5b4928!important}
+body[data-theme="dark"] .process-privacy{background:linear-gradient(145deg,#17140e,#090a0d)!important;border-color:#a9843d!important}
+body[data-theme="dark"] .process-privacy h3,body[data-theme="dark"] .process-privacy p{color:#ead9ae!important}
+body[data-theme="dark"] input,body[data-theme="dark"] textarea,body[data-theme="dark"] select{background:#0d1016!important;color:#f4f0e6!important;border:1px solid #5a492b!important}
+body[data-theme="dark"] input::placeholder,body[data-theme="dark"] textarea::placeholder{color:#aaa18f!important}
+body[data-theme="dark"] button:not(.main-menu-toggle),body[data-theme="dark"] .btn{border-color:#a9843d!important}
+body[data-theme="dark"] button:not(.secondary):not(.danger):not(.utility-btn):not(.main-menu-toggle),body[data-theme="dark"] .btn{background:linear-gradient(135deg,#e8ca7d,#b58b3e)!important;color:#17130b!important}
+body[data-theme="dark"] .secondary,body[data-theme="dark"] .utility-btn{background:#211d14!important;color:#ead49a!important;border:1px solid #705a30!important}
+body[data-theme="dark"] .danger{background:#3a1718!important;color:#ffdede!important;border-color:#8c4545!important}
+body[data-theme="dark"] .notice{background:#211d14!important;color:#eadcb8!important;border:1px solid #66512c!important}
+body[data-theme="dark"] .notice.error{background:#351b1b!important;color:#ffdada!important;border-color:#814242!important}
+body[data-theme="dark"] .notice.success{background:#17271d!important;color:#d9f0df!important;border-color:#3c704e!important}
+body[data-theme="dark"] .signup-intro,body[data-theme="dark"] #signupFields,body[data-theme="dark"] .job-detail-block,body[data-theme="dark"] .job-modal-panel{background:#151820!important;color:#f4f0e6!important;border-color:#5a492b!important}
+body[data-theme="dark"] .main-menu-panel{background:linear-gradient(155deg,#17140e,#080a0f)!important;border-color:#a9843d!important}
+body[data-theme="dark"] .main-menu-panel .secondary{background:#242016!important;color:#ead49a!important;border-color:#705a30!important}
+body[data-theme="dark"] .main-menu-panel .danger{background:#3a1718!important;color:#ffdede!important}
+body[data-theme="dark"] .menu-section-label{color:#e8c875!important;border-color:#5a492b!important}
+body[data-theme="dark"] .ticker-shell{background:#090b10!important;border-color:#a9843d!important;filter:none!important}
+body[data-theme="dark"] .ticker-label{background:#c49a4b!important;color:#17130b!important}
+body[data-theme="dark"] .ticker-track{color:#f0dcae!important}
+body[data-theme="dark"] .clock-card{background:linear-gradient(145deg,#19160f,#080a0f)!important;border-color:#8c6d35!important}
+body[data-theme="dark"] .clock-card-heading,body[data-theme="dark"] .clock-date{color:#d8c79e!important}
+body[data-theme="dark"] .clock-digital{color:#f0d17c!important}
+body[data-theme="dark"] footer{background:#080a0f!important;color:#c4bdae!important;border-top:1px solid #4a3d25}
+body[data-theme="dark"] a{color:#e8c875}
+body[data-theme="dark"] .status{background:#302719!important;color:#f0d38b!important;border:1px solid #66512c}
+body[data-theme="dark"] table th{background:#211d14!important;color:#e8c875!important}
+body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!important}
+@media(max-width:650px){body[data-theme="dark"] .royal-hero{background:linear-gradient(145deg,#050608,#17130d)!important}}
+</style>
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
