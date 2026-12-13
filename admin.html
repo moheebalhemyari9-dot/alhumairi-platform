@@ -766,6 +766,40 @@ body.admin-route.admin-night main hr{border-color:#655638!important}
 
 </style>
 
+
+<style id="admin-final-readability">
+/* تحسين القراءة والتنقل في لوحة الإدارة على الهاتف والحاسوب */
+body.admin-route #adminPanel a{color:#174a91;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+body.admin-route #adminPanel details{margin:10px 0;padding:11px 13px;border:1px solid #cbd5e3;border-radius:12px;background:#f6f8fb}
+body.admin-route #adminPanel summary{cursor:pointer;color:#17375e;font-weight:800;padding:3px}
+body.admin-route #adminPanel table{min-width:760px;background:transparent}
+body.admin-route #adminPanel th{position:sticky;top:0;z-index:1;white-space:nowrap}
+body.admin-route #adminPanel td{line-height:1.8}
+body.admin-route #adminPanel td button{margin:3px 2px;white-space:normal}
+body.admin-route #adminPanel .section-title{gap:12px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+body.admin-route #adminPanel .admin-quick-nav{position:sticky;top:0;z-index:20;box-shadow:0 7px 18px #071a3820;backdrop-filter:blur(10px)}
+body.admin-route #adminPanel .admin-quick-nav a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;text-align:center;text-decoration:none}
+body.admin-route #adminPanel .notice{line-height:1.8}
+body.admin-route #adminPanel input:focus-visible,body.admin-route #adminPanel textarea:focus-visible,body.admin-route #adminPanel select:focus-visible,body.admin-route #adminPanel button:focus-visible,body.admin-route #adminPanel a:focus-visible{outline:3px solid #d8b15c;outline-offset:2px}
+body.admin-route.admin-night #adminPanel a{color:#f3d58c}
+body.admin-route.admin-night #adminPanel details{background:#0d1d31!important;border-color:#536780!important;color:#f4f7fc!important}
+body.admin-route.admin-night #adminPanel summary{color:#ffe3a0!important}
+body.admin-route.admin-night #adminPanel tr:hover td{background:#1b3450!important}
+body.admin-route #adminPanel tr:hover td{background:#f1f5fa!important}
+body.admin-route.admin-night #adminPanel .admin-quick-nav{box-shadow:0 7px 22px #0008}
+body.admin-route #adminPanel .admin-quick-nav{box-shadow:0 7px 18px #071a3820}
+@media(max-width:700px){
+ body.admin-route header .top{align-items:flex-start;gap:10px}
+ body.admin-route header nav{width:100%;justify-content:flex-start}
+ body.admin-route header nav button{flex:1 1 auto;min-height:42px}
+ body.admin-route .admin-theme-toggle{align-self:flex-start}
+ body.admin-route #adminPanel .admin-quick-nav{position:relative;top:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.admin-route #adminPanel .section-title>div,body.admin-route #adminPanel .section-title>.row{width:100%}
+ body.admin-route #adminPanel .section-title button{min-height:42px}
+ body.admin-route #adminPanel table{min-width:700px}
+}
+@media(prefers-reduced-motion:reduce){body.admin-route #adminPanel *,body.admin-route header *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
