@@ -1124,9 +1124,19 @@ body.admin-route #adminPanel .admin-quick-nav{box-shadow:0 7px 18px #071a3820}
  async function adminRest(path,options={}){
   if(!currentSession?.access_token){const sr=await db.auth.getSession();currentSession=sr.data?.session||null;}
   if(!currentSession?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
-  const controller=new AbortController();
-  const request=fetch(SUPABASE_URL+"/rest/v1/"+path,{method:options.method||"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})},body:options.body?JSON.stringify(options.body):undefined,signal:controller.signal});
-  let response;try{response=await withTimeout(request,12000,"انتهت مهلة الاتصال بقاعدة البيانات بعد 12 ثانية.");}catch(error){controller.abort();throw error;}
+  const send=async()=>{
+   const controller=new AbortController();
+   const request=fetch(SUPABASE_URL+"/rest/v1/"+path,{method:options.method||"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})},body:options.body?JSON.stringify(options.body):undefined,signal:controller.signal});
+   try{return await withTimeout(request,12000,"انتهت مهلة الاتصال بقاعدة البيانات بعد 12 ثانية.");}
+   catch(error){controller.abort();throw error;}
+  };
+  let response=await send();
+  if(response.status===401){
+   const refreshed=await db.auth.refreshSession();
+   if(refreshed.error||!refreshed.data?.session?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+   currentSession=refreshed.data.session;currentUser=refreshed.data.session.user||currentUser;
+   response=await send();
+  }
   const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch(e){data=raw;}
   if(!response.ok)throw new Error(data?.message||data?.details||data?.hint||("تعذر تنفيذ الطلب (HTTP "+response.status+")."));
   return {data,response};
