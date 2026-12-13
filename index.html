@@ -685,6 +685,28 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
 @keyframes tickerRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes tickerLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 </style>
+<style id="royal-trust-values">
+.trust-values{position:relative;isolation:isolate;overflow:hidden;margin:24px 0 28px;padding:27px 22px 30px;border:1px solid #dfc78f;border-radius:22px;background:radial-gradient(circle at 50% 0,#fff9e9 0,transparent 55%),linear-gradient(145deg,#fff,#f3f6fb);box-shadow:0 12px 30px #102b5510}
+.trust-values-heading{text-align:center;max-width:760px;margin:0 auto 22px}
+.trust-values-heading h2{margin:5px 0;color:#102b55;font-size:clamp(21px,2.7vw,28px);font-weight:900}
+.trust-values-heading p{margin:6px auto 0;color:#5e6d82;line-height:2;font-size:15px}
+.trust-orbits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,2vw,22px);max-width:850px;margin:auto;align-items:center}
+.trust-orbit{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;aspect-ratio:1/1;width:min(100%,158px);justify-self:center;border-radius:50%;border:2px solid #d6b15f;background:radial-gradient(circle at 35% 25%,#fff 0,#fff9e9 48%,#e8d6a9 100%);color:#17345d;box-shadow:0 8px 22px #102b5520,inset 0 0 0 5px #fff9,inset 0 0 0 7px #d6b15f55;animation:trustFloat 4.8s ease-in-out infinite}
+.trust-orbit:before{content:"";position:absolute;inset:7px;border:1px dashed #b99145;border-radius:50%;opacity:.75}
+.trust-orbit:after{content:"";position:absolute;inset:-6px;border:1px solid #d8b15c66;border-radius:50%;animation:trustPulse 3.6s ease-out infinite}
+.trust-orbit strong{position:relative;z-index:1;font-size:clamp(14px,2vw,19px);font-weight:900}
+.trust-orbit-icon{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#102c5b,#1d4a7d);border:1px solid #d8b15c;color:#f5d991;font-size:19px}
+.trust-orbit-two{animation-delay:.5s}.trust-orbit-three{animation-delay:1s}.trust-orbit-four{animation-delay:1.5s}
+.trust-orbit-two:after{animation-delay:.8s}.trust-orbit-three:after{animation-delay:1.6s}.trust-orbit-four:after{animation-delay:2.4s}
+@keyframes trustFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes trustPulse{0%{transform:scale(.94);opacity:.7}75%,100%{transform:scale(1.12);opacity:0}}
+body[data-theme="dark"] .trust-values{background:radial-gradient(circle at 50% 0,#302719 0,transparent 55%),linear-gradient(145deg,#171a20,#090b10);border-color:#8e713b;box-shadow:0 12px 30px #0007}
+body[data-theme="dark"] .trust-values-heading h2{color:#e8c875}
+body[data-theme="dark"] .trust-values-heading p{color:#d0c6b1}
+body[data-theme="dark"] .trust-orbit{background:radial-gradient(circle at 35% 25%,#37301f,#17140e 75%);color:#f1d991;border-color:#b99145;box-shadow:0 8px 22px #0008,inset 0 0 0 5px #ffffff08,inset 0 0 0 7px #d6b15c33}
+@media(max-width:620px){.trust-values{padding:22px 13px}.trust-orbits{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.trust-orbit{width:min(100%,142px)}.trust-values-heading p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.trust-orbit,.trust-orbit:after{animation:none!important}}
+</style>
 </head>
 <body>
 <header><div class="top">
@@ -699,6 +721,15 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
   <div class="clock-bezel"><div class="analog-clock"><div class="clock-minute-track"></div><div class="clock-inner-ring"></div><span class="clock-number n12">12</span><span class="clock-number n1">1</span><span class="clock-number n2">2</span><span class="clock-number n3">3</span><span class="clock-number n4">4</span><span class="clock-number n5">5</span><span class="clock-number n6">6</span><span class="clock-number n7">7</span><span class="clock-number n8">8</span><span class="clock-number n9">9</span><span class="clock-number n10">10</span><span class="clock-number n11">11</span><div class="clock-brand">AL HUMAIRI</div><div class="clock-emblem">ح</div><i class="clock-hand hour-hand" id="clockHour"></i><i class="clock-hand minute-hand" id="clockMinute"></i><i class="clock-hand second-hand" id="clockSecond"></i><b class="clock-pin"></b></div></div>
   <div class="clock-digital" id="clockDigital">--:--:--</div><div class="clock-weekday" id="clockWeekday">—</div><div class="clock-date" id="clockDate">—</div><div class="clock-city">صنعاء، اليمن <span>•</span> Asia/Aden (UTC+3)</div>
  </aside>
+</section>
+<section class="trust-values" aria-labelledby="trustValuesTitle">
+ <div class="trust-values-heading"><span class="section-eyebrow">قيمنا في العمل</span><h2 id="trustValuesTitle">قيم نلتزم بها في كل خطوة</h2><p id="trustValuesDescription">نعمل باحترافية ومصداقية، ونبني الثقة ونحافظ على الأمانة في التعامل مع الكوادر والمنشآت والشركاء.</p></div>
+ <div class="trust-orbits" aria-label="قيم منصة الحميري">
+  <div class="trust-orbit trust-orbit-one"><span class="trust-orbit-icon" aria-hidden="true">✦</span><strong data-trust-value="professional">احترافية</strong></div>
+  <div class="trust-orbit trust-orbit-two"><span class="trust-orbit-icon" aria-hidden="true">✓</span><strong data-trust-value="credibility">مصداقية</strong></div>
+  <div class="trust-orbit trust-orbit-three"><span class="trust-orbit-icon" aria-hidden="true">♢</span><strong data-trust-value="trust">ثقة</strong></div>
+  <div class="trust-orbit trust-orbit-four"><span class="trust-orbit-icon" aria-hidden="true">❖</span><strong data-trust-value="integrity">أمانة</strong></div>
+ </div>
 </section>
 <section class="ticker-shell" aria-label="إعلانات المنصة"><span class="ticker-label">آخر الإعلانات</span><div class="ticker-viewport"><div id="tickerTrack" class="ticker-track"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div></div></section>
 <section id="jobsSection" class="jobs-showcase" aria-labelledby="publishedJobsTitle">
@@ -1955,6 +1986,11 @@ async function adminInbox(){
   Object.keys(dict).forEach(k=>{const node=el(k);if(node)node.textContent=dict[k];});
   const heroTitle=document.querySelector(".hero-copy h2"),kicker=document.querySelector(".hero-copy .royal-kicker"),desc=document.querySelector(".hero-copy>p");
   if(heroTitle)heroTitle.textContent=dict["hero-title"];if(kicker)kicker.textContent=dict["hero-kicker"];if(desc)desc.textContent=dict["hero-desc"];
+  const trustValues={professional:en?"Professionalism":"احترافية",credibility:en?"Credibility":"مصداقية",trust:en?"Trust":"ثقة",integrity:en?"Integrity":"أمانة"};
+  document.querySelectorAll("[data-trust-value]").forEach(n=>{const key=n.getAttribute("data-trust-value");if(trustValues[key])n.textContent=trustValues[key];});
+  const trustValuesTitle=document.querySelector("#trustValuesTitle"),trustValuesDescription=document.querySelector("#trustValuesDescription");
+  if(trustValuesTitle)trustValuesTitle.textContent=en?"Values We Stand By":"قيم نلتزم بها في كل خطوة";
+  if(trustValuesDescription)trustValuesDescription.textContent=en?"We work with professionalism and credibility, build trust, and uphold integrity in every interaction with professionals, facilities and partners.":"نعمل باحترافية ومصداقية، ونبني الثقة ونحافظ على الأمانة في التعامل مع الكوادر والمنشآت والشركاء.";
   const trust=document.querySelectorAll(".hero-trust span");
   const trustText=en?["Privacy Protected","Central Administration","Yemen & Gulf Opportunities"]:["خصوصية محفوظة","إدارة مركزية","فرص اليمن والخليج"];
   trust.forEach((n,i)=>{if(trustText[i])n.textContent=trustText[i];});
