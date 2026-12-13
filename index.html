@@ -707,11 +707,37 @@ body[data-theme="dark"] .trust-orbit{background:radial-gradient(circle at 35% 25
 @media(max-width:620px){.trust-values{padding:22px 13px}.trust-orbits{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.trust-orbit{width:min(100%,142px)}.trust-values-heading p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.trust-orbit,.trust-orbit:after{animation:none!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="alhumairi-reading-settings-css">
+:root{--reading-font:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;--reading-size:16px;--reading-leading:1.9;--reading-light:#263449;--reading-dark:#edf2fa}
+body{font-family:var(--reading-font)!important;font-size:var(--reading-size)!important;line-height:var(--reading-leading)!important}
+body[data-theme="light"]{--reading-current:var(--reading-light)}
+body[data-theme="dark"]{--reading-current:var(--reading-dark)}
+main p,main label,main li,main td,main th,main summary,main small,main .muted,main .section-title h2,main .section-title h3,
+#adminPanel p,#adminPanel label,#adminPanel li,#adminPanel td,#adminPanel th,#adminPanel summary,#adminPanel small,#adminPanel .muted,
+#authPanel p,#authPanel label{color:var(--reading-current)!important}
+body button,body input,body select,body textarea{font-family:var(--reading-font)!important}
+.reading-settings-modal{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:16px;background:#06152dcc}
+.reading-settings-modal.is-open{display:flex}
+.reading-settings-dialog{width:min(520px,100%);max-height:88vh;overflow:auto;padding:22px;border:1px solid #d8b15c;border-radius:20px;background:#fff;color:#263449;box-shadow:0 25px 70px #0005}
+body[data-theme="dark"] .reading-settings-dialog{background:#111e31;color:#edf2fa;border-color:#b89145}
+.reading-settings-dialog h2{margin:0 0 6px;color:#18365d}
+body[data-theme="dark"] .reading-settings-dialog h2{color:#f0d48f}
+.reading-settings-dialog .setting-field{margin:16px 0}
+.reading-settings-dialog label{display:block;margin:0 0 7px;font-weight:800;color:inherit}
+.reading-settings-dialog select{width:100%;min-height:46px;padding:10px;border:1px solid #b9c5d5;border-radius:10px;background:#fff;color:#263449;font:inherit}
+body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color:#f3f5f9;border-color:#53647d}
+.reading-settings-dialog input[type=range]{width:100%;accent-color:#bd913e}
+.reading-settings-dialog .setting-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.reading-settings-dialog .setting-actions button{flex:1}
+.reading-settings-open{background:linear-gradient(135deg,#f4dda0,#c79b48)!important;color:#142b4a!important;border:1px solid #e4c779!important;font-weight:900}
+.reading-settings-note{font-size:13px;opacity:.8;line-height:1.8}
+</style>
 </head>
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <button type="button" id="mainMenuToggle" class="main-menu-toggle" aria-expanded="false" aria-controls="mainMenuPanel"><span class="menu-toggle-icon">☰</span><span>القائمة</span></button><nav id="mainMenuPanel" class="main-menu-panel" aria-label="القائمة الرئيسية"><div class="menu-section-label">الإعدادات</div><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><div class="menu-section-label">أقسام المنصة</div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button type="button" class="secondary" id="inviteFriendsBtn">دعوة الأصدقاء</button><button type="button" class="secondary" id="menuReviewsBtn">تقييم المنصة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <button type="button" id="mainMenuToggle" class="main-menu-toggle" aria-expanded="false" aria-controls="mainMenuPanel"><span class="menu-toggle-icon">☰</span><span>القائمة</span></button><nav id="mainMenuPanel" class="main-menu-panel" aria-label="القائمة الرئيسية"><div class="menu-section-label">الإعدادات</div><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><div class="menu-section-label">التخصيص والقراءة</div><button type="button" class="reading-settings-open" id="readingSettingsOpen">⚙ إعدادات المظهر والقراءة</button><div class="menu-section-label">أقسام المنصة</div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button type="button" class="secondary" id="inviteFriendsBtn">دعوة الأصدقاء</button><button type="button" class="secondary" id="menuReviewsBtn">تقييم المنصة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -2124,5 +2150,69 @@ body[data-theme="dark"] table th{background:#211d14!important;color:#e8c875!impo
 body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!important}
 @media(max-width:650px){body[data-theme="dark"] .royal-hero{background:linear-gradient(145deg,#050608,#17130d)!important}}
 </style>
+
+<div class="reading-settings-modal" id="readingSettingsModal" aria-hidden="true">
+ <section class="reading-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="readingSettingsTitle">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 id="readingSettingsTitle">إعدادات المظهر والقراءة</h2><button type="button" class="secondary" id="readingSettingsClose" aria-label="إغلاق">✕</button></div>
+  <p class="reading-settings-note">هذه الاختيارات خاصة بك، وتُحفظ تلقائياً وتُطبّق على صفحات المنصة ولوحة الإدارة في هذا المتصفح.</p>
+  <div class="setting-field"><label for="readingFontChoice">نوع الخط</label><select id="readingFontChoice"><option value="noto">Noto Sans Arabic</option><option value="cairo">Cairo</option><option value="tajawal">Tajawal</option><option value="plex">IBM Plex Sans Arabic</option><option value="tahoma">Tahoma</option></select></div>
+  <div class="setting-field"><label for="readingSizeChoice">حجم الخط: <strong id="readingSizeValue">16</strong></label><input id="readingSizeChoice" type="range" min="14" max="22" step="1" value="16"></div>
+  <div class="setting-field"><label for="readingColorChoice">لون الكتابة</label><select id="readingColorChoice"><option value="default">تلقائي حسب الوضع</option><option value="graphite">رمادي داكن / أبيض مريح</option><option value="navy">أزرق ملكي / أزرق فاتح</option><option value="warm">بني هادئ / عاجي</option></select></div>
+  <div class="setting-field"><label for="readingSpacingChoice">تباعد الأسطر</label><select id="readingSpacingChoice"><option value="1.7">مضغوط ومريح</option><option value="1.9">متوازن</option><option value="2.1">واسع للقراءة</option><option value="2.3">واسع جداً</option></select></div>
+  <div class="setting-actions"><button type="button" class="secondary" id="readingSettingsReset">استعادة الإعدادات الأصلية</button><button type="button" id="readingSettingsDone">تم</button></div>
+ </section>
+</div>
+
+<script id="alhumairi-reading-settings">
+(function(){
+ const KEY="alhumairi-reading-settings";
+ const fonts={
+  noto:'"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif',
+  cairo:'"Cairo","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif',
+  tajawal:'"Tajawal","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif',
+  plex:'"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif',
+  tahoma:'Tahoma,Arial,sans-serif'
+ };
+ const colors={
+  default:{light:"#263449",dark:"#edf2fa"},
+  graphite:{light:"#30343b",dark:"#f0f0ed"},
+  navy:{light:"#183b68",dark:"#d9e8ff"},
+  warm:{light:"#594832",dark:"#f2e6cc"}
+ };
+ const defaults={font:"noto",size:16,color:"default",spacing:"1.9"};
+ let state={...defaults};
+ const $=id=>document.getElementById(id);
+ function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||"{}");state={...defaults,...saved};}catch(e){state={...defaults};}}
+ function apply(){
+  const c=colors[state.color]||colors.default;
+  const root=document.documentElement;
+  root.style.setProperty("--reading-font",fonts[state.font]||fonts.noto);
+  root.style.setProperty("--reading-size",Math.max(14,Math.min(22,Number(state.size)||16))+"px");
+  root.style.setProperty("--reading-leading",String(state.spacing||"1.9"));
+  root.style.setProperty("--reading-light",c.light);
+  root.style.setProperty("--reading-dark",c.dark);
+  if($("readingFontChoice"))$("readingFontChoice").value=state.font;
+  if($("readingSizeChoice"))$("readingSizeChoice").value=state.size;
+  if($("readingSizeValue"))$("readingSizeValue").textContent=state.size;
+  if($("readingColorChoice"))$("readingColorChoice").value=state.color;
+  if($("readingSpacingChoice"))$("readingSpacingChoice").value=state.spacing;
+ }
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}apply();}
+ function open(){const modal=$("readingSettingsModal");if(modal){modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");}}
+ function close(){const modal=$("readingSettingsModal");if(modal){modal.classList.remove("is-open");modal.setAttribute("aria-hidden","true");}}
+ load();apply();
+ const openers=[$("readingSettingsOpen"),$("adminReadingSettingsOpen")].filter(Boolean);
+ openers.forEach(b=>b.addEventListener("click",open));
+ ["readingSettingsClose","readingSettingsDone"].forEach(id=>$(id)?.addEventListener("click",close));
+ $("readingSettingsModal")?.addEventListener("click",e=>{if(e.target===$("readingSettingsModal"))close();});
+ $("readingFontChoice")?.addEventListener("change",e=>{state.font=e.target.value;save();});
+ $("readingSizeChoice")?.addEventListener("input",e=>{state.size=e.target.value;save();});
+ $("readingColorChoice")?.addEventListener("change",e=>{state.color=e.target.value;save();});
+ $("readingSpacingChoice")?.addEventListener("change",e=>{state.spacing=e.target.value;save();});
+ $("readingSettingsReset")?.addEventListener("click",()=>{state={...defaults};save();});
+ window.addEventListener("storage",e=>{if(e.key===KEY){load();apply();}});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+})();
+</script>
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
