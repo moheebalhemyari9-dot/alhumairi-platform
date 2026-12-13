@@ -849,17 +849,17 @@ label{color:#263b59}
 .admin-quick-nav a{border:1px solid #dce6f2;background:#edf3fb;color:#153d70;border-radius:12px;padding:8px 12px;font-weight:700;text-decoration:none}
 .status{border:1px solid #eee0bd;background:#fbf5e6;color:#896622}
 .admin-theme-toggle{border:1px solid #d8b15c!important;background:linear-gradient(135deg,#fff7df,#d8b15c)!important;color:#172d4c!important;border-radius:13px!important}
-body.admin-night{--page-bg:#0b1424;--surface:#121f33;--surface-soft:#17263c;--text-main:#e8edf6;--text-muted:#a9b7ca;--border-soft:#293b55;--navy:#f0d48f;--bg:#0b1424;--card:#121f33;--ink:#e8edf6;--muted:#a9b7ca;--line:#293b55;background:radial-gradient(ellipse at 90% 0%,#1b3152 0,transparent 38%),#0b1424!important;color:#e8edf6!important}
-body.admin-night header{background:linear-gradient(115deg,#050b16,#101e34 72%,#182b46)!important;border-bottom-color:#d8b15c!important}
-body.admin-night #adminPanel,body.admin-night main{color:#e8edf6!important}
-body.admin-night #adminPanel .card,body.admin-night .card{background:linear-gradient(150deg,#142238,#101b2d)!important;color:#e8edf6!important;border-color:#30435d!important;box-shadow:0 12px 34px #0004!important}
-body.admin-night #adminPanel .card h3,body.admin-night #adminPanel .section-title h2,body.admin-night #adminPanel .section-title h3,body.admin-night #adminPanel label,body.admin-night .section-title h2,body.admin-night .section-title h3{color:#f0d48f!important}
-body.admin-night #adminPanel p,body.admin-night #adminPanel .muted,body.admin-night .muted{color:#b8c6d8!important}
-body.admin-night input,body.admin-night textarea,body.admin-night select{background:#0e1a2b!important;color:#e8edf6!important;border-color:#3b506b!important}
-body.admin-night button.secondary,body.admin-night .admin-quick-nav a{background:#203550!important;color:#dce8f7!important;border-color:#38506d!important}
-body.admin-night .status{background:#302a1d;color:#f0d48f;border-color:#594a2c}
-body.admin-night .notice{background:#1c3551;color:#dce9f8;border-color:#38506d}
-body.admin-night .admin-theme-toggle{background:linear-gradient(135deg,#fff7df,#d8b15c)!important;color:#172d4c!important}
+body[data-theme="dark"]{--page-bg:#0b1424;--surface:#121f33;--surface-soft:#17263c;--text-main:#e8edf6;--text-muted:#a9b7ca;--border-soft:#293b55;--navy:#f0d48f;--bg:#0b1424;--card:#121f33;--ink:#e8edf6;--muted:#a9b7ca;--line:#293b55;background:radial-gradient(ellipse at 90% 0%,#1b3152 0,transparent 38%),#0b1424!important;color:#e8edf6!important}
+body[data-theme="dark"] header{background:linear-gradient(115deg,#050b16,#101e34 72%,#182b46)!important;border-bottom-color:#d8b15c!important}
+body[data-theme="dark"] #adminPanel,body[data-theme="dark"] main{color:#e8edf6!important}
+body[data-theme="dark"] #adminPanel .card,body[data-theme="dark"] .card{background:linear-gradient(150deg,#142238,#101b2d)!important;color:#e8edf6!important;border-color:#30435d!important;box-shadow:0 12px 34px #0004!important}
+body[data-theme="dark"] #adminPanel .card h3,body[data-theme="dark"] #adminPanel .section-title h2,body[data-theme="dark"] #adminPanel .section-title h3,body[data-theme="dark"] #adminPanel label,body[data-theme="dark"] .section-title h2,body[data-theme="dark"] .section-title h3{color:#f0d48f!important}
+body[data-theme="dark"] #adminPanel p,body[data-theme="dark"] #adminPanel .muted,body[data-theme="dark"] .muted{color:#b8c6d8!important}
+body[data-theme="dark"] input,body[data-theme="dark"] textarea,body[data-theme="dark"] select{background:#0e1a2b!important;color:#e8edf6!important;border-color:#3b506b!important}
+body[data-theme="dark"] button.secondary,body[data-theme="dark"] .admin-quick-nav a{background:#203550!important;color:#dce8f7!important;border-color:#38506d!important}
+body[data-theme="dark"] .status{background:#302a1d;color:#f0d48f;border-color:#594a2c}
+body[data-theme="dark"] .notice{background:#1c3551;color:#dce9f8;border-color:#38506d}
+body[data-theme="dark"] .admin-theme-toggle{background:linear-gradient(135deg,#fff7df,#d8b15c)!important;color:#172d4c!important}
 @media(max-width:650px){main{margin-top:15px;padding-inline:12px}#adminPanel .card,.card{padding:16px}.section-title{align-items:flex-start;flex-wrap:wrap}.admin-quick-nav{display:flex;flex-wrap:wrap}.admin-quick-nav a{font-size:12px}}
 </style>
 </head>
@@ -2430,11 +2430,11 @@ async function adminInbox(){
  });
 
 function initAdminTheme(){
- const key="alhumairi-admin-theme";
+ const key="alhumairi-theme";
  const buttons=[document.getElementById("adminThemeToggle"),document.getElementById("adminPanelThemeToggle")].filter(Boolean);
  const apply=theme=>{
   const dark=theme==="dark";
-  document.body.classList.toggle("admin-night",dark);
+  document.body.setAttribute("data-theme",dark?"dark":"light");
   buttons.forEach(button=>{
    const icon=button.querySelector(".theme-icon"),label=button.querySelector(".theme-label");
    if(icon)icon.textContent=dark?"☀":"☾";
@@ -2447,7 +2447,7 @@ function initAdminTheme(){
  let saved="light";try{saved=localStorage.getItem(key)||"light";}catch(e){}
  apply(saved);
  buttons.forEach(button=>button.addEventListener("click",()=>{
-  const next=document.body.classList.contains("admin-night")?"light":"dark";
+  const next=document.body.getAttribute("data-theme")==="dark"?"light":"dark";
   apply(next);try{localStorage.setItem(key,next);}catch(e){}
  }));
 }
