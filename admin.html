@@ -1122,26 +1122,7 @@ body[data-theme="dark"] .admin-theme-toggle{background:linear-gradient(135deg,#f
  <a class="contact-email" href="mailto:moheebalhemyari9@gmail.com?subject=%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%B1%D9%8A" aria-label="تواصل مع الإدارة عبر البريد الإلكتروني">✉ البريد الإلكتروني</a>
 </div>
 <footer>© منصة الحميري الدولية للتوظيف الطبي والإداري</footer>
-<script id="admin-theme-controller">
-(function(){
- const key="alhumairi-admin-theme";
- function apply(mode){
-  const night=mode==="night";
-  document.body.classList.toggle("admin-night",night);
-  const btn=document.getElementById("adminThemeToggle");
-  if(btn){btn.querySelector(".theme-icon").textContent=night?"☀":"☾";btn.querySelector(".theme-label").textContent=night?"الوضع النهاري":"الوضع الليلي";btn.setAttribute("aria-label",night?"تفعيل الوضع النهاري":"تفعيل الوضع الليلي");btn.title=night?"تفعيل الوضع النهاري":"تفعيل الوضع الليلي";}
-  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",night?"#091629":"#102c5b");
- }
- let saved="day";try{saved=localStorage.getItem(key)||"day";}catch(e){}
- if(saved!=="night")saved="day";
- apply(saved);
- document.addEventListener("DOMContentLoaded",function(){
-  apply(saved);
-  const btn=document.getElementById("adminThemeToggle");
-  if(btn)btn.addEventListener("click",function(){saved=document.body.classList.contains("admin-night")?"day":"night";try{localStorage.setItem(key,saved);}catch(e){}apply(saved);});
- });
-})();
-</script><script>
+<script>
 (() => {
  const SUPABASE_URL = "https://ivjkcfeijykqnivyvhrp.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
