@@ -828,6 +828,40 @@ body.admin-route.admin-night{background:radial-gradient(circle at top right,#1b3
 body.admin-route.admin-night main{background:transparent!important;color:#edf2fa!important}
 body.admin-route.admin-night #adminPanel{background:transparent!important;color:#edf2fa!important}
 </style>
+<style id="admin-homepage-identity">
+/* Match the administration portal to the public homepage royal identity */
+:root{--page-bg:#f3f6fb;--surface:#fff;--surface-soft:#f7f9fc;--text-main:#18263d;--text-muted:#68758a;--border-soft:#e3e9f2;--shadow-soft:0 12px 34px rgba(14,35,68,.08);--navy:#0b1f43;--blue:#174a91;--gold:#d8b15c}
+html,body{font-family:"Noto Sans Arabic","Inter","Segoe UI",Tahoma,sans-serif}
+body{background:radial-gradient(ellipse at 90% 0%,#e6edf9 0,transparent 38%),var(--page-bg)!important;color:var(--text-main);font-size:16px;line-height:1.9}
+header{background:linear-gradient(115deg,#081b3b,#123d75 72%,#1b4b7e)!important;border-bottom:3px solid #d8b15c!important;box-shadow:0 8px 28px #081b3a20}
+main{max-width:1320px;margin:26px auto 42px;padding-inline:clamp(12px,2.4vw,30px)}
+#adminPanel>.section-title:first-of-type{margin-top:28px}
+#adminPanel .card,.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:20px;box-shadow:var(--shadow-soft);color:var(--text-main)}
+#adminPanel .card h3,.section-title h2,.section-title h3{color:var(--navy);font-weight:800}
+.section-title{gap:12px}
+button,.btn{border-radius:12px;font-family:inherit;font-weight:700;min-height:44px}
+button:not(.secondary):not(.danger),.btn{background:linear-gradient(135deg,#f5dfaa,#d8b15c);color:#172d4c}
+button.secondary{background:#edf3fb;color:#153d70;border:1px solid #dce6f2}
+input,textarea,select{background:#fff;color:#18263d;border:1px solid #d6deea;border-radius:11px;font:inherit}
+label{color:#263b59}
+.muted{color:#68758a}
+.admin-quick-nav{gap:8px}
+.admin-quick-nav a{border:1px solid #dce6f2;background:#edf3fb;color:#153d70;border-radius:12px;padding:8px 12px;font-weight:700;text-decoration:none}
+.status{border:1px solid #eee0bd;background:#fbf5e6;color:#896622}
+.admin-theme-toggle{border:1px solid #d8b15c!important;background:linear-gradient(135deg,#fff7df,#d8b15c)!important;color:#172d4c!important;border-radius:13px!important}
+body.admin-night{--page-bg:#0b1424;--surface:#121f33;--surface-soft:#17263c;--text-main:#e8edf6;--text-muted:#a9b7ca;--border-soft:#293b55;--navy:#f0d48f;--bg:#0b1424;--card:#121f33;--ink:#e8edf6;--muted:#a9b7ca;--line:#293b55;background:radial-gradient(ellipse at 90% 0%,#1b3152 0,transparent 38%),#0b1424!important;color:#e8edf6!important}
+body.admin-night header{background:linear-gradient(115deg,#050b16,#101e34 72%,#182b46)!important;border-bottom-color:#d8b15c!important}
+body.admin-night #adminPanel,body.admin-night main{color:#e8edf6!important}
+body.admin-night #adminPanel .card,body.admin-night .card{background:linear-gradient(150deg,#142238,#101b2d)!important;color:#e8edf6!important;border-color:#30435d!important;box-shadow:0 12px 34px #0004!important}
+body.admin-night #adminPanel .card h3,body.admin-night #adminPanel .section-title h2,body.admin-night #adminPanel .section-title h3,body.admin-night #adminPanel label,body.admin-night .section-title h2,body.admin-night .section-title h3{color:#f0d48f!important}
+body.admin-night #adminPanel p,body.admin-night #adminPanel .muted,body.admin-night .muted{color:#b8c6d8!important}
+body.admin-night input,body.admin-night textarea,body.admin-night select{background:#0e1a2b!important;color:#e8edf6!important;border-color:#3b506b!important}
+body.admin-night button.secondary,body.admin-night .admin-quick-nav a{background:#203550!important;color:#dce8f7!important;border-color:#38506d!important}
+body.admin-night .status{background:#302a1d;color:#f0d48f;border-color:#594a2c}
+body.admin-night .notice{background:#1c3551;color:#dce9f8;border-color:#38506d}
+body.admin-night .admin-theme-toggle{background:linear-gradient(135deg,#fff7df,#d8b15c)!important;color:#172d4c!important}
+@media(max-width:650px){main{margin-top:15px;padding-inline:12px}#adminPanel .card,.card{padding:16px}.section-title{align-items:flex-start;flex-wrap:wrap}.admin-quick-nav{display:flex;flex-wrap:wrap}.admin-quick-nav a{font-size:12px}}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
