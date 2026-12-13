@@ -259,6 +259,29 @@ header nav button{white-space:nowrap}
 .royal-member-rating-admin{border:1px solid #d9bd79;background:linear-gradient(145deg,#fff,#fbf8ef);box-shadow:0 12px 30px #102b5510}
 .royal-member-rating-admin>.section-title h3{color:#102b50}
 .royal-member-rating-admin article.card{border-radius:16px;background:#fff}
+
+/* Royal black-and-gold night mode for the central admin portal */
+body.admin-dark{--bg:#080e1b;--card:#111c2e;--ink:#f1f4fa;--muted:#b7c3d5;--line:#2b3a52;background:radial-gradient(circle at top right,#172943 0,transparent 38%),#080e1b;color:var(--ink)}
+body.admin-dark header{background:linear-gradient(125deg,#050a13,#101c30 65%,#172943);border-bottom-color:#d8b15c}
+body.admin-dark .hero,body.admin-dark .card,body.admin-dark .job,body.admin-dark #signupFields,body.admin-dark .signup-intro{background:#111c2e!important;color:#edf2fa;border-color:#30415c}
+body.admin-dark .hero h2,body.admin-dark .card h3,body.admin-dark .section-title h2,body.admin-dark .section-title h3,body.admin-dark .signup-intro h3,body.admin-dark label{color:#f0d58f}
+body.admin-dark p,body.admin-dark .muted,body.admin-dark .signup-intro p{color:#bac7d9}
+body.admin-dark input,body.admin-dark textarea,body.admin-dark select{background:#0b1526;color:#f3f5f9;border-color:#43536b}
+body.admin-dark input::placeholder,body.admin-dark textarea::placeholder{color:#94a5bc}
+body.admin-dark th{background:#1b2b43;color:#f2d58c}
+body.admin-dark td,body.admin-dark th{border-color:#30415c}
+body.admin-dark .status,body.admin-dark .tag{background:#2a3040;color:#f0d58f}
+body.admin-dark .notice{background:#142c46;color:#dcecff}
+body.admin-dark .notice.error{background:#451f2a;color:#ffd9df}
+body.admin-dark .notice.success{background:#173b32;color:#c8f4df}
+body.admin-dark .signup-guidance span{background:#20314a;color:#e7d39e}
+body.admin-dark .signup-intro .signup-privacy{background:#302a1b;color:#f0d58f}
+body.admin-dark .admin-quick-nav a{background:#14243a;color:#f0d58f;border-color:#46516a}
+body.admin-dark footer{color:#aebbd0;border-color:#2b3a52}
+#adminThemeToggle{background:linear-gradient(135deg,#f4dc9b,#c99b43);color:#18243a;border:1px solid #f6dfa1;min-width:142px}
+body.admin-dark #adminThemeToggle{background:linear-gradient(135deg,#1d2c45,#0b1526);color:#f3d88e;border-color:#b89145}
+@media(prefers-reduced-motion:no-preference){body.admin-dark .card{transition:background .2s ease,border-color .2s ease}}
+
 </style>
 
 <style id="admin-route-lock">
@@ -905,7 +928,7 @@ body.admin-route #adminPanel .admin-quick-nav{box-shadow:0 7px 18px #071a3820}
   <p class="muted">هذا القسم للمدير المخوّل فقط. الملفات خاصة ولا تظهر للزوار أو المنشآت أو مكاتب التوظيف الشريكة.</p>
   <div id="adminCandidateCvs" class="muted">اضغط تحديث لعرض السير الذاتية التي رفعها الكادر.</div>
  </div>
- <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
+ <div class="section-title"><h2>لوحة الإدارة المركزية</h2><div class="row" style="flex:0 0 auto;align-items:center;justify-content:flex-start"><button type="button" id="adminThemeToggle" aria-label="تبديل مظهر لوحة الإدارة">☾ الوضع الليلي</button><span class="status">مدير نشط</span></div></div>
  <nav class="admin-quick-nav" aria-label="التنقل السريع في لوحة الإدارة">
   <a href="#adminAuditCard">سجل التدقيق</a><a href="#adminTickerCard">الشريط والإعلانات</a><a href="#adminCreateSection">إضافة وظيفة / جهة</a><a href="#adminStatsCard">الإحصائيات</a><a href="#adminJobsCard">إدارة الوظائف</a><a href="#adminApplicationsSection">الطلبات والحسابات</a><a href="#adminAddCandidateCard">إضافة كادر</a><a href="#adminCandidateEditorCard">تحرير الكادر</a><a href="#adminContactsCard">بيانات التواصل</a><a href="#adminRatingsCard">التقييم المهني</a><a href="#adminPartnersCard">حسابات الشركاء</a><a href="#adminReviewsCard">تقييمات المنصة</a><a href="#adminMatchingCard">المطابقة</a><a href="#adminReferralsCard">الترشيحات</a>
  </nav>
@@ -2366,6 +2389,25 @@ async function adminInbox(){
   bootDiagnostic.textContent="تعذر إكمال العملية: "+(reason?.message||String(reason||"خطأ غير معروف"));
   bootDiagnostic.classList.remove("hidden");
  });
+
+function initAdminTheme(){
+ const key="alhumairi-admin-theme";
+ const apply=theme=>{
+  const dark=theme==="dark";
+  document.body.classList.toggle("admin-dark",dark);
+  const button=document.getElementById("adminThemeToggle");
+  if(button){button.textContent=dark?"☀ الوضع النهاري":"☾ الوضع الليلي";button.setAttribute("aria-pressed",String(dark));}
+ };
+ let saved="light";try{saved=localStorage.getItem(key)||"light";}catch(e){}
+ apply(saved);
+ const button=document.getElementById("adminThemeToggle");
+ if(button)button.addEventListener("click",()=>{
+  const next=document.body.classList.contains("admin-dark")?"light":"dark";
+  apply(next);try{localStorage.setItem(key,next);}catch(e){}
+ });
+}
+
+ initAdminTheme();
  updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
  loadJobs().catch(error=>console.error("loadJobs:",error));
 })();
