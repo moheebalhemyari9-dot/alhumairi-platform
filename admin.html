@@ -1804,17 +1804,20 @@ async function deleteAnnouncement(id){
   console.error("adminStats:",error);
  }finally{if(button)button.disabled=false;}
 }
+async function adminPrivateNotes(tableKey,ids){if(!ids?.length)return new Map();const {data,error}=await adminRest("rpc/admin_read_private_notes",{method:"POST",body:{p_table_key:tableKey,p_record_ids:ids}});if(error)throw error;return new Map((data||[]).map(x=>[x.record_id,x.note||""]));}
+async function adminSavePrivateNote(tableKey,id,note){const {error}=await adminRest("rpc/admin_write_private_note",{method:"POST",body:{p_table_key:tableKey,p_record_id:id,p_note:note||""}});if(error)throw error;}
 async function adminOrganizations(){
   const box=$("adminOrganizations"),button=$("adminOrganizationsBtn");
   box.textContent="جارٍ تحميل الجهات والمؤسسات…";
   if(button)button.disabled=true;
   try{
-   const {data}=await adminRest("organizations?select=id,name,organization_type,country,city,verification_status,internal_notes,created_at&order=created_at.desc");
+   const {data}=await adminRest("organizations?select=id,name,organization_type,country,city,verification_status,created_at&order=created_at.desc");
    if(!data?.length){box.textContent="لا توجد جهات أو مؤسسات مسجلة حتى الآن.";return;}
+   const privateNotes=await adminPrivateNotes("organizations",data.map(o=>o.id));
    const types=[["hospital","مستشفى"],["clinic","عيادة"],["medical_center","مركز طبي"],["company","شركة"],["recruitment_office","مكتب توظيف"],["other","أخرى"]];
    box.innerHTML='<div style="overflow-x:auto"><table><tr><th>اسم الجهة</th><th>النوع</th><th>المدينة والدولة</th><th>اعتماد الجهة</th><th>ملاحظات داخلية</th><th>حفظ التعديلات</th></tr>'+data.map(o=>{
     const typeOptions=types.map(([v,l])=>'<option value="'+v+'" '+(o.organization_type===v?"selected":"")+'>'+l+'</option>').join("");
-    return '<tr><td><input data-orgname="'+o.id+'" value="'+esc(o.name||"")+'" aria-label="اسم الجهة"></td><td><select data-orgtype="'+o.id+'">'+typeOptions+'</select></td><td><input data-orgcity="'+o.id+'" value="'+esc(o.city||"")+'" placeholder="المدينة"><input data-orgcountry="'+o.id+'" value="'+esc(o.country||"")+'" placeholder="الدولة" style="margin-top:5px"></td><td><select data-orgstatus="'+o.id+'"><option value="pending" '+(o.verification_status==="pending"?"selected":"")+' >قيد المراجعة</option><option value="verified" '+(o.verification_status==="verified"?"selected":"")+' >معتمدة</option><option value="rejected" '+(o.verification_status==="rejected"?"selected":"")+' >مرفوضة</option><option value="suspended" '+(o.verification_status==="suspended"?"selected":"")+' >موقوفة</option></select></td><td><textarea data-notes="'+o.id+'" rows="2" placeholder="ملاحظات للإدارة فقط">'+esc(o.internal_notes||"")+'</textarea></td><td><button class="secondary" data-saveorg="'+o.id+'">حفظ التعديلات</button><div class="muted">تسجيل: '+date(o.created_at)+'</div></td></tr>';
+    return '<tr><td><input data-orgname="'+o.id+'" value="'+esc(o.name||"")+'" aria-label="اسم الجهة"></td><td><select data-orgtype="'+o.id+'">'+typeOptions+'</select></td><td><input data-orgcity="'+o.id+'" value="'+esc(o.city||"")+'" placeholder="المدينة"><input data-orgcountry="'+o.id+'" value="'+esc(o.country||"")+'" placeholder="الدولة" style="margin-top:5px"></td><td><select data-orgstatus="'+o.id+'"><option value="pending" '+(o.verification_status==="pending"?"selected":"")+' >قيد المراجعة</option><option value="verified" '+(o.verification_status==="verified"?"selected":"")+' >معتمدة</option><option value="rejected" '+(o.verification_status==="rejected"?"selected":"")+' >مرفوضة</option><option value="suspended" '+(o.verification_status==="suspended"?"selected":"")+' >موقوفة</option></select></td><td><textarea data-notes="'+o.id+'" rows="2" placeholder="ملاحظات للإدارة فقط">'+esc(privateNotes.get(o.id)||"")+'</textarea></td><td><button class="secondary" data-saveorg="'+o.id+'">حفظ التعديلات</button><div class="muted">تسجيل: '+date(o.created_at)+'</div></td></tr>';
    }).join("")+'</table></div>';
    box.querySelectorAll("[data-saveorg]").forEach(btn=>btn.onclick=async()=>{
     const id=btn.dataset.saveorg;
@@ -1824,7 +1827,7 @@ async function adminOrganizations(){
     if(!confirm("حفظ بيانات الجهة وتحديث حالة اعتمادها؟"))return;
     btn.disabled=true;
     try{
-     await adminRest("organizations?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{name,organization_type:type,city:city||null,country:country||null,verification_status:status,internal_notes:notes||null,updated_at:new Date().toISOString()}});
+     await adminRest("organizations?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{name,organization_type:type,city:city||null,country:country||null,verification_status:status,updated_at:new Date().toISOString()}});await adminSavePrivateNote("organizations",id,notes);
      msg(status==="verified"?"تم حفظ بيانات الجهة واعتمادها.":"تم حفظ بيانات الجهة وتحديث حالتها.","success");
      await adminOrganizations();loadReferralChoices();
     }catch(error){msg("تعذر حفظ بيانات الجهة: "+error.message,"error");btn.disabled=false;}
@@ -1994,6 +1997,7 @@ async function adminFacilityRequests(){
  try{
   const {data}=await adminRest("facility_registration_requests?select=*&order=created_at.desc");
   if(!data?.length){box.textContent="لا توجد طلبات منشآت حتى الآن.";return;}
+  const privateNotes=await adminPrivateNotes("facility_registration_requests",data.map(r=>r.id));
   const statusLabels={pending:"قيد المراجعة",approved:"مقبول مبدئياً",rejected:"مرفوض"};
   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المنشأة والمسؤول</th><th>التواصل</th><th>الموقع والترخيص</th><th>التفاصيل</th><th>ملاحظات الإدارة</th><th>الحالة والإجراء</th></tr>'+data.map(r=>{
    const pending=r.status==="pending";
@@ -2001,7 +2005,7 @@ async function adminFacilityRequests(){
   }).join("")+'</table></div>';
   box.querySelectorAll("[data-save-facility-note]").forEach(b=>b.onclick=async()=>{
    const id=b.dataset.saveFacilityNote,notes=box.querySelector('[data-facility-note="'+id+'"]').value.trim();
-   b.disabled=true;try{await adminRest("facility_registration_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{admin_notes:notes||null,updated_at:new Date().toISOString()}});msg("تم حفظ ملاحظة المنشأة.","success");await adminFacilityRequests();}catch(e){msg("تعذر حفظ الملاحظة: "+e.message,"error");b.disabled=false;}
+   b.disabled=true;try{await adminRest("facility_registration_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{updated_at:new Date().toISOString()}});await adminSavePrivateNote("facility_registration_requests",id,notes);msg("تم حفظ ملاحظة المنشأة.","success");await adminFacilityRequests();}catch(e){msg("تعذر حفظ الملاحظة: "+e.message,"error");b.disabled=false;}
   });
   box.querySelectorAll("[data-facility-approve]").forEach(b=>b.onclick=()=>reviewFacilityRequest(b.dataset.facilityApprove,"approved"));
   box.querySelectorAll("[data-facility-reject]").forEach(b=>b.onclick=()=>reviewFacilityRequest(b.dataset.facilityReject,"rejected"));
@@ -2017,7 +2021,7 @@ async function reviewFacilityRequest(id,status){
    const existing=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(req.user_id));
    if(!existing.data?.length){
     const facilityType=["hospital","medical_center","clinic"].includes(req.facility_type)?req.facility_type:"other";
-    await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:req.user_id,name:req.facility_name,organization_type:facilityType,country:req.country||null,city:req.city||null,verification_status:"pending",internal_notes:"تم قبول طلب التسجيل مبدئياً؛ يلزم التحقق من الترخيص قبل اعتماد الجهة للترشيح."}});
+    await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:req.user_id,name:req.facility_name,organization_type:facilityType,country:req.country||null,city:req.city||null,verification_status:"pending"}});
    }
    await adminRest("profiles?id=eq."+encodeURIComponent(req.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{full_name:req.contact_person,phone:req.phone,country:req.country||null,city:req.city||null}});
    await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:req.user_id,new_role:"facility",new_status:"active"}});
@@ -2043,6 +2047,7 @@ async function adminFacilityStaffingRequests(){
  try{
   const {data,error}=await adminRest("facility_staffing_requests?select=*&order=created_at.desc");if(error)throw error;
   if(!data?.length){box.textContent="لا توجد طلبات وظائف أو كوادر واردة من المنشآت.";return;}
+  const privateNotes=await adminPrivateNotes("facility_staffing_requests",data.map(x=>x.id));
   const ownerIds=[...new Set(data.map(x=>x.facility_user_id).filter(Boolean))];
   const jobIds=[...new Set(data.map(x=>x.published_job_id).filter(Boolean))];
   const [orgResult,jobResult,accountResult]=await Promise.all([
@@ -2058,13 +2063,13 @@ async function adminFacilityStaffingRequests(){
   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>الجهة صاحبة الطلب</th><th>نوع الاحتياج والعدد</th><th>الراتب والمزايا</th><th>الشروط والموقع</th><th>متابعة الطلب</th><th>الإعلان المرتبط</th><th>الإجراء</th></tr>'+data.map(x=>{
    const org=orgs.get(x.facility_user_id),account=accounts.get(x.facility_user_id),job=x.published_job_id?jobs.get(x.published_job_id):null;
    const canPublish=x.request_type==="job"&&!x.published_job_id&&!["rejected","cancelled"].includes(x.status);
-   return '<tr><td><b>'+esc(org?.name||"منشأة مسجلة")+'</b><br>المسؤول: '+esc(account?.full_name||"—")+'<br>الهاتف: '+esc(account?.phone||"—")+'<br>البريد: '+esc(account?.email||"—")+'<br><small>معرّف الحساب: '+esc(x.facility_user_id)+'</small></td><td>'+(x.request_type==="job"?"وظيفة شاغرة":"طلب توفير كادر")+'<br><b>'+esc(x.title)+'</b><br>'+esc(x.specialty||x.professional_category||"")+'<br>العدد: '+esc(x.quantity||1)+'</td><td>'+(x.salary_min!=null||x.salary_max!=null?esc(x.salary_min??"—")+" - "+esc(x.salary_max??"—")+" "+esc(x.currency||""):"الراتب غير محدد")+'<br>السكن: '+esc(x.housing_details||"غير محدد")+'<br>التغذية: '+esc(x.food_details||"غير محددة")+'<br>العمولة: '+esc(x.commission_details||"غير محددة")+'<br>الدوام: '+esc(x.working_hours||"غير محدد")+'<br>مزايا أخرى: '+esc(x.other_benefits||"لا يوجد")+'</td><td>'+esc(x.details||"—")+'<br>الخبرة: '+esc(x.experience_years??"—")+'<br>المؤهل: '+esc(x.qualification||"—")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، ")||"—")+'</td><td><b>'+esc(labels[x.status]||x.status)+'</b><br><label>ملاحظة داخلية</label><textarea data-staff-note="'+x.id+'" rows="2">'+esc(x.admin_notes||"")+'</textarea><select data-staff-status="'+x.id+'">'+["pending","under_review","approved","rejected","fulfilled","cancelled"].map(s=>'<option value="'+s+'" '+(x.status===s?"selected":"")+'>'+labels[s]+'</option>').join("")+'</select><button class="secondary" data-staff-save="'+x.id+'" style="margin-top:6px">حفظ المتابعة</button></td><td>'+(x.published_job_id?'<b>مرتبط بإعلان</b><br>'+esc(job?.title||x.title)+'<br>حالة الإعلان: '+esc(jobLabels[job?.status]||job?.status||"غير متاحة")+'<br><small>رقم الإعلان: '+esc(x.published_job_id)+'</small><br><a href="/job/'+encodeURIComponent(x.published_job_id)+'" target="_blank" rel="noopener">فتح الإعلان العام</a>':"لم يُنشر بعد")+'</td><td>'+(canPublish?'<button data-facility-publish="'+x.id+'">مراجعة ونشر وربط</button>':x.published_job_id?"تم الربط":x.request_type==="candidate"?"طلب توفير كادر":"لا يمكن النشر")+'</td></tr>';
+   return '<tr><td><b>'+esc(org?.name||"منشأة مسجلة")+'</b><br>المسؤول: '+esc(account?.full_name||"—")+'<br>الهاتف: '+esc(account?.phone||"—")+'<br>البريد: '+esc(account?.email||"—")+'<br><small>معرّف الحساب: '+esc(x.facility_user_id)+'</small></td><td>'+(x.request_type==="job"?"وظيفة شاغرة":"طلب توفير كادر")+'<br><b>'+esc(x.title)+'</b><br>'+esc(x.specialty||x.professional_category||"")+'<br>العدد: '+esc(x.quantity||1)+'</td><td>'+(x.salary_min!=null||x.salary_max!=null?esc(x.salary_min??"—")+" - "+esc(x.salary_max??"—")+" "+esc(x.currency||""):"الراتب غير محدد")+'<br>السكن: '+esc(x.housing_details||"غير محدد")+'<br>التغذية: '+esc(x.food_details||"غير محددة")+'<br>العمولة: '+esc(x.commission_details||"غير محددة")+'<br>الدوام: '+esc(x.working_hours||"غير محدد")+'<br>مزايا أخرى: '+esc(x.other_benefits||"لا يوجد")+'</td><td>'+esc(x.details||"—")+'<br>الخبرة: '+esc(x.experience_years??"—")+'<br>المؤهل: '+esc(x.qualification||"—")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، ")||"—")+'</td><td><b>'+esc(labels[x.status]||x.status)+'</b><br><label>ملاحظة داخلية</label><textarea data-staff-note="'+x.id+'" rows="2">'+esc(privateNotes.get(x.id)||"")+'</textarea><select data-staff-status="'+x.id+'">'+["pending","under_review","approved","rejected","fulfilled","cancelled"].map(s=>'<option value="'+s+'" '+(x.status===s?"selected":"")+'>'+labels[s]+'</option>').join("")+'</select><button class="secondary" data-staff-save="'+x.id+'" style="margin-top:6px">حفظ المتابعة</button></td><td>'+(x.published_job_id?'<b>مرتبط بإعلان</b><br>'+esc(job?.title||x.title)+'<br>حالة الإعلان: '+esc(jobLabels[job?.status]||job?.status||"غير متاحة")+'<br><small>رقم الإعلان: '+esc(x.published_job_id)+'</small><br><a href="/job/'+encodeURIComponent(x.published_job_id)+'" target="_blank" rel="noopener">فتح الإعلان العام</a>':"لم يُنشر بعد")+'</td><td>'+(canPublish?'<button data-facility-publish="'+x.id+'">مراجعة ونشر وربط</button>':x.published_job_id?"تم الربط":x.request_type==="candidate"?"طلب توفير كادر":"لا يمكن النشر")+'</td></tr>';
   }).join("")+'</table></div>';
   box.querySelectorAll("[data-facility-publish]").forEach(b=>b.onclick=()=>publishFacilityJobRequest(b.dataset.facilityPublish));
   box.querySelectorAll("[data-staff-save]").forEach(b=>b.onclick=async()=>{
    const id=b.dataset.staffSave,status=box.querySelector('[data-staff-status="'+id+'"]').value,admin_notes=box.querySelector('[data-staff-note="'+id+'"]').value.trim()||null;
    if(!confirm("حفظ حالة الطلب وملاحظات الإدارة؟"))return;b.disabled=true;
-   try{await adminRest("facility_staffing_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,admin_notes,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}});msg("تم تحديث متابعة الطلب.","success");await adminFacilityStaffingRequests();}
+   try{await adminRest("facility_staffing_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}});await adminSavePrivateNote("facility_staffing_requests",id,admin_notes);msg("تم تحديث متابعة الطلب.","success");await adminFacilityStaffingRequests();}
    catch(e){msg("تعذر تحديث الطلب: "+e.message,"error");b.disabled=false;}
   });
  }catch(e){box.textContent="تعذر تحميل طلبات المنشآت: "+e.message;}
@@ -2132,6 +2137,7 @@ async function adminPartnerRequests(){
  try{
   const {data}=await adminRest("partner_office_requests?select=*&order=created_at.desc");
   if(!data?.length){box.textContent="لا توجد طلبات مكاتب شريكة حتى الآن.";return;}
+  const privateNotes=await adminPrivateNotes("partner_office_requests",data.map(r=>r.id));
   const labels={pending:"قيد المراجعة",approved:"مقبول مبدئياً",rejected:"مرفوض",needs_info:"بانتظار استكمال البيانات"};
   box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب والمسؤول</th><th>التواصل والموقع</th><th>الترخيص ومناطق العمل والخبرة</th><th>الحالة وملاحظات الإدارة</th><th>الإجراء</th></tr>'+data.map(r=>{
    const canReview=["pending","needs_info"].includes(r.status);
@@ -2140,7 +2146,7 @@ async function adminPartnerRequests(){
   box.querySelectorAll("[data-save-partner]").forEach(b=>b.onclick=async()=>{
    const id=b.dataset.savePartner,status=box.querySelector('[data-partner-status="'+id+'"]').value,notes=box.querySelector('[data-partner-note="'+id+'"]').value.trim();
    if(!confirm("حفظ ملاحظات الإدارة وحالة الطلب؟"))return;b.disabled=true;
-   try{await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{admin_notes:notes||null,status,updated_at:new Date().toISOString()}});msg("تم حفظ ملاحظات الطلب وحالته.","success");await adminPartnerRequests();}
+   try{await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,updated_at:new Date().toISOString()}});await adminSavePrivateNote("partner_office_requests",id,notes);msg("تم حفظ ملاحظات الطلب وحالته.","success");await adminPartnerRequests();}
    catch(e){msg("تعذر حفظ الطلب: "+e.message,"error");b.disabled=false;}
   });
   box.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>approvePartnerRequest(b.dataset.approve));
@@ -2153,7 +2159,7 @@ async function approvePartnerRequest(id){
  try{
   const {data}=await adminRest("partner_office_requests?select=*&id=eq."+encodeURIComponent(id));const r=data?.[0];if(!r)throw new Error("لم يتم العثور على طلب المكتب.");
   const old=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(r.user_id)+"&organization_type=eq.recruitment_office");
-  if(!old.data?.length)await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending",internal_notes:"مقبول مبدئياً؛ يلزم التحقق من الترخيص والوثائق."}});
+  if(!old.data?.length)await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending"}});
   await adminRest("profiles?id=eq."+encodeURIComponent(r.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}});
   await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:r.user_id,new_role:"agency",new_status:"active"}});
   await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});
@@ -2168,7 +2174,7 @@ async function rejectPartnerRequest(id){
 async function loadAgencyStatus(){const box=$("agencyVerificationStatus");const {data,error}=await db.from("organizations").select("name,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error){box.textContent="تعذر تحميل حالة المكتب: "+error.message;return;}if(!data){box.textContent="لا يوجد سجل مكتب مرتبط بهذا الحساب. تواصل مع الإدارة.";return;}const state={pending:"بانتظار التحقق من الوثائق",verified:"المكتب معتمد",rejected:"الاعتماد مرفوض",suspended:"الاعتماد موقوف"};box.textContent="المكتب: "+data.name+" — "+(state[data.verification_status]||data.verification_status);}
 
  async function submitAgencyJob(){const title=$("agencyJobTitle").value.trim(),description=$("agencyJobDescription").value.trim(),min=$("agencyJobMin").value,max=$("agencyJobMax").value;if(!title||!description){msg("أدخل المسمى والوصف.","error");return;}if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى أكبر من الأعلى.","error");return;}const org=await db.from("organizations").select("id,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(org.error||!org.data||org.data.verification_status!=="verified"){msg("يجب اعتماد المكتب من الإدارة قبل إرسال طلبات الوظائف.","error");return;}const {error}=await db.from("partner_job_submissions").insert({submitted_by:currentUser.id,organization_id:org.data.id,title,specialty:$("agencyJobSpecialty").value.trim()||null,description,requirements:$("agencyJobRequirements").value.trim()||null,country:$("agencyJobCountry").value.trim()||null,city:$("agencyJobCity").value.trim()||null,employment_type:$("agencyJobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("agencyJobCurrency").value});if(error){msg("تعذر إرسال طلب الوظيفة: "+error.message,"error");return;}msg("تم إرسال الوظيفة للمراجعة المركزية.","success");$("agencyJobMessage").textContent="تم الاستلام. لن يظهر الإعلان للباحثين عن عمل إلا بعد موافقة الإدارة.";["agencyJobTitle","agencyJobSpecialty","agencyJobCity","agencyJobMin","agencyJobMax","agencyJobDescription","agencyJobRequirements"].forEach(id=>$(id).value="");loadAgencyJobHistory();}
-async function loadAgencyJobHistory(){const box=$("agencyJobHistory");const {data,error}=await db.from("partner_job_submissions").select("id,title,status,admin_notes,created_at").eq("submitted_by",currentUser.id).order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}box.innerHTML=data?.length?'<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>الحالة</th><th>ملاحظات الإدارة</th><th>التاريخ</th></tr>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.admin_notes||"—")+'</td><td>'+new Date(x.created_at).toLocaleDateString("ar")+'</td></tr>').join("")+'</table></div>':"لم ترسل أي طلبات وظائف بعد.";}
+async function loadAgencyJobHistory(){const box=$("agencyJobHistory");const {data,error}=await db.from("partner_job_submissions").select("id,title,status,created_at").eq("submitted_by",currentUser.id).order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}box.innerHTML=data?.length?'<div style="overflow-x:auto"><table><tr><th>الوظيفة</th><th>الحالة</th><th>ملاحظات الإدارة</th><th>التاريخ</th></tr>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.status)+'</td><td>'+new Date(x.created_at).toLocaleDateString("ar")+'</td></tr>').join("")+'</table></div>':"لم ترسل أي طلبات وظائف بعد.";}
 async function getOwnedPartnerOrganization(){const {data,error}=await db.from("organizations").select("id,name").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error)throw error;if(!data)throw new Error("لم يتم العثور على مكتب مرتبط بحسابك.");return data;}
 async function sendPartnerMessage(){const subject=$("partnerMessageSubject").value.trim(),message=$("partnerMessageBody").value.trim();if(subject.length<2||message.length<2){$("partnerMessageStatus").textContent="اكتب عنوان الرسالة وتفاصيلها.";return;}try{const org=await getOwnedPartnerOrganization();const {error}=await db.from("partner_admin_messages").insert({organization_id:org.id,sender_user_id:currentUser.id,sender_role:"partner",subject,message});if(error)throw error;$("partnerMessageSubject").value="";$("partnerMessageBody").value="";$("partnerMessageStatus").textContent="تم إرسال رسالتك إلى الإدارة المركزية.";await loadPartnerMessages();}catch(e){$("partnerMessageStatus").textContent="تعذر الإرسال: "+e.message;}}
 async function loadPartnerMessages(){const box=$("partnerMessages");if(!currentUser)return;box.textContent="جارٍ تحميل المراسلات…";try{const org=await getOwnedPartnerOrganization();const {data,error}=await db.from("partner_admin_messages").select("id,sender_role,subject,message,created_at").eq("organization_id",org.id).order("created_at",{ascending:false});if(error)throw error;box.innerHTML=data?.length?data.map(x=>'<article class="card" style="margin:8px 0"><b>'+(x.sender_role==="admin"?"رد الإدارة":"رسالة المكتب")+' — '+esc(x.subject)+'</b><p>'+esc(x.message)+'</p><small class="muted">'+new Date(x.created_at).toLocaleString("ar")+'</small></article>').join(""):"لا توجد مراسلات بعد.";}catch(e){box.textContent="تعذر تحميل المراسلات: "+e.message;}}
@@ -2219,7 +2225,7 @@ async function publishPartnerJob(id){
 }
 async function rejectPartnerJob(id){
  const note=prompt("اكتب سبب الرفض أو الملاحظات التي ستظهر للمكتب:");if(note===null)return;
- try{await adminRest("partner_job_submissions?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",admin_notes:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});msg("تم تحديث الطلب.","success");await adminPartnerJobs();}
+ try{await adminRest("partner_job_submissions?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});await adminSavePrivateNote("partner_job_submissions",id,note);msg("تم تحديث الطلب.","success");await adminPartnerJobs();}
  catch(error){msg("تعذر تحديث الطلب: "+error.message,"error");}
 }
 async function adminInbox(){
