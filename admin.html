@@ -377,11 +377,40 @@ hr{border-color:#dce3ec}
 #adminPanel .ticker-admin-card{background:linear-gradient(180deg,#fff,#f8f5ec)!important}
 #adminPanel .ticker-admin-card>.card{background:#f3f6fa!important;border-color:#d8c18a!important}
 @media(max-width:650px){#adminPanel>.section-title:first-of-type{padding:16px;margin-top:12px}#adminPanel>.section-title:first-of-type h2{font-size:20px}#adminPanel>.card,#adminPanel>.grid>.card{padding:16px!important;margin:13px 0!important}#adminPanel .section-title{align-items:flex-start;flex-wrap:wrap}#adminPanel .section-title h3{font-size:16px}#adminPanel .muted{font-size:13px}.admin-quick-nav{top:0;margin:8px -2px 16px;padding:8px}.admin-quick-nav a{font-size:12px;padding:8px 11px}}
+</style><style id="royal-admin-theme-toggle">
+.admin-theme-toggle{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 14px!important;border-radius:999px!important;border:1px solid #e3c36e!important;background:linear-gradient(135deg,#fff7df,#d8b15c)!important;color:#172d4c!important;box-shadow:0 4px 14px #071a3826,inset 0 1px #fff9!important;font-weight:800!important}
+.admin-theme-toggle .theme-icon{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#17385f;color:#f7d985;font-size:18px;line-height:1}
+.admin-theme-toggle .theme-label{font-size:13px}
+.admin-theme-toggle:focus-visible{outline:3px solid #e7c66f;outline-offset:3px}
+body.admin-night{--bg:#091629;--card:#12243b;--ink:#edf2fa;--muted:#b4c1d2;--line:#30435b;background:radial-gradient(circle at top right,#1b3452 0,transparent 35%),#091629!important;color:#edf2fa!important}
+body.admin-night header{background:linear-gradient(120deg,#050d1c,#102b50)!important;border-bottom-color:#d8b15c}
+body.admin-night main,body.admin-night #adminPanel{color:#edf2fa!important}
+body.admin-night .hero:not(.royal-hero),body.admin-night .card,body.admin-night #adminPanel>.card,body.admin-night #adminPanel>.grid>.card{background:linear-gradient(160deg,#172b45,#102138)!important;border-color:#725f38!important;color:#edf2fa!important;box-shadow:0 12px 28px #0005!important}
+body.admin-night #adminPanel .card h3,body.admin-night #adminPanel .section-title h3,body.admin-night #adminPanel label,body.admin-night .hero h2{color:#f0d58e!important}
+body.admin-night #adminPanel p,body.admin-night #adminPanel .muted,body.admin-night .muted,body.admin-night .sub{color:#c1ccda!important}
+body.admin-night #adminPanel input:not([type=checkbox]):not([type=color]):not([type=file]),body.admin-night #adminPanel textarea,body.admin-night #adminPanel select,body.admin-night input,body.admin-night textarea,body.admin-night select{background:#0b1a2d!important;color:#f2f5fa!important;border-color:#52647b!important}
+body.admin-night #adminPanel input::placeholder,body.admin-night #adminPanel textarea::placeholder{color:#91a2b7!important}
+body.admin-night #adminPanel button.secondary,body.admin-night button.secondary{background:#243b57!important;color:#f3dfaa!important;border-color:#8e7440!important}
+body.admin-night #adminPanel button:not(.secondary):not(.danger){background:linear-gradient(135deg,#bd984d,#e1c477)!important;color:#142744!important;border-color:#f0d58e!important}
+body.admin-night #adminPanel button.danger{background:#512d37!important;color:#ffd9d9!important}
+body.admin-night #adminPanel th{background:#07182d!important;color:#f0d58e!important}
+body.admin-night #adminPanel td{color:#e2eaf4!important;border-color:#344960!important}
+body.admin-night #adminPanel .section-title{border-color:#675735!important}
+body.admin-night #adminPanel>.section-title:first-of-type{background:linear-gradient(115deg,#050d1c,#102b50 72%,#1b3d60)!important}
+body.admin-night .admin-quick-nav{background:#07182d!important;border-color:#c5a354!important}
+body.admin-night .admin-quick-nav a{color:#f3dfaa!important}
+body.admin-night .admin-quick-nav a:hover{background:#d8b15c!important;color:#142744!important}
+body.admin-night #adminPanel .ticker-admin-card,body.admin-night #adminPanel .ticker-admin-card>.card{background:#142840!important;border-color:#806b3f!important}
+body.admin-night .admin-theme-toggle{background:linear-gradient(135deg,#18375c,#07182d)!important;color:#f3dfaa!important;border-color:#d8b15c!important}
+body.admin-night .admin-theme-toggle .theme-icon{background:#d8b15c;color:#142744}
+body.admin-night .status,body.admin-night .tag{background:#35465a!important;color:#f1d995!important}
+body.admin-night hr{border-color:#344960!important}
+@media(max-width:650px){.admin-theme-toggle{padding:8px 11px!important}.admin-theme-toggle .theme-label{font-size:12px}}
 </style></head>
 <body class="admin-route">
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="admin-theme-toggle" id="adminThemeToggle" type="button" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">الوضع الليلي</span></button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -636,7 +665,26 @@ hr{border-color:#dce3ec}
  <a class="contact-email" href="mailto:moheebalhemyari9@gmail.com?subject=%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%B1%D9%8A" aria-label="تواصل مع الإدارة عبر البريد الإلكتروني">✉ البريد الإلكتروني</a>
 </div>
 <footer>© منصة الحميري الدولية للتوظيف الطبي والإداري</footer>
-<script>
+<script id="admin-theme-controller">
+(function(){
+ const key="alhumairi-admin-theme";
+ function apply(mode){
+  const night=mode==="night";
+  document.body.classList.toggle("admin-night",night);
+  const btn=document.getElementById("adminThemeToggle");
+  if(btn){btn.querySelector(".theme-icon").textContent=night?"☀":"☾";btn.querySelector(".theme-label").textContent=night?"الوضع النهاري":"الوضع الليلي";btn.setAttribute("aria-label",night?"تفعيل الوضع النهاري":"تفعيل الوضع الليلي");btn.title=night?"تفعيل الوضع النهاري":"تفعيل الوضع الليلي";}
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",night?"#091629":"#102c5b");
+ }
+ let saved="day";try{saved=localStorage.getItem(key)||"day";}catch(e){}
+ if(saved!=="night")saved="day";
+ apply(saved);
+ document.addEventListener("DOMContentLoaded",function(){
+  apply(saved);
+  const btn=document.getElementById("adminThemeToggle");
+  if(btn)btn.addEventListener("click",function(){saved=document.body.classList.contains("admin-night")?"day":"night";try{localStorage.setItem(key,saved);}catch(e){}apply(saved);});
+ });
+})();
+</script><script>
 (() => {
  const SUPABASE_URL = "https://ivjkcfeijykqnivyvhrp.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
