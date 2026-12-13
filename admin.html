@@ -2210,7 +2210,9 @@ async function adminPartnerJobs(){
  const box=$("adminPartnerJobs"),button=$("adminPartnerJobsBtn");box.textContent="جارٍ تحميل الوظائف الواردة من المكاتب…";if(button)button.disabled=true;
  try{const {data}=await adminRest("partner_job_submissions?select=*,organizations(name)&order=created_at.desc");
  if(!data?.length){box.textContent="لا توجد طلبات وظائف واردة من المكاتب الشريكة حتى الآن.";return;}
- box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب</th><th>الوظيفة</th><th>التفاصيل</th><th>الحالة</th><th>الإجراء</th></tr>'+data.map(x=>'<tr><td>'+esc(x.organizations?.name||"مكتب شريك")+'</td><td>'+esc(x.title||"—")+'<br>'+esc(x.specialty||"")+'</td><td>'+esc(x.description||"")+'<br>'+esc(x.requirements||"")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، "))+'</td><td>'+esc(x.status||"—")+'</td><td>'+(x.status==="pending"||x.status==="under_review"?'<button data-publish-partner-job="'+x.id+'">موافقة ونشر</button> <button class="danger" data-reject-partner-job="'+x.id+'">رفض</button>':"—")+'</td></tr>').join("")+'</table></div>';
+ const privateNotes=await adminPrivateNotes("partner_job_submissions",data.map(x=>x.id));
+ box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب</th><th>الوظيفة</th><th>التفاصيل</th><th>ملاحظة داخلية</th><th>الحالة</th><th>الإجراء</th></tr>'+data.map(x=>'<tr><td>'+esc(x.organizations?.name||"مكتب شريك")+'</td><td>'+esc(x.title||"—")+'<br>'+esc(x.specialty||"")+'</td><td>'+esc(x.description||"")+'<br>'+esc(x.requirements||"")+'<br>'+esc([x.city,x.country].filter(Boolean).join("، "))+'</td><td><textarea data-partner-job-note="'+x.id+'" rows="2">'+esc(privateNotes.get(x.id)||"")+'</textarea><button class="secondary" data-save-partner-job-note="'+x.id+'">حفظ الملاحظة</button></td><td>'+esc(x.status||"—")+'</td><td>'+(x.status==="pending"||x.status==="under_review"?'<button data-publish-partner-job="'+x.id+'">موافقة ونشر</button> <button class="danger" data-reject-partner-job="'+x.id+'">رفض</button>':"—")+'</td></tr>').join("")+'</table></div>';
+ box.querySelectorAll("[data-save-partner-job-note]").forEach(b=>b.onclick=async()=>{const id=b.dataset.savePartnerJobNote,note=box.querySelector('[data-partner-job-note="'+id+'"]').value.trim();b.disabled=true;try{await adminSavePrivateNote("partner_job_submissions",id,note);msg("تم حفظ الملاحظة الداخلية.","success");await adminPartnerJobs();}catch(e){msg("تعذر حفظ الملاحظة: "+e.message,"error");b.disabled=false;}});
  box.querySelectorAll("[data-publish-partner-job]").forEach(b=>b.onclick=()=>publishPartnerJob(b.dataset.publishPartnerJob));box.querySelectorAll("[data-reject-partner-job]").forEach(b=>b.onclick=()=>rejectPartnerJob(b.dataset.rejectPartnerJob));
  }catch(error){box.textContent="تعذر تحميل الوظائف الواردة: "+error.message;console.error("adminPartnerJobs:",error);}finally{if(button)button.disabled=false;}
 }
@@ -2224,7 +2226,7 @@ async function publishPartnerJob(id){
  }catch(error){msg("تعذر نشر الوظيفة: "+error.message,"error");}
 }
 async function rejectPartnerJob(id){
- const note=prompt("اكتب سبب الرفض أو الملاحظات التي ستظهر للمكتب:");if(note===null)return;
+ const note=prompt("اكتب ملاحظة داخلية للإدارة (لن تظهر للمكتب):");if(note===null)return;
  try{await adminRest("partner_job_submissions?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});await adminSavePrivateNote("partner_job_submissions",id,note);msg("تم تحديث الطلب.","success");await adminPartnerJobs();}
  catch(error){msg("تعذر تحديث الطلب: "+error.message,"error");}
 }
