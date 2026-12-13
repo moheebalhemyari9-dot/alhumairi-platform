@@ -862,6 +862,57 @@ body[data-theme="dark"] .notice{background:#1c3551;color:#dce9f8;border-color:#3
 body[data-theme="dark"] .admin-theme-toggle{background:linear-gradient(135deg,#fff7df,#d8b15c)!important;color:#172d4c!important}
 @media(max-width:650px){main{margin-top:15px;padding-inline:12px}#adminPanel .card,.card{padding:16px}.section-title{align-items:flex-start;flex-wrap:wrap}.admin-quick-nav{display:flex;flex-wrap:wrap}.admin-quick-nav a{font-size:12px}}
 </style>
+<style id="admin-contrast-hotfix">
+/* Readability correction: keep every admin control legible in both shared themes. */
+body[data-theme="light"] #adminPanel button:not(.danger),
+body[data-theme="light"] #adminPanel .btn,
+body[data-theme="light"] .admin-theme-toggle{
+ background:linear-gradient(135deg,#f5dfaa,#d8b15c)!important;
+ color:#142b4a!important;
+ border:1px solid #a98235!important;
+ text-shadow:none!important;
+}
+body[data-theme="light"] #adminPanel button.secondary{
+ background:#e8eff8!important;color:#173d6d!important;border:1px solid #b9cbe0!important;
+}
+body[data-theme="light"] #adminPanel button.danger{
+ background:#fde8e8!important;color:#8d2525!important;border:1px solid #e5b5b5!important;
+}
+body[data-theme="dark"] #adminPanel button:not(.danger),
+body[data-theme="dark"] #adminPanel .btn,
+body[data-theme="dark"] .admin-theme-toggle{
+ background:linear-gradient(135deg,#e5c77d,#bd9345)!important;
+ color:#102744!important;border:1px solid #f0d58e!important;text-shadow:none!important;
+}
+body[data-theme="dark"] #adminPanel button.secondary{
+ background:#243b57!important;color:#f2e2b7!important;border:1px solid #6d819b!important;
+}
+body[data-theme="dark"] #adminPanel button.danger{
+ background:#512d37!important;color:#ffe1e1!important;border:1px solid #a65b65!important;
+}
+body[data-theme="light"] #adminPanel input,
+body[data-theme="light"] #adminPanel textarea,
+body[data-theme="light"] #adminPanel select{
+ background:#fff!important;color:#172d4b!important;border-color:#c6d2e1!important;
+}
+body[data-theme="dark"] #adminPanel input,
+body[data-theme="dark"] #adminPanel textarea,
+body[data-theme="dark"] #adminPanel select{
+ background:#0e1a2b!important;color:#edf2fa!important;border-color:#526780!important;
+}
+body[data-theme="light"] #adminPanel label,
+body[data-theme="light"] #adminPanel .section-title h2,
+body[data-theme="light"] #adminPanel .section-title h3,
+body[data-theme="light"] #adminPanel .card h3{color:#173d6d!important}
+body[data-theme="dark"] #adminPanel label,
+body[data-theme="dark"] #adminPanel .section-title h2,
+body[data-theme="dark"] #adminPanel .section-title h3,
+body[data-theme="dark"] #adminPanel .card h3{color:#f0d48f!important}
+body[data-theme="light"] #adminPanel .muted,
+body[data-theme="light"] #adminPanel p{color:#52647b}
+body[data-theme="dark"] #adminPanel .muted,
+body[data-theme="dark"] #adminPanel p{color:#bdc9d9}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
