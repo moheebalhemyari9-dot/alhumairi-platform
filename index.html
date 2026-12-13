@@ -991,7 +991,7 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
  async function loadJobs(){
   const box=$("jobsList");box.innerHTML='<div class="card muted">جارٍ تحميل الوظائف…</div>';
   try{
-   const result=await withTimeout(db.from("jobs").select("*").eq("status","published").order("published_at",{ascending:false}),15000,"انتهت مهلة تحميل الوظائف");
+   const result=await withTimeout(db.from("jobs").select("id,title,specialty,description,requirements,country,city,employment_type,salary_min,salary_max,currency,published_at,created_at,required_experience_years,housing_details,food_details,commission_details,working_hours,other_benefits").eq("status","published").order("published_at",{ascending:false}),15000,"انتهت مهلة تحميل الوظائف");
    if(result.error)throw result.error;
    const data=result.data||[];
    if(!data.length){box.innerHTML='<div class="card muted">لا توجد وظائف منشورة حالياً. تابعنا قريباً.</div>';return;}
