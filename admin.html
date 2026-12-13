@@ -457,6 +457,11 @@ hr{border-color:#dce3ec}
   <div class="section-title"><h3>سجل تدقيق عمليات الإدارة</h3><button class="secondary" id="refreshAdminAudit">تحديث السجل</button></div>
   <p class="muted">يعرض آخر 100 عملية مسجلة على طلبات التقديم: نوع العملية، رقم السجل، الحالة المسجلة، ووقت التنفيذ. هذا السجل متاح للإدارة المركزية فقط.</p>
   <div id="adminAuditLog" class="muted">اضغط «تحديث السجل» لعرض العمليات.</div>
+  <div style="margin-top:18px;border-top:1px solid #dce4f0;padding-top:14px">
+   <h4>سجل الإحالات والمقابلات</h4>
+   <p class="muted">تفاصيل انتقال حالة الإحالة والملاحظات الداخلية، مرئية للمدير المركزي فقط.</p>
+   <div id="adminReferralAudit" class="muted">اضغط «تحديث السجل» لعرض سجل الإحالات.</div>
+  </div>
  </div>
  <div class="card ticker-admin-card"><div class="section-title"><h3>إدارة الشريط المتحرك</h3><button class="secondary" id="refreshAnnouncements">تحديث القائمة</button></div>
  <p class="muted">أضف تنبيهات وإعلانات تظهر للزوار. يمكنك تعديل النص أو حذفه أو إيقاف عرضه مؤقتاً.</p>
@@ -1355,6 +1360,12 @@ async function loadAdminAuditLog(){
     return '<tr><td>'+esc(actions[x.action]||x.action||"—")+'</td><td>'+esc(x.table_name||"—")+'</td><td dir="ltr">'+esc(x.record_id||"—")+'</td><td>'+esc(state)+'</td><td dir="ltr">'+esc(x.actor_user_id||"غير محدد")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString("ar-YE"):"—")+'</td></tr>';
    }).join("")+'</tbody></table></div>';
  }catch(error){box.textContent="تعذر تحميل سجل العمليات: "+(error?.message||"خطأ غير معروف");console.error("loadAdminAuditLog:",error);}
+ try{
+  const refBox=$("adminReferralAudit");
+  const {data:events}=await adminRest("blind_referral_events?select=id,referral_id,actor_id,old_status,new_status,note,created_at&order=created_at.desc&limit=100");
+  if(!events?.length)refBox.textContent="لا توجد تغييرات إحالة مسجلة حتى الآن.";
+  else refBox.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>رقم الإحالة</th><th>الحالة السابقة</th><th>الحالة الجديدة</th><th>الملاحظة الداخلية</th><th>المدير المنفذ</th><th>التاريخ</th></tr></thead><tbody>'+events.map(x=>'<tr><td dir="ltr">'+esc(x.referral_id||"—")+'</td><td>'+esc(x.old_status||"—")+'</td><td>'+esc(x.new_status||"—")+'</td><td>'+esc(x.note||"—")+'</td><td dir="ltr">'+esc(x.actor_id||"غير محدد")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString("ar-YE"):"—")+'</td></tr>').join("")+'</tbody></table></div>';
+ }catch(refError){$("adminReferralAudit").textContent="تعذر تحميل سجل الإحالات: "+(refError?.message||"خطأ غير معروف");}
  finally{if(button)button.disabled=false;}
 }
 async function adminApps(){
