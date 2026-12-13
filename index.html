@@ -344,6 +344,13 @@ header nav button{white-space:nowrap}
 .job-description-preview{padding:0 19px;margin:0 0 12px;min-height:54px}
 .job-benefits-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 19px 14px;color:#58677b;font-size:12px}
 .job-benefits-row span{background:#f5f6f8;border:1px solid #e7ebf1;border-radius:9px;padding:6px 9px}
+.royal-job-card .job-benefits-row{align-items:stretch}
+.royal-job-card .job-benefits-row span{flex:1 1 145px;min-width:0;background:linear-gradient(145deg,#fffdf7,#f5f7fb);border-color:#e5d7b4;color:#344760;line-height:1.7;overflow-wrap:anywhere}
+.royal-job-card .job-benefits-row span b{color:#8a6829}
+body[data-theme="dark"] .royal-job-card .job-benefits-row span{background:#1b2c43;border-color:#4b5d75;color:#e5edf8}
+body[data-theme="dark"] .royal-job-card .job-benefits-row span b{color:#f0d48f}
+@media(max-width:520px){.royal-job-card .job-benefits-row span{flex-basis:100%}.royal-job-card .job-salary-panel{align-items:flex-start;flex-direction:column;gap:3px}}
+
 .royal-job-card .job-footer{margin:0 19px;padding:11px 0;border-top:1px solid #e8edf4}
 .royal-job-card .job-footer[style*="display:block"]{margin:0 19px;padding:9px 0;color:#41546e;font-size:12px}
 .royal-job-card .job-actions{padding:0 19px 13px}
@@ -1000,14 +1007,16 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
     const wa="https://wa.me/?text="+encodeURIComponent(shareText+" "+shareUrl);
     const fb="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl);
     const tg="https://t.me/share/url?url="+encodeURIComponent(shareUrl)+"&text="+encodeURIComponent(shareText);
-    const searchable=[j.title,j.specialty,j.city,j.country,j.description,j.employment_type,j.qualification].filter(Boolean).join(" ");
+    const searchable=[j.title,j.specialty,j.city,j.country,j.description,j.employment_type,j.qualification,j.housing_details,j.food_details,j.commission_details,j.other_benefits].filter(Boolean).join(" ");
+    const benefitItems=[["السكن",j.housing_details],["التغذية",j.food_details],["العمولة",j.commission_details],["ساعات العمل",j.working_hours],["مزايا إضافية",j.other_benefits]].filter(([,value])=>String(value||"").trim());
+    const benefitsMarkup=benefitItems.length?benefitItems.map(([label,value])=>'<span><b>'+label+':</b> '+esc(value)+'</span>').join(""):'<span>تفاصيل المزايا تحدد في تفاصيل الوظيفة</span>';
     return `<article class="job royal-job-card" data-job-card="${j.id}" data-search-text="${esc(searchable)}">
       <div class="job-card-topline"><span class="job-opportunity-mark">✦ فرصة مهنية</span>${isTestJob?'<span class="job-test-label">اختبار عرض</span>':'<span class="job-published-label">متاحة للتقديم</span>'}</div>
       <div class="job-heading-row"><div><span class="job-overline">منصة الحميري الدولية</span><h3>${esc(j.title)}</h3></div><div class="job-emblem" aria-hidden="true">هـ</div></div>
       <div class="job-salary-panel"><span>الراتب المعروض</span><strong>${esc(salary)}</strong></div>
       <div class="job-meta job-premium-meta"><span class="job-chip">✦ ${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip">◷ ${esc(experience)}</span><span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
       <p class="job-summary job-description-preview">${esc(j.description||"فرصة مهنية متاحة عبر منصة الحميري.")}</p>
-      <div class="job-benefits-row"><span>السكن: ${esc(j.housing_details||"غير محدد")}</span><span>الدوام: ${esc(j.working_hours||"غير محدد")}</span></div>
+      <div class="job-benefits-row" aria-label="مزايا الوظيفة">${benefitsMarkup}</div>
       <div class="job-footer"><span class="job-published">◷ نُشرت: ${dateTime(published)}</span><span class="job-views" data-view-count="${j.id}">👁 ${viewMap.get(j.id)||0} مشاهدة</span></div>
       <div class="job-footer" style="display:block;border-top:1px solid var(--line);padding-top:9px"><b>تواصل إدارة المنصة:</b> <a href="tel:+967772689391">+967 772 689 391</a> — <a href="tel:+967736313495">+967 736 313 495</a></div>
       <div class="job-actions"><button type="button" data-job-details="${j.id}">عرض التفاصيل</button><a class="secondary" href="/job/${encodeURIComponent(j.id)}" style="display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;text-decoration:none">صفحة الوظيفة</a>${isTestJob?'<button type="button" class="secondary" disabled aria-disabled="true">للاختبار فقط</button>':`<button type="button" class="secondary" data-apply="${j.id}">التقديم</button>`}</div>
