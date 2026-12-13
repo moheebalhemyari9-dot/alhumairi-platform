@@ -322,7 +322,7 @@ body.admin-route #adminGateNotice{display:block!important}
 
 
 /* Arabic travels left-to-right; English travels right-to-left */
-@keyframes tickerArabicLTR{from{transform:translate3d(0,0,0)}to{transform:translate3d(50%,0,0)}}
+@keyframes tickerArabicLTR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes tickerEnglishRTL{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .ticker-track[data-language="ar"]{animation-name:tickerArabicLTR!important}
 .ticker-track[data-language="en"]{animation-name:tickerEnglishRTL!important}
@@ -690,14 +690,15 @@ hr{border-color:#dce3ec}
   return {id:true,is_enabled:$("tickerEnabled").checked,label:$("tickerLabel").value.trim()||"رسائل الحميري",background_color:$("tickerBg").value,text_color:$("tickerTextColor").value,label_background_color:$("tickerLabelBg").value,label_text_color:$("tickerLabelText").value,border_color:$("tickerBorder").value,speed_seconds:Math.max(8,Math.min(120,Number($("tickerSpeed").value)||32)),direction:["left","right","static"].includes($("tickerDirection").value)?$("tickerDirection").value:"left"};
  }
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
- function setTickerLanguageMotion(track,seconds){
-  if(!track||track.dataset.direction==="static")return;
-  const language=track.dataset.language||"ar";
+ function setTickerLanguageMotion(track,seconds,direction){
+  if(!track)return;
+  const motion=direction||track.dataset.direction||"left";
+  if(motion==="static"){track.style.animation="none";track.style.transform="none";return;}
   track.style.animation="none";
   void track.offsetWidth;
-  track.style.transform="translate3d(0,0,0)";
+  track.style.transform=motion==="left"?"translate3d(-50%,0,0)":"translate3d(0,0,0)";
   track.style.color="var(--ticker-text,#f5e5bd)";track.style.opacity="1";track.style.visibility="visible";
-  track.style.animation=(language==="ar"?"tickerArabicLTR":"tickerEnglishRTL")+" "+seconds+"s linear infinite";
+  track.style.animation=(motion==="left"?"tickerArabicLTR":"tickerEnglishRTL")+" "+seconds+"s linear infinite";
  }
  function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
@@ -711,7 +712,7 @@ hr{border-color:#dce3ec}
   track.style.setProperty("--ticker-speed",seconds+"s");
   const direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
   track.dataset.direction=direction;
-  if(direction==="static"){track.style.animation="none";track.style.transform="none";}else setTickerLanguageMotion(track,seconds);
+  if(direction==="static"){track.style.animation="none";track.style.transform="none";}else setTickerLanguageMotion(track,seconds,direction);
   track.style.width=direction==="static"?"100%":"max-content";
   if(label)label.textContent=settings.label||"رسائل الحميري";
   shell.style.display=settings.is_enabled?"flex":"none";
@@ -749,7 +750,7 @@ hr{border-color:#dce3ec}
   const firstMessage=active[0]?.message||"مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.";
   track.dataset.language=/[\u0600-\u06FF]/.test(firstMessage)?"ar":"en";
   const tickerSeconds=Math.max(8,Math.min(120,Number(String(track.style.getPropertyValue("--ticker-speed")).replace("s",""))||32));
-  setTickerLanguageMotion(track,tickerSeconds);
+  setTickerLanguageMotion(track,tickerSeconds,track.dataset.direction||"left");
    if(isAdmin)renderAnnouncementAdminList(rows);
   }catch(error){
    console.error("loadAnnouncements:",error);
