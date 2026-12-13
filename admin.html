@@ -453,6 +453,11 @@ hr{border-color:#dce3ec}
   <div id="adminCandidateCvs" class="muted">اضغط تحديث لعرض السير الذاتية التي رفعها الكادر.</div>
  </div>
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><span class="status">مدير نشط</span></div>
+ <div class="card" id="adminAuditCard" style="margin:16px 0;border:1px solid #d8b15c">
+  <div class="section-title"><h3>سجل تدقيق عمليات الإدارة</h3><button class="secondary" id="refreshAdminAudit">تحديث السجل</button></div>
+  <p class="muted">يعرض آخر 100 عملية مسجلة على طلبات التقديم: نوع العملية، رقم السجل، الحالة المسجلة، ووقت التنفيذ. هذا السجل متاح للإدارة المركزية فقط.</p>
+  <div id="adminAuditLog" class="muted">اضغط «تحديث السجل» لعرض العمليات.</div>
+ </div>
  <div class="card ticker-admin-card"><div class="section-title"><h3>إدارة الشريط المتحرك</h3><button class="secondary" id="refreshAnnouncements">تحديث القائمة</button></div>
  <p class="muted">أضف تنبيهات وإعلانات تظهر للزوار. يمكنك تعديل النص أو حذفه أو إيقاف عرضه مؤقتاً.</p>
  <div class="card" style="background:var(--soft,#f5f7fb);margin:12px 0;padding:14px">
@@ -1336,6 +1341,22 @@ async function adminOrganizations(){
   }catch(error){box.textContent="تعذر تحميل الجهات والمؤسسات: "+(error?.message||"خطأ غير معروف");console.error("adminOrganizations:",error);}
   finally{if(button)button.disabled=false;}
 }
+async function loadAdminAuditLog(){
+ const box=$("adminAuditLog"),button=$("refreshAdminAudit");
+ box.textContent="جارٍ تحميل سجل العمليات…";if(button)button.disabled=true;
+ try{
+  const {data,error}=await adminRest("admin_audit_log?select=id,actor_user_id,action,table_name,record_id,event_data,created_at&order=created_at.desc&limit=100");
+  if(error)throw error;
+  if(!data?.length){box.textContent="لا توجد عمليات مسجلة حتى الآن.";return;}
+  const actions={INSERT:"إضافة",UPDATE:"تعديل",DELETE:"حذف"};
+  box.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>العملية</th><th>القسم</th><th>رقم السجل</th><th>الحالة المسجلة</th><th>المنفذ</th><th>التاريخ والوقت</th></tr></thead><tbody>'+
+   data.map(x=>{
+    const d=x.event_data||{},state=[d.status,d.verification_status,d.account_status].filter(Boolean).join(" / ")||"—";
+    return '<tr><td>'+esc(actions[x.action]||x.action||"—")+'</td><td>'+esc(x.table_name||"—")+'</td><td dir="ltr">'+esc(x.record_id||"—")+'</td><td>'+esc(state)+'</td><td dir="ltr">'+esc(x.actor_user_id||"غير محدد")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleString("ar-YE"):"—")+'</td></tr>';
+   }).join("")+'</tbody></table></div>';
+ }catch(error){box.textContent="تعذر تحميل سجل العمليات: "+(error?.message||"خطأ غير معروف");console.error("loadAdminAuditLog:",error);}
+ finally{if(button)button.disabled=false;}
+}
 async function adminApps(){
  const box=$("adminApps"),button=$("adminAppsBtn");box.textContent="جارٍ تحميل مسار المرشحين…";if(button)button.disabled=true;
  const labels={submitted:"وصل حديثاً",under_review:"قيد المراجعة",shortlisted:"مرشح للمقابلة",rejected:"مرفوض",withdrawn:"منسحب",hired:"تم التوظيف"};
@@ -1795,7 +1816,7 @@ async function adminInbox(){
   finally{button.disabled=false;button.textContent="إنشاء حسابات الاختبار الثلاثة";}
  };
 
- $("adminUsersBtn").onclick=adminUsers;
+ $("refreshAdminAudit").onclick=loadAdminAuditLog;\n $("adminUsersBtn").onclick=adminUsers;
  $("createAdminCandidateBtn").onclick=createAdminCandidate;
  $("newCandPhoto").onchange=e=>{const file=e.target.files?.[0],preview=$("newCandPhotoPreview");if(!file){preview.textContent="لم يتم اختيار صورة بعد.";return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){preview.textContent=file.size>5*1024*1024?"حجم الصورة أكبر من 5MB.":"اختر صورة JPG أو PNG أو WEBP.";return;}const url=URL.createObjectURL(file);preview.innerHTML="<img src=\""+url+"\" alt=\"معاينة الصورة الشخصية\" style=\"width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #d8b15c\"><div>"+esc(file.name)+"</div>";};
  $("refreshCandidateEditor").onclick=loadAdminCandidateEditor;$("adminCandidateSelect").onchange=selectAdminCandidate;$("saveAdminCandidateProfile").onclick=saveAdminCandidateProfile;
