@@ -823,6 +823,11 @@ body.admin-route #adminPanel .admin-quick-nav{box-shadow:0 7px 18px #071a3820}
 }
 @media(prefers-reduced-motion:reduce){body.admin-route #adminPanel *,body.admin-route header *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+<style id="admin-night-route-contrast">
+body.admin-route.admin-night{background:radial-gradient(circle at top right,#1b3452 0,transparent 35%),#091629!important;color:#edf2fa!important}
+body.admin-route.admin-night main{background:transparent!important;color:#edf2fa!important}
+body.admin-route.admin-night #adminPanel{background:transparent!important;color:#edf2fa!important}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
@@ -928,7 +933,7 @@ body.admin-route #adminPanel .admin-quick-nav{box-shadow:0 7px 18px #071a3820}
   <p class="muted">هذا القسم للمدير المخوّل فقط. الملفات خاصة ولا تظهر للزوار أو المنشآت أو مكاتب التوظيف الشريكة.</p>
   <div id="adminCandidateCvs" class="muted">اضغط تحديث لعرض السير الذاتية التي رفعها الكادر.</div>
  </div>
- <div class="section-title"><h2>لوحة الإدارة المركزية</h2><div class="row" style="flex:0 0 auto;align-items:center;justify-content:flex-start"><button type="button" id="adminThemeToggle" aria-label="تبديل مظهر لوحة الإدارة">☾ الوضع الليلي</button><span class="status">مدير نشط</span></div></div>
+ <div class="section-title"><h2>لوحة الإدارة المركزية</h2><div class="row" style="flex:0 0 auto;align-items:center;justify-content:flex-start"><button type="button" class="admin-theme-toggle" id="adminPanelThemeToggle" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">الوضع الليلي</span></button><span class="status">مدير نشط</span></div></div>
  <nav class="admin-quick-nav" aria-label="التنقل السريع في لوحة الإدارة">
   <a href="#adminAuditCard">سجل التدقيق</a><a href="#adminTickerCard">الشريط والإعلانات</a><a href="#adminCreateSection">إضافة وظيفة / جهة</a><a href="#adminStatsCard">الإحصائيات</a><a href="#adminJobsCard">إدارة الوظائف</a><a href="#adminApplicationsSection">الطلبات والحسابات</a><a href="#adminAddCandidateCard">إضافة كادر</a><a href="#adminCandidateEditorCard">تحرير الكادر</a><a href="#adminContactsCard">بيانات التواصل</a><a href="#adminRatingsCard">التقييم المهني</a><a href="#adminPartnersCard">حسابات الشركاء</a><a href="#adminReviewsCard">تقييمات المنصة</a><a href="#adminMatchingCard">المطابقة</a><a href="#adminReferralsCard">الترشيحات</a>
  </nav>
@@ -2392,19 +2397,25 @@ async function adminInbox(){
 
 function initAdminTheme(){
  const key="alhumairi-admin-theme";
+ const buttons=[document.getElementById("adminThemeToggle"),document.getElementById("adminPanelThemeToggle")].filter(Boolean);
  const apply=theme=>{
   const dark=theme==="dark";
-  document.body.classList.toggle("admin-dark",dark);
-  const button=document.getElementById("adminThemeToggle");
-  if(button){button.textContent=dark?"☀ الوضع النهاري":"☾ الوضع الليلي";button.setAttribute("aria-pressed",String(dark));}
+  document.body.classList.toggle("admin-night",dark);
+  buttons.forEach(button=>{
+   const icon=button.querySelector(".theme-icon"),label=button.querySelector(".theme-label");
+   if(icon)icon.textContent=dark?"☀":"☾";
+   if(label)label.textContent=dark?"الوضع النهاري":"الوضع الليلي";
+   button.setAttribute("aria-label",dark?"تفعيل الوضع النهاري":"تفعيل الوضع الليلي");
+   button.setAttribute("title",dark?"تفعيل الوضع النهاري":"تفعيل الوضع الليلي");
+   button.setAttribute("aria-pressed",String(dark));
+  });
  };
  let saved="light";try{saved=localStorage.getItem(key)||"light";}catch(e){}
  apply(saved);
- const button=document.getElementById("adminThemeToggle");
- if(button)button.addEventListener("click",()=>{
-  const next=document.body.classList.contains("admin-dark")?"light":"dark";
+ buttons.forEach(button=>button.addEventListener("click",()=>{
+  const next=document.body.classList.contains("admin-night")?"light":"dark";
   apply(next);try{localStorage.setItem(key,next);}catch(e){}
- });
+ }));
 }
 
  initAdminTheme();
