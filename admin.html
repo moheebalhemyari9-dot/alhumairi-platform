@@ -406,7 +406,53 @@ body.admin-night .admin-theme-toggle .theme-icon{background:#d8b15c;color:#14274
 body.admin-night .status,body.admin-night .tag{background:#35465a!important;color:#f1d995!important}
 body.admin-night hr{border-color:#344960!important}
 @media(max-width:650px){.admin-theme-toggle{padding:8px 11px!important}.admin-theme-toggle .theme-label{font-size:12px}}
-</style></head>
+</style>
+<style id="admin-readable-colors">
+/* وضوح القراءة - الوضع النهاري */
+body.admin-route{--bg:#eef2f8;--card:#ffffff;--ink:#142744;--muted:#465873;--line:#cbd5e3;background:#eef2f8!important;color:#142744!important;font-size:16px;line-height:1.85}
+body.admin-route #adminPanel{color:#142744!important}
+body.admin-route #adminPanel .card,body.admin-route #adminPanel>.card,body.admin-route #adminPanel>.grid>.card{background:#fff!important;color:#142744!important;border:1px solid #cbd5e3!important;box-shadow:0 5px 18px #102b5510!important}
+body.admin-route #adminPanel h2,body.admin-route #adminPanel h3,body.admin-route #adminPanel .section-title h2,body.admin-route #adminPanel .section-title h3{color:#102b50!important;font-weight:800}
+body.admin-route #adminPanel p,body.admin-route #adminPanel .muted,body.admin-route #adminPanel small{color:#465873!important;opacity:1!important}
+body.admin-route #adminPanel label{color:#18375e!important;font-weight:800}
+body.admin-route #adminPanel input:not([type=checkbox]):not([type=color]):not([type=file]),body.admin-route #adminPanel textarea,body.admin-route #adminPanel select{background:#fff!important;color:#142744!important;border:1px solid #aebdd0!important}
+body.admin-route #adminPanel input::placeholder,body.admin-route #adminPanel textarea::placeholder{color:#65758b!important;opacity:1}
+body.admin-route #adminPanel button.secondary{background:#e7edf6!important;color:#17375e!important;border:1px solid #b9c7d9!important}
+body.admin-route #adminPanel button:not(.secondary):not(.danger){background:linear-gradient(135deg,#e7c978,#c69a3e)!important;color:#142744!important;border:1px solid #a77e2d!important;font-weight:800}
+body.admin-route #adminPanel button.danger{background:#fff0f0!important;color:#9e2929!important;border:1px solid #d99a9a!important}
+body.admin-route #adminPanel th{background:#e5ecf6!important;color:#102b50!important}
+body.admin-route #adminPanel td{background:#fff!important;color:#243952!important;border-color:#d5deea!important}
+body.admin-route #adminPanel .admin-quick-nav{background:#102b50!important;border:1px solid #c9a34e!important}
+body.admin-route #adminPanel .admin-quick-nav a{color:#fff!important;font-weight:700}
+body.admin-route #adminPanel .section-title{border-color:#cbd5e3!important}
+body.admin-route #adminPanel .notice{color:#17375e!important;background:#e8f1fc!important;border:1px solid #b8cce5}
+body.admin-route #adminPanel .notice.error{color:#8f2525!important;background:#fff0f0!important;border-color:#e2b0b0}
+body.admin-route #adminPanel .notice.success{color:#155c40!important;background:#eaf7f0!important;border-color:#a9d7bf}
+/* وضوح القراءة - الوضع الليلي */
+body.admin-route.admin-night{--bg:#081426;--card:#14263d;--ink:#f4f7fc;--muted:#d0dbea;--line:#40536c;background:#081426!important;color:#f4f7fc!important}
+body.admin-route.admin-night #adminPanel,body.admin-route.admin-night #adminPanel *{text-shadow:none}
+body.admin-route.admin-night #adminPanel .card,body.admin-route.admin-night #adminPanel>.card,body.admin-route.admin-night #adminPanel>.grid>.card{background:#14263d!important;color:#f4f7fc!important;border:1px solid #536780!important}
+body.admin-route.admin-night #adminPanel h2,body.admin-route.admin-night #adminPanel h3,body.admin-route.admin-night #adminPanel .section-title h2,body.admin-route.admin-night #adminPanel .section-title h3,body.admin-route.admin-night #adminPanel label{color:#ffe3a0!important}
+body.admin-route.admin-night #adminPanel p,body.admin-route.admin-night #adminPanel .muted,body.admin-route.admin-night #adminPanel small{color:#d0dbea!important;opacity:1!important}
+body.admin-route.admin-night #adminPanel input:not([type=checkbox]):not([type=color]):not([type=file]),body.admin-route.admin-night #adminPanel textarea,body.admin-route.admin-night #adminPanel select{background:#09182b!important;color:#f7f9fd!important;border:1px solid #687d98!important}
+body.admin-route.admin-night #adminPanel input::placeholder,body.admin-route.admin-night #adminPanel textarea::placeholder{color:#b5c4d7!important;opacity:1}
+body.admin-route.admin-night #adminPanel button.secondary{background:#29415f!important;color:#fff!important;border:1px solid #7890ad!important}
+body.admin-route.admin-night #adminPanel button:not(.secondary):not(.danger){background:linear-gradient(135deg,#f0d58e,#c69a43)!important;color:#142744!important;border:1px solid #f4dfaa!important;font-weight:800}
+body.admin-route.admin-night #adminPanel button.danger{background:#592f3b!important;color:#ffe3e3!important;border:1px solid #bd7782!important}
+body.admin-route.admin-night #adminPanel th{background:#0a192d!important;color:#ffe3a0!important}
+body.admin-route.admin-night #adminPanel td{background:#14263d!important;color:#f0f4fa!important;border-color:#40536c!important}
+body.admin-route.admin-night #adminPanel .admin-quick-nav{background:#071326!important;border-color:#d4b365!important}
+body.admin-route.admin-night #adminPanel .admin-quick-nav a{color:#fff!important}
+body.admin-route.admin-night #adminPanel .section-title{border-color:#536780!important}
+body.admin-route.admin-night #adminPanel .notice{color:#e9f2ff!important;background:#1b3552!important;border:1px solid #58718e}
+body.admin-route.admin-night #adminPanel .notice.error{color:#ffe4e4!important;background:#512d38!important;border-color:#b87580}
+body.admin-route.admin-night #adminPanel .notice.success{color:#d9ffeb!important;background:#164735!important;border-color:#4d9977}
+body.admin-route #adminPanel button,body.admin-route #adminPanel input,body.admin-route #adminPanel select,body.admin-route #adminPanel textarea{font-size:15px}
+body.admin-route #adminPanel .muted{font-size:14px;line-height:1.9}
+@media(max-width:650px){body.admin-route #adminPanel .card{padding:16px!important}body.admin-route #adminPanel p,body.admin-route #adminPanel .muted{font-size:14px;line-height:1.9}}
+</style>
+
+</head>
 <body class="admin-route">
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
