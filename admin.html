@@ -2544,7 +2544,7 @@ function initAdminTheme(){
    const id=btn.dataset.savePlan,fields={};
    plansBox.querySelectorAll("[data-plan='"+id+"'][data-field]").forEach(el=>{
     const f=el.dataset.field;
-    if(f==="is_active")fields[f]=el.checked;
+    if(f==="is_active"){if(!el.disabled)fields[f]=el.checked;}
     else if(f==="features")fields[f]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);
     else fields[f]=el.value===""?null:Number(el.value);
    });
