@@ -1985,17 +1985,23 @@ async function deleteAnnouncement(id){
    if(!$("editJobTitle").value.trim()||!$("editJobDescription").value.trim()){msg("المسمى والوصف مطلوبان.","error");return;}
    if(min&&max&&Number(min)>Number(max)){msg("الحد الأدنى للراتب لا يمكن أن يتجاوز الأعلى.","error");return;}
    const changes={title:$("editJobTitle").value.trim(),country:$("editJobCountry").value.trim()||null,city:$("editJobCity").value.trim()||null,specialty:$("editJobSpecialty").value.trim()||null,required_experience_years:$("editJobRequiredExperience").value?Number($("editJobRequiredExperience").value):null,employment_type:$("editJobType").value,salary_min:min?Number(min):null,salary_max:max?Number(max):null,currency:$("editJobCurrency").value,expires_at:$("editJobExpires").value?new Date($("editJobExpires").value+"T23:59:59").toISOString():null,housing_details:$("editJobHousing").value.trim()||null,food_details:$("editJobFood").value.trim()||null,commission_details:$("editJobCommission").value.trim()||null,other_benefits:$("editJobBenefits").value.trim()||null,description:$("editJobDescription").value.trim(),requirements:$("editJobRequirements").value.trim()||null};
-   $("saveJobEdit").disabled=true;let updateError=null;try{await adminRest("jobs?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:changes});}catch(error){updateError=error;}$("saveJobEdit").disabled=false;
-   if(updateError){msg("تعذر حفظ تعديلات الإعلان: "+updateError.message,"error");return;}
-   msg("تم حفظ تعديلات الإعلان.","success");adminJobs();adminStats();loadJobs();
+   const saveButton=$("saveJobEdit");saveButton.disabled=true;
+   try{
+    const result=await adminRest("jobs?id=eq."+encodeURIComponent(id)+"&select=id",{method:"PATCH",headers:{Prefer:"return=representation"},body:{...changes,updated_at:new Date().toISOString()}});
+    if(!Array.isArray(result.data)||!result.data.length)throw new Error("لم يتم العثور على الإعلان أو لا تملك صلاحية تعديله.");
+    msg("تم حفظ تعديلات الإعلان والتحقق من تحديث السجل.","success");await adminJobs();await adminStats();await loadJobs();
+   }catch(error){msg("تعذر حفظ تعديلات الإعلان: "+(error?.message||"خطأ غير معروف"),"error");}
+   finally{saveButton.disabled=false;}
   };
   box.querySelectorAll("[data-savejob]").forEach(btn=>btn.onclick=async()=>{
    const id=btn.dataset.savejob,status=box.querySelector('[data-jobstatus="'+id+'"]').value;
    btn.disabled=true;
-   let updateError=null;try{await adminRest("jobs?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,...(status==="published"?{published_at:new Date().toISOString()}:{})}});}catch(error){updateError=error;}
-   btn.disabled=false;
-   if(updateError){msg("تعذر تحديث الوظيفة: "+updateError.message,"error");return;}
-   msg("تم تحديث حالة الوظيفة.","success");adminJobs();adminStats();loadJobs();
+   try{
+    const result=await adminRest("jobs?id=eq."+encodeURIComponent(id)+"&select=id,status",{method:"PATCH",headers:{Prefer:"return=representation"},body:{status,updated_at:new Date().toISOString(),...(status==="published"?{published_at:new Date().toISOString()}:{})}});
+    if(!Array.isArray(result.data)||!result.data.length)throw new Error("لم يتم تحديث أي سجل. تحقق من صلاحية المدير وحالة الإعلان.");
+    msg("تم تحديث حالة الوظيفة والتحقق من حفظها.","success");await adminJobs();await adminStats();await loadJobs();
+   }catch(error){msg("تعذر تحديث الوظيفة: "+(error?.message||"خطأ غير معروف"),"error");}
+   finally{btn.disabled=false;}
   });
   box.querySelectorAll("[data-deletejob]").forEach(btn=>btn.onclick=async()=>{
    if(!confirm("هل أنت متأكد من حذف الإعلان؟ لا يمكن التراجع عن الحذف."))return;
