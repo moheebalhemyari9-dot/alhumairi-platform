@@ -54,8 +54,8 @@ async function init(){
   if(p?.account_status==="active"&&["facility","employer","agency"].includes(p.role))$("sellerPanel").classList.remove("hidden");
   await loadOrders();
  }else $("myOrders").textContent="سجّل الدخول أولاً لمتابعة طلبات الشراء والبيع.";
- const {data:s}=await db.from("marketplace_settings").select("commission_rate").eq("id",true).maybeSingle();
- if(s)$("commissionHint").textContent=Number(s.commission_rate)+"%";
+ const {data:rate}=await db.rpc("get_marketplace_commission_rate");
+ if(rate!==null&&rate!==undefined)$("commissionHint").textContent=Number(rate)+"%";
  await loadListings();
 }
 async function loadListings(){
