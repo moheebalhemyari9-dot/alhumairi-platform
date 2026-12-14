@@ -2559,7 +2559,7 @@ function initAdminTheme(){
     <strong>طلب ${esc(p.status)} — ${Number(p.amount).toLocaleString("en-US")} ${esc(p.currency)}</strong>
     <p>المستخدم: ${esc(p.user_id)}<br>رقم التحويل: ${esc(p.transfer_reference||"غير محدد")}<br>التاريخ: ${new Date(p.created_at).toLocaleString("ar")}</p>
     <button type="button" class="secondary" data-proof="${esc(p.proof_object_path)}">عرض الإيصال</button>
-    ${p.status==="pending"?'<button type="button" data-approve="'+p.id+'" data-sub="'+p.subscription_id+'">اعتماد الدفع وتفعيل الاشتراك</button> <button type="button" class="danger" data-reject="'+p.id+'">رفض الطلب</button>':""}
+    ${p.status==="pending"?'<button type="button" data-approve="'+p.id+'" data-sub="'+p.subscription_id+'" data-user="'+p.user_id+'">اعتماد الدفع وتفعيل الاشتراك</button> <button type="button" class="danger" data-reject="'+p.id+'" data-sub="'+p.subscription_id+'">رفض الطلب</button>':""}
    </div>`).join("");
   paymentsBox.querySelectorAll("[data-proof]").forEach(b=>b.onclick=async()=>{
    const {data,error}=await db.storage.from("subscription-proofs").createSignedUrl(b.dataset.proof,180);
@@ -2572,13 +2572,14 @@ function initAdminTheme(){
    const start=new Date(),end=new Date(start);if(s.billing_cycle==="yearly")end.setFullYear(end.getFullYear()+1);else end.setMonth(end.getMonth()+1);
    const {error:e1}=await db.from("member_subscriptions").update({status:"active",starts_at:start.toISOString(),ends_at:end.toISOString(),approved_by:currentUser.id,approved_at:start.toISOString(),updated_at:start.toISOString()}).eq("id",sub);
    if(e1){say("تعذر تفعيل الاشتراك: "+e1.message,true);return;}
+   await db.from("member_subscriptions").update({status:"expired",updated_at:start.toISOString()}).eq("user_id",b.dataset.user).eq("status","active").neq("id",sub);
    const {error:e2}=await db.from("subscription_payments").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:start.toISOString()}).eq("id",b.dataset.approve);
    if(e2)say("فُعّل الاشتراك لكن تعذر تحديث حالة الإيصال: "+e2.message,true);else say("تم اعتماد الدفع وتفعيل الاشتراك.");await loadSubscriptionAdmin();
   });
   paymentsBox.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
    const note=prompt("سبب الرفض (اختياري):")||null;
    const {error:e}=await db.from("subscription_payments").update({status:"rejected",admin_note:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",b.dataset.reject);
-   if(e)say("تعذر رفض الطلب: "+e.message,true);else{await db.from("member_subscriptions").update({status:"rejected",updated_at:new Date().toISOString()}).eq("id",b.closest(".card").querySelector("[data-approve]")?.dataset.sub||"00000000-0000-0000-0000-000000000000");say("تم رفض طلب الدفع.");await loadSubscriptionAdmin();}
+   if(e)say("تعذر رفض الطلب: "+e.message,true);else{await db.from("member_subscriptions").update({status:"rejected",updated_at:new Date().toISOString()}).eq("id",b.dataset.sub);say("تم رفض طلب الدفع.");await loadSubscriptionAdmin();}
   });
  }
  $("refreshSubscriptionAdmin")?.addEventListener("click",loadSubscriptionAdmin);
