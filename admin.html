@@ -988,6 +988,41 @@ body[data-theme="dark"] #adminPanel .admin-quick-nav a{background:#203550!import
 body[data-theme="light"] #adminPanel .admin-quick-nav a{background:#edf3fa!important;color:#214b78!important;border-color:#d1ddeb!important}
 body[data-theme] #adminPanel :disabled{opacity:.62;cursor:not-allowed}
 </style>
+
+<style id="admin-mobile-layout-final">
+/* تحسين تخطيط لوحة الإدارة على الهواتف الصغيرة دون تغيير ألوان الوضعين */
+@media (max-width:700px){
+ body.admin-route #adminPanel{min-width:0;width:100%}
+ body.admin-route #adminPanel>.card,
+ body.admin-route #adminPanel>.grid,
+ body.admin-route #adminPanel>.section-title{min-width:0;max-width:100%}
+ body.admin-route #adminPanel .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ body.admin-route #adminPanel .row{align-items:stretch;gap:9px}
+ body.admin-route #adminPanel .row>div{flex:1 1 100%;min-width:0}
+ body.admin-route #adminPanel .row>button,
+ body.admin-route #adminPanel button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ body.admin-route #adminPanel .section-title{align-items:flex-start;flex-wrap:wrap}
+ body.admin-route #adminPanel .section-title>h2,
+ body.admin-route #adminPanel .section-title>h3{min-width:0;overflow-wrap:anywhere}
+ body.admin-route #adminPanel .section-title>.row{flex:1 1 100%;justify-content:flex-start}
+ body.admin-route #adminPanel [style*="overflow-x:auto"]{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ body.admin-route #adminPanel table{width:max-content;min-width:700px;max-width:none}
+ body.admin-route #adminPanel input,
+ body.admin-route #adminPanel select,
+ body.admin-route #adminPanel textarea{max-width:100%;min-width:0}
+ body.admin-route #adminPanel .admin-quick-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px!important}
+ body.admin-route #adminPanel .admin-quick-nav a{min-width:0;min-height:48px;padding:8px 5px!important;font-size:12px!important;line-height:1.5;overflow-wrap:anywhere}
+ body.admin-route #adminPanel .card{padding:14px!important}
+ body.admin-route #adminPanel .muted{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ body.admin-route #adminPanel .admin-quick-nav{grid-template-columns:minmax(0,1fr)}
+ body.admin-route #adminPanel .admin-quick-nav a{min-height:42px}
+ body.admin-route #adminPanel .section-title h2{font-size:18px}
+ body.admin-route #adminPanel button{padding:9px 11px;font-size:14px}
+}
+</style>
+
 </head>
 <body class="admin-route">
 <header><div class="top">
