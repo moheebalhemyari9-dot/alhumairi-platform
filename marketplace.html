@@ -136,14 +136,20 @@ async function loadMyListings(){
 async function loadOrders(){
  if(!user){$("myOrders").textContent="سجّل الدخول أولاً لمتابعة طلبات الشراء والبيع.";return;}
  $("myOrders").textContent="جارٍ تحديث الطلبات…";
- const {data,error}=await db.from("marketplace_orders").select("id,listing_id,buyer_user_id,seller_user_id,agreed_price,currency,status,admin_note,created_at,marketplace_listings(title)").or("buyer_user_id.eq."+user.id+",seller_user_id.eq."+user.id).order("created_at",{ascending:false}).limit(50);
+ const fields="id,listing_id,agreed_price,currency,status,admin_note,created_at,marketplace_listings(title)";
+ const [buyerResult,sellerResult]=await Promise.all([
+  db.from("marketplace_orders").select(fields).eq("buyer_user_id",user.id).order("created_at",{ascending:false}).limit(50),
+  db.from("marketplace_orders").select(fields).eq("seller_user_id",user.id).order("created_at",{ascending:false}).limit(50)
+ ]);
+ const error=buyerResult.error||sellerResult.error;
  if(error){$("myOrders").textContent="تعذر تحميل الطلبات: "+esc(error.message);return;}
+ const data=[...(buyerResult.data||[]).map(o=>({...o,__asBuyer:true})),...(sellerResult.data||[]).map(o=>({...o,__asBuyer:false}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,50);
  const labels={requested:"وصل الطلب للإدارة",in_review:"الإدارة تراجع الطلب وتنسق",approved:"وافقت الإدارة على الطلب",completed:"اكتمل البيع",cancelled:"تم إلغاء الطلب",rejected:"لم تتم الموافقة على الطلب"};
  const steps=["requested","in_review","approved","completed"];
  $("myOrders").innerHTML=(data||[]).map(o=>{
   const idx=steps.indexOf(o.status),done=o.status==="completed";
   const progress=steps.map((s,i)=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:5px 8px;border-radius:8px;background:'+(i<=idx?'var(--gold,#c9a44c)':'rgba(128,128,128,.15)')+';color:'+(i<=idx?'#171717':'inherit')+';font-size:12px">'+(i===0?'استلام':i===1?'مراجعة':i===2?'موافقة':'إتمام')+'</span>').join("");
-  return '<article class="order" style="margin:10px 0;padding:14px"><strong>'+esc(o.marketplace_listings?.title||"منتج طبي")+'</strong><div style="margin:7px 0">'+money(o.agreed_price,o.currency)+' — <b>'+esc(labels[o.status]||o.status)+'</b></div><small class="muted">'+(o.buyer_user_id===user.id?"أنت مقدم طلب الشراء":"طلب وارد على إعلانك")+' · '+new Date(o.created_at).toLocaleString("ar")+'</small>'+(idx>=0?'<div style="margin-top:10px">'+progress+'</div>':"")+(o.admin_note?'<p class="notice" style="margin-top:10px">تحديث من الإدارة: '+esc(o.admin_note)+'</p>':"")+'<p class="muted" style="margin-top:8px">التواصل والتسليم يتمان عبر إدارة منصة الحميري فقط.</p></article>';
+  return '<article class="order" style="margin:10px 0;padding:14px"><strong>'+esc(o.marketplace_listings?.title||"منتج طبي")+'</strong><div style="margin:7px 0">'+money(o.agreed_price,o.currency)+' — <b>'+esc(labels[o.status]||o.status)+'</b></div><small class="muted">'+(o.__asBuyer?"أنت مقدم طلب الشراء":"طلب وارد على إعلانك")+' · '+new Date(o.created_at).toLocaleString("ar")+'</small>'+(idx>=0?'<div style="margin-top:10px">'+progress+'</div>':"")+(o.admin_note?'<p class="notice" style="margin-top:10px">تحديث من الإدارة: '+esc(o.admin_note)+'</p>':"")+'<p class="muted" style="margin-top:8px">التواصل والتسليم يتمان عبر إدارة منصة الحميري فقط.</p></article>';
  }).join("")||"لا توجد طلبات حتى الآن.";
 }
 $("reloadOrders").onclick=loadOrders;
