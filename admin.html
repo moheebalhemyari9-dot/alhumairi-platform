@@ -2571,6 +2571,8 @@ function initAdminTheme(){
  }
  $("saveMarketplaceCommission")?.addEventListener("click",async()=>{
   const v=Number($("marketplaceCommissionRate").value);
+  const notice=$("marketplaceAdminNotice");
+  const say=(m,bad=false)=>{notice.textContent=m;notice.className="notice "+(bad?"error":"success");notice.classList.remove("hidden");};
   if(!Number.isFinite(v)||v<0||v>50){say("أدخل نسبة بين 0 و50%.",true);return;}
   const {error}=await db.from("marketplace_settings").update({commission_rate:v,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",true);
   if(error)say("تعذر حفظ العمولة: "+error.message,true);else say("تم حفظ نسبة العمولة. ستطبق على طلبات الشراء الجديدة فقط.");
