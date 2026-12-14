@@ -781,7 +781,21 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  <div id="jobsList" class="job-grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>التقديم والتواصل يتمان عبر الإدارة المركزية لمنصة الحميري، ولا تظهر بيانات المنشآت أو مسؤوليها.</span></div>
  <div id="jobDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle"><div class="job-modal-panel"><button type="button" class="secondary job-modal-close" id="closeJobDetails">إغلاق ✕</button><div id="jobDetailsContent"></div></div></div>
-</section>\n
+</section>
+
+<section id="auctionSection" class="jobs-showcase" aria-labelledby="auctionTitle" style="margin-top:34px">
+ <div class="jobs-showcase-top">
+  <div class="jobs-showcase-copy">
+   <span class="jobs-showcase-eyebrow"><span class="jobs-live-dot"></span> سوق المعدات والأجهزة الطبية</span>
+   <h2 id="auctionTitle">المزاد الطبي</h2>
+   <p>تصفح أحدث الأجهزة والمستلزمات الطبية المعروضة، واطلب الشراء لتتولى إدارة الحميري التنسيق مع البائع.</p>
+  </div>
+  <a href="/marketplace.html" class="jobs-all-specialties" style="text-decoration:none"><span>دخول المزاد</span><span aria-hidden="true">←</span></a>
+ </div>
+ <div id="homeAuctionItems" class="job-grid"><div class="card muted">جارٍ تحميل أحدث المعروضات…</div></div>
+ <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>جميع الإعلانات تخضع لموافقة الإدارة. لا تظهر بيانات البائعين، وطلبات الشراء تمر عبر إدارة الحميري.</span></div>
+</section>
+
 <section class="home-services" aria-labelledby="servicesTitle">
  <div class="home-section-heading"><span class="section-eyebrow">خدمات المنصة</span><h2 id="servicesTitle">حلول توظيف متكاملة تحت إدارة واحدة</h2><p>مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.</p></div>
  <div class="services-grid">
@@ -1991,7 +2005,22 @@ async function adminInbox(){
   bootDiagnostic.textContent="تعذر إكمال العملية: "+(reason?.message||String(reason||"خطأ غير معروف"));
   bootDiagnostic.classList.remove("hidden");
  });
- updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
+ async function loadHomeAuction(){
+  const box=$("homeAuctionItems");if(!box)return;
+  try{
+   const {data,error}=await db.from("marketplace_listings").select("id,title,category,item_condition,price,currency,city,country,image_paths,created_at").eq("status","published").order("created_at",{ascending:false}).limit(4);
+   if(error)throw error;
+   if(!data?.length){box.innerHTML='<div class="card muted">لا توجد منتجات منشورة في المزاد حالياً. تابع القسم للاطلاع على الإعلانات الجديدة.</div>';return;}
+   const labels={medical_devices:"أجهزة طبية",clinic_equipment:"تجهيزات منشآت",lab_equipment:"معدات مختبرات",dental:"معدات أسنان",consumables:"مستهلكات طبية",furniture:"أثاث طبي",maintenance:"صيانة وقطع غيار",other:"منتجات طبية"};
+   box.innerHTML=data.map(item=>{
+    const path=Array.isArray(item.image_paths)?item.image_paths[0]:null;
+    const imageUrl=path?db.storage.from("marketplace-images").getPublicUrl(path).data.publicUrl:"";
+    const image=imageUrl?'<img src="'+esc(imageUrl)+'" alt="'+esc(item.title)+'" loading="lazy" style="width:100%;height:170px;object-fit:cover;border-radius:12px 12px 0 0">':'<div style="height:170px;display:grid;place-items:center;background:linear-gradient(135deg,#102c5b,#174a91);color:#d7ad54;font-size:42px">⚕</div>';
+    return '<article class="card" style="padding:0;overflow:hidden">'+image+'<div style="padding:16px"><small class="muted">'+esc(labels[item.category]||"منتج طبي")+' · '+esc(item.item_condition==="used"?"مستعمل":"جديد")+'</small><h3 style="margin:8px 0">'+esc(item.title)+'</h3><p style="margin:6px 0;font-weight:700;color:var(--gold)">'+Number(item.price).toLocaleString("en-US")+' '+(item.currency==="YER"?"ريال":"USD")+'</p><small class="muted">'+esc([item.city,item.country].filter(Boolean).join("، "))+'</small><a href="/marketplace.html" class="jobs-all-specialties" style="display:inline-flex;margin-top:12px;text-decoration:none">عرض التفاصيل وطلب الشراء ←</a></div></article>';
+   }).join("");
+  }catch(error){console.error("loadHomeAuction:",error);box.innerHTML='<div class="card muted">تعذر تحميل منتجات المزاد حالياً. يمكنك الدخول إلى صفحة المزاد للاطلاع عليها.</div>';}
+ }
+ updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();loadHomeAuction().catch(error=>console.error("loadHomeAuction:",error));
  loadJobs().catch(error=>console.error("loadJobs:",error));
  loadPublicCandidates().catch(error=>console.error("loadPublicCandidates:",error));
 })();
