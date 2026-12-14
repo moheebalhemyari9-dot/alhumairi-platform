@@ -2577,6 +2577,7 @@ function initAdminTheme(){
   const {error}=await db.from("marketplace_settings").update({commission_rate:v,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",true);
   if(error)say("تعذر حفظ العمولة: "+error.message,true);else say("تم حفظ نسبة العمولة. ستطبق على طلبات الشراء الجديدة فقط.");
  });
+ document.querySelector('a[href="#adminMarketplaceCard"]')?.addEventListener("click",()=>loadMarketplaceAdmin());
  $("refreshMarketplaceAdmin")?.addEventListener("click",loadMarketplaceAdmin);
  $("adminMarketplaceCard")?.addEventListener("focusin",()=>{if(!$("marketplaceListingsAdmin").dataset.loaded){$("marketplaceListingsAdmin").dataset.loaded="1";loadMarketplaceAdmin();}});
 
