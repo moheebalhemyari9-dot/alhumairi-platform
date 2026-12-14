@@ -1046,7 +1046,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  </div>
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><div class="row" style="flex:0 0 auto;align-items:center;justify-content:flex-start"><button type="button" class="admin-theme-toggle" id="adminPanelThemeToggle" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">الوضع الليلي</span></button><span class="status">مدير نشط</span></div></div>
  <nav class="admin-quick-nav" aria-label="التنقل السريع في لوحة الإدارة">
-  <a href="#adminSubscriptionCard">الاشتراكات والباقات</a><a href="#adminAuditCard">سجل التدقيق</a><a href="#adminTickerCard">الشريط والإعلانات</a><a href="#adminCreateSection">إضافة وظيفة / جهة</a><a href="#adminStatsCard">الإحصائيات</a><a href="#adminJobsCard">إدارة الوظائف</a><a href="#adminApplicationsSection">الطلبات والحسابات</a><a href="#adminAddCandidateCard">إضافة كادر</a><a href="#adminCandidateEditorCard">تحرير الكادر</a><a href="#adminContactsCard">بيانات التواصل</a><a href="#adminRatingsCard">التقييم المهني</a><a href="#adminPartnersCard">حسابات الشركاء</a><a href="#adminReviewsCard">تقييمات المنصة</a><a href="#adminMatchingCard">المطابقة</a><a href="#adminReferralsCard">الترشيحات</a>
+  <a href="#adminMarketplaceCard">السوق الطبي والعمولات</a><a href="#adminSubscriptionCard">الاشتراكات والباقات</a><a href="#adminAuditCard">سجل التدقيق</a><a href="#adminTickerCard">الشريط والإعلانات</a><a href="#adminCreateSection">إضافة وظيفة / جهة</a><a href="#adminStatsCard">الإحصائيات</a><a href="#adminJobsCard">إدارة الوظائف</a><a href="#adminApplicationsSection">الطلبات والحسابات</a><a href="#adminAddCandidateCard">إضافة كادر</a><a href="#adminCandidateEditorCard">تحرير الكادر</a><a href="#adminContactsCard">بيانات التواصل</a><a href="#adminRatingsCard">التقييم المهني</a><a href="#adminPartnersCard">حسابات الشركاء</a><a href="#adminReviewsCard">تقييمات المنصة</a><a href="#adminMatchingCard">المطابقة</a><a href="#adminReferralsCard">الترشيحات</a>
  </nav>
  <div class="card" id="adminAuditCard" style="margin:16px 0;border:1px solid #d8b15c">
   <div class="section-title"><h3>سجل تدقيق عمليات الإدارة</h3><button class="secondary" id="refreshAdminAudit">تحديث السجل</button></div>
@@ -1193,6 +1193,19 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
 </section>
 <section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع الإدارة</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><p dir="ltr">772689391 — 736313495</p><p class="muted">لا تتواصل الجهات والمرشحون مباشرة عبر هذه الواجهة؛ تتم متابعة الطلبات من خلال الإدارة المركزية.</p></section>
 
+
+<section class="card" id="adminMarketplaceCard" style="margin:18px 0;border:1px solid #d8b15c">
+ <div class="section-title"><h3>إدارة السوق الطبي والعمولات</h3><button type="button" class="secondary" id="refreshMarketplaceAdmin">تحديث السوق</button></div>
+ <p class="muted">العمولة الافتراضية 10% من قيمة البيع المكتمل فقط. يمكنك تعديلها. تحفظ نسبة العمولة وقت إرسال طلب الشراء حتى لا تتغير الطلبات السابقة.</p>
+ <div id="marketplaceAdminNotice" class="notice hidden" aria-live="polite"></div>
+ <div class="card" style="padding:14px;margin:12px 0">
+  <h4>نسبة عمولة المنصة</h4><label>العمولة (%) <input id="marketplaceCommissionRate" type="number" min="0" max="50" step="0.5" style="max-width:180px"></label>
+  <button type="button" id="saveMarketplaceCommission">حفظ نسبة العمولة</button>
+  <p class="muted">النسبة من 0 إلى 50%. لا تُحتسب عمولة على الإعلان أو الطلب غير المكتمل.</p>
+ </div>
+ <h4>إعلانات المنتجات للمراجعة</h4><div id="marketplaceListingsAdmin">جارٍ التحميل…</div>
+ <h4 style="margin-top:20px">طلبات الشراء وحساب العمولات</h4><div id="marketplaceOrdersAdmin">جارٍ التحميل…</div>
+</section>
 <section class="card" id="adminSubscriptionCard" style="margin:18px 0;border:1px solid #d8b15c">
  <div class="section-title"><h3>إدارة الاشتراكات والباقات</h3><button type="button" class="secondary" id="refreshSubscriptionAdmin">تحديث الاشتراكات</button></div>
  <p class="muted">العملة: ريال يمني ودولار. الدفع يدوي فقط. لا توجد فترة تجريبية. لا تُفعّل أي باقة مدفوعة قبل تحديد أسعارها ومراجعة إيصال الدفع.</p>
@@ -2523,6 +2536,47 @@ function initAdminTheme(){
  }));
 }
 
+
+
+ async function loadMarketplaceAdmin(){
+  const notice=$("marketplaceAdminNotice"),listBox=$("marketplaceListingsAdmin"),ordersBox=$("marketplaceOrdersAdmin");
+  const say=(m,bad=false)=>{notice.textContent=m;notice.className="notice "+(bad?"error":"success");notice.classList.remove("hidden");};
+  const {data:settings,error:se}=await db.from("marketplace_settings").select("commission_rate").eq("id",true).maybeSingle();
+  if(se){say("تعذر تحميل نسبة العمولة: "+se.message,true);}else $("marketplaceCommissionRate").value=settings?.commission_rate??10;
+  const {data:listings,error:le}=await db.from("marketplace_listings").select("id,title,category,item_condition,price,currency,status,created_at,seller_user_id,profiles:seller_user_id(full_name)").order("created_at",{ascending:false}).limit(100);
+  if(le){listBox.textContent="تعذر تحميل الإعلانات: "+le.message;}else{
+   listBox.innerHTML=(listings||[]).map(x=>'<div class="card" style="padding:13px;margin:9px 0"><strong>'+esc(x.title)+'</strong><p>البائع: '+esc(x.profiles?.full_name||"عضو بالمنصة")+' — '+Number(x.price).toLocaleString("en-US")+' '+esc(x.currency)+'<br>الحالة: '+esc(x.status)+' — '+new Date(x.created_at).toLocaleDateString("ar")+'</p>'+(x.status==="pending"?'<button type="button" data-listing-approve="'+x.id+'">اعتماد ونشر</button> <button type="button" class="danger" data-listing-reject="'+x.id+'">رفض</button>':x.status==="published"?'<button type="button" class="secondary" data-listing-pause="'+x.id+'">إيقاف الإعلان</button>':"")+'</div>').join("")||"لا توجد إعلانات.";
+   listBox.querySelectorAll("[data-listing-approve]").forEach(b=>b.onclick=()=>setListingStatus(b.dataset.listingApprove,"published"));
+   listBox.querySelectorAll("[data-listing-reject]").forEach(b=>b.onclick=()=>setListingStatus(b.dataset.listingReject,"rejected"));
+   listBox.querySelectorAll("[data-listing-pause]").forEach(b=>b.onclick=()=>setListingStatus(b.dataset.listingPause,"paused"));
+  }
+  const {data:orders,error:oe}=await db.from("marketplace_orders").select("id,agreed_price,currency,commission_rate,platform_commission,seller_net,status,created_at,marketplace_listings(title)").order("created_at",{ascending:false}).limit(100);
+  if(oe){ordersBox.textContent="تعذر تحميل الطلبات: "+oe.message;}else{
+   const total=(orders||[]).filter(o=>o.status==="completed").reduce((s,o)=>s+Number(o.platform_commission),0);
+   ordersBox.innerHTML='<div class="notice">إجمالي عمولات المبيعات المكتملة المعروضة: '+total.toLocaleString("en-US")+' (كل عملة تُحسب منفصلة في تفاصيل الطلبات).</div>'+
+   (orders||[]).map(o=>'<div class="card" style="padding:13px;margin:9px 0"><strong>'+esc(o.marketplace_listings?.title||"منتج")+'</strong><p>قيمة البيع: '+Number(o.agreed_price).toLocaleString("en-US")+' '+esc(o.currency)+'<br>عمولة الحميري ('+Number(o.commission_rate)+'%): '+Number(o.platform_commission).toLocaleString("en-US")+' '+esc(o.currency)+'<br>صافي البائع: '+Number(o.seller_net).toLocaleString("en-US")+' '+esc(o.currency)+'<br>الحالة: '+esc(o.status)+'</p>'+(["requested","in_review","approved"].includes(o.status)?'<button type="button" class="secondary" data-order-review="'+o.id+'" data-decision="in_review">قيد التنسيق</button> <button type="button" data-order-review="'+o.id+'" data-decision="approved">اعتماد الطلب</button> <button type="button" data-order-review="'+o.id+'" data-decision="completed">تأكيد اكتمال البيع</button> <button type="button" class="danger" data-order-review="'+o.id+'" data-decision="rejected">رفض</button>':"")+'</div>').join("")||"لا توجد طلبات شراء.";
+   ordersBox.querySelectorAll("[data-order-review]").forEach(b=>b.onclick=async()=>{
+    const decision=b.dataset.decision;
+    if(decision==="completed"&&!confirm("هل تأكدت من اكتمال البيع واستحقاق عمولة المنصة؟"))return;
+    const note=decision==="rejected"?(prompt("سبب الرفض (اختياري):")||null):null;
+    const {error}=await db.rpc("admin_review_marketplace_order",{p_order_id:b.dataset.orderReview,p_decision:decision,p_admin_note:note});
+    if(error)say("تعذر تحديث الطلب: "+error.message,true);else{say("تم تحديث حالة الطلب.");await loadMarketplaceAdmin();}
+   });
+  }
+ }
+ async function setListingStatus(id,status){
+  const note=status==="rejected"?(prompt("سبب الرفض (اختياري):")||null):null;
+  const {error}=await db.from("marketplace_listings").update({status,admin_note:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);
+  if(error){$("marketplaceAdminNotice").textContent="تعذر تحديث الإعلان: "+error.message;$("marketplaceAdminNotice").className="notice error";}else await loadMarketplaceAdmin();
+ }
+ $("saveMarketplaceCommission")?.addEventListener("click",async()=>{
+  const v=Number($("marketplaceCommissionRate").value);
+  if(!Number.isFinite(v)||v<0||v>50){say("أدخل نسبة بين 0 و50%.",true);return;}
+  const {error}=await db.from("marketplace_settings").update({commission_rate:v,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",true);
+  if(error)say("تعذر حفظ العمولة: "+error.message,true);else say("تم حفظ نسبة العمولة. ستطبق على طلبات الشراء الجديدة فقط.");
+ });
+ $("refreshMarketplaceAdmin")?.addEventListener("click",loadMarketplaceAdmin);
+ $("adminMarketplaceCard")?.addEventListener("focusin",()=>{if(!$("marketplaceListingsAdmin").dataset.loaded){$("marketplaceListingsAdmin").dataset.loaded="1";loadMarketplaceAdmin();}});
 
  async function loadSubscriptionAdmin(){
   const notice=$("subscriptionAdminNotice"),plansBox=$("subscriptionPlansAdmin"),paymentsBox=$("subscriptionPaymentsAdmin");
