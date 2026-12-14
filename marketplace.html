@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>السوق الطبي | منصة الحميري</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#142a48;--muted:#60718a;--gold:#b88b35;--line:#dce3ed;--blue:#12345a;--soft:#edf3fa}
+body.dark{--bg:#080f1c;--panel:#111e31;--ink:#f4e4b9;--muted:#c1cada;--gold:#e0bd70;--line:#33445d;--blue:#1a3558;--soft:#192a42}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.8}
+header{background:linear-gradient(120deg,#0b1c33,#173c65);color:#f6e6bb;padding:18px 4%;border-bottom:3px solid #c49a4b}
+.top{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-weight:900;font-size:20px}.brand small{display:block;font-size:12px;font-weight:600;color:#d8c18b}
+button,a.btn{border:1px solid var(--gold);border-radius:10px;padding:10px 15px;background:linear-gradient(135deg,#f3dfa9,#c79b48);color:#142a48;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary,a.secondary{background:var(--soft);color:var(--ink);border-color:var(--line)}button:disabled{opacity:.55;cursor:wait}
+.wrap{max-width:1200px;margin:26px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#102b4c,#1d4773);color:#fff1c9;border-radius:20px;padding:25px;margin-bottom:22px;border:1px solid #c49a4b}.hero h1{margin:0 0 5px;font-size:clamp(24px,4vw,36px)}.hero p{margin:0;color:#e0e8f2}
+.toolbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 7px 24px #12243a0b}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar select,.toolbar input,.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}.toolbar select{width:auto;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}.item img{width:100%;height:180px;object-fit:cover;background:var(--soft)}.item-body{padding:14px}.item h3{margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.price{font-weight:900;color:var(--gold);font-size:20px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-weight:800}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.notice{padding:10px;border-radius:9px;background:var(--soft);margin:10px 0}.hidden{display:none!important}.order{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.tag{display:inline-block;padding:2px 9px;border-radius:30px;background:var(--soft);font-size:12px}
+footer{text-align:center;padding:28px;color:var(--muted)}@media(max-width:600px){.toolbar>*{width:100%}.toolbar select{width:100%}}
+</style></head>
+<body>
+<header><div class="top"><div class="brand">السوق الطبي — منصة الحميري<small>أجهزة ومستلزمات طبية جديدة ومستعملة</small></div><div><a class="btn secondary" href="/">الرئيسية</a> <button id="theme">☾ الوضع الليلي</button></div></div></header>
+<div class="wrap">
+<section class="hero"><h1>السوق الطبي</h1><p>اعرض جهازك أو مستلزماتك الطبية، وابحث عن احتياجات منشأتك. جميع طلبات الشراء تمر عبر إدارة الحميري لحماية الطرفين.</p></section>
+<div class="toolbar"><input id="search" placeholder="ابحث عن جهاز أو مستلزم طبي…" style="flex:1;min-width:190px"><select id="category"><option value="">كل التصنيفات</option><option value="medical_devices">الأجهزة الطبية</option><option value="clinic_equipment">تجهيزات المراكز والمستشفيات</option><option value="lab_equipment">أجهزة المختبرات</option><option value="dental">أدوات ومعدات الأسنان</option><option value="consumables">المستهلكات الطبية</option><option value="furniture">الأثاث الطبي</option><option value="maintenance">الصيانة وقطع الغيار</option><option value="other">أخرى</option></select><button id="reload" class="secondary">تحديث المعروض</button></div>
+<section id="sellerPanel" class="panel hidden"><h2>إضافة إعلان جديد</h2><p class="muted">الإعلان لا يظهر للناس إلا بعد مراجعته واعتماده من الإدارة. لا تضع رقم هاتفك أو بيانات اتصال شخصية في الوصف.</p>
+<div class="formgrid">
+<div class="field"><label>اسم المنتج أو الجهاز</label><input id="title" maxlength="160" placeholder="مثال: جهاز أشعة رقمي"></div>
+<div class="field"><label>التصنيف</label><select id="newCategory"><option value="medical_devices">الأجهزة الطبية</option><option value="clinic_equipment">تجهيزات المراكز والمستشفيات</option><option value="lab_equipment">أجهزة المختبرات</option><option value="dental">أدوات ومعدات الأسنان</option><option value="consumables">المستهلكات الطبية</option><option value="furniture">الأثاث الطبي</option><option value="maintenance">الصيانة وقطع الغيار</option><option value="other">أخرى</option></select></div>
+<div class="field"><label>الحالة</label><select id="condition"><option value="new">جديد</option><option value="used">مستعمل</option><option value="refurbished">مجدد</option></select></div>
+<div class="field"><label>السعر</label><input id="price" type="number" min="1" step="0.01"></div>
+<div class="field"><label>العملة</label><select id="currency"><option value="YER">ريال يمني</option><option value="USD">دولار أمريكي</option></select></div>
+<div class="field"><label>المحافظة / المدينة</label><input id="city" maxlength="80"></div>
+<div class="field"><label>الدولة</label><input id="country" maxlength="80" value="اليمن"></div>
+<div class="field"><label>صور المنتج (حتى 4 صور)</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+</div><div class="field"><label>الوصف والتفاصيل</label><textarea id="description" rows="4" maxlength="5000" placeholder="الحالة، المواصفات، الملحقات، الضمان إن وجد…"></textarea></div>
+<div class="notice">عمولة منصة الحميري الافتراضية <strong id="commissionHint">10%</strong> من قيمة البيع المكتمل، ويمكن للإدارة تعديلها. تُحتسب العمولة عند إتمام البيع فقط.</div>
+<button id="submitListing">إرسال الإعلان للمراجعة</button><span id="sellerNotice" class="muted"></span>
+</section>
+<section><h2>المنتجات المعروضة</h2><div id="listings" class="grid"><p class="muted">جارٍ تحميل المنتجات…</p></div></section>
+<section class="panel"><h2>طلباتي في السوق</h2><p class="muted">تظهر هنا طلبات الشراء التي قدمتها والطلبات الواردة لإعلاناتك. التواصل وتنسيق التسليم من خلال إدارة الحميري.</p><div id="myOrders">سجّل الدخول لعرض الطلبات.</div></section>
+</div><footer>منصة الحميري — الوساطة والتنسيق عبر الإدارة المركزية فقط.</footer>
+<script>
+(()=>{
+const URL="https://ivjkcfeijykqnivyvhrp.supabase.co",KEY="sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
+const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let user=null,profile=null,all=[];
+$("theme").onclick=()=>{document.body.classList.toggle("dark");$("theme").textContent=document.body.classList.contains("dark")?"☀ الوضع النهاري":"☾ الوضع الليلي";};
+const cats={medical_devices:"الأجهزة الطبية",clinic_equipment:"تجهيزات المنشآت",lab_equipment:"أجهزة المختبرات",dental:"أدوات الأسنان",consumables:"مستهلكات طبية",furniture:"أثاث طبي",maintenance:"صيانة وقطع غيار",other:"أخرى"};
+const money=(n,c)=>Number(n).toLocaleString("en-US")+" "+(c==="YER"?"ريال":"USD");
+async function init(){
+ const {data:{user:u}}=await db.auth.getUser();user=u;
+ if(user){const {data:p}=await db.from("profiles").select("role,account_status").eq("id",user.id).maybeSingle();profile=p;
+  if(p?.account_status==="active"&&["facility","employer","agency"].includes(p.role))$("sellerPanel").classList.remove("hidden");
+  await loadOrders();
+ }else $("myOrders").textContent="سجّل الدخول أولاً لمتابعة طلبات الشراء والبيع.";
+ const {data:s}=await db.from("marketplace_settings").select("commission_rate").eq("id",true).maybeSingle();
+ if(s)$("commissionHint").textContent=Number(s.commission_rate)+"%";
+ await loadListings();
+}
+async function loadListings(){
+ $("listings").innerHTML='<p class="muted">جارٍ التحميل…</p>';
+ let q=db.from("marketplace_listings").select("id,title,category,item_condition,description,price,currency,country,city,image_paths,created_at").eq("status","published").order("created_at",{ascending:false}).limit(100);
+ if($("category").value)q=q.eq("category",$("category").value);
+ const {data,error}=await q;if(error){$("listings").textContent="تعذر تحميل المنتجات حالياً.";return;}
+ all=data||[];render();
+}
+function render(){
+ const term=$("search").value.trim().toLowerCase();
+ const rows=all.filter(x=>(x.title+" "+x.description+" "+(x.city||"")).toLowerCase().includes(term));
+ $("listings").innerHTML=rows.map(x=>{
+  const path=x.image_paths?.[0],img=path?db.storage.from("marketplace-images").getPublicUrl(path).data.publicUrl:"";
+  return '<article class="item">'+(img?'<img src="'+esc(img)+'" alt="'+esc(x.title)+'">':'<div style="height:120px;display:grid;place-items:center;background:var(--soft);font-size:42px">⚕</div>')+
+  '<div class="item-body"><span class="tag">'+esc(cats[x.category]||x.category)+'</span> <span class="tag">'+esc({new:"جديد",used:"مستعمل",refurbished:"مجدد"}[x.item_condition]||"")+'</span><h3>'+esc(x.title)+'</h3><div class="price">'+money(x.price,x.currency)+'</div><p class="muted">'+esc([x.city,x.country].filter(Boolean).join("، "))+'</p><p>'+esc(x.description.slice(0,160))+'</p><button data-buy="'+x.id+'">طلب شراء عبر الإدارة</button></div></article>';
+ }).join("")||'<p class="muted">لا توجد منتجات مطابقة حالياً.</p>';
+ $("listings").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>requestBuy(b.dataset.buy));
+}
+async function requestBuy(id){
+ if(!user){alert("يرجى تسجيل الدخول أولاً لإرسال طلب الشراء.");return;}
+ if(!confirm("سيتم إرسال طلبك إلى إدارة الحميري للتنسيق مع البائع. هل تريد المتابعة؟"))return;
+ const {data,error}=await db.rpc("request_marketplace_purchase",{p_listing_id:id});
+ if(error){alert(error.message);return;}
+ alert("تم إرسال طلب الشراء بنجاح. ستتابع الإدارة معك.");await loadOrders();
+}
+$("submitListing").onclick=async()=>{
+ const note=$("sellerNotice"),btn=$("submitListing"),files=[...$("photos").files];
+ if(!user||!profile||profile.account_status!=="active"||!["facility","employer","agency"].includes(profile.role)){note.textContent="يلزم حساب منشأة أو مكتب توظيف معتمد.";return;}
+ if($("title").value.trim().length<4||$("description").value.trim().length<10||Number($("price").value)<=0){note.textContent="أكمل اسم المنتج والوصف والسعر بشكل صحيح.";return;}
+ if(files.length>4||files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024)){note.textContent="الحد 4 صور، JPG أو PNG أو WEBP، وحجم 5 ميجابايت للصورة.";return;}
+ btn.disabled=true;note.textContent="جارٍ إرسال الإعلان…";
+ try{
+  const paths=[];
+  for(const f of files){const path=user.id+"/"+crypto.randomUUID()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");const {error}=await db.storage.from("marketplace-images").upload(path,f,{contentType:f.type});if(error)throw error;paths.push(path);}
+  const payload={seller_user_id:user.id,title:$("title").value.trim(),category:$("newCategory").value,item_condition:$("condition").value,description:$("description").value.trim(),price:Number($("price").value),currency:$("currency").value,country:$("country").value.trim(),city:$("city").value.trim(),image_paths:paths};
+  const {error}=await db.from("marketplace_listings").insert(payload);if(error)throw error;
+  note.textContent="تم استلام إعلانك، وسيظهر بعد مراجعة الإدارة.";
+  ["title","description","price","city","photos"].forEach(id=>$(id).value="");
+ }catch(e){note.textContent="تعذر إرسال الإعلان: "+(e.message||"حدث خطأ");}
+ finally{btn.disabled=false;}
+};
+async function loadOrders(){
+ if(!user)return;
+ const {data,error}=await db.from("marketplace_orders").select("id,listing_id,buyer_user_id,seller_user_id,agreed_price,currency,status,created_at,marketplace_listings(title)").or("buyer_user_id.eq."+user.id+",seller_user_id.eq."+user.id).order("created_at",{ascending:false}).limit(50);
+ if(error){$("myOrders").textContent="تعذر تحميل الطلبات.";return;}
+ $("myOrders").innerHTML=(data||[]).map(o=>'<div class="order"><strong>'+esc(o.marketplace_listings?.title||"منتج طبي")+'</strong><div>'+money(o.agreed_price,o.currency)+' — '+esc({requested:"طلب جديد",in_review:"قيد التنسيق",approved:"تمت الموافقة",completed:"اكتمل البيع",cancelled:"ملغي",rejected:"مرفوض"}[o.status]||o.status)+'</div><small class="muted">'+(o.buyer_user_id===user.id?"طلب شراء أرسلته":"طلب وارد على إعلانك")+'</small></div>').join("")||"لا توجد طلبات حتى الآن.";
+}
+$("reload").onclick=loadListings;$("category").onchange=loadListings;$("search").oninput=render;
+init().catch(()=>{$("listings").textContent="تعذر الاتصال بالسوق الطبي. حاول تحديث الصفحة.";});
+})();
+</script></body></html>
