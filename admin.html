@@ -2688,16 +2688,27 @@ function initAdminTheme(){
  }
  async function setListingStatus(id,status){
   const note=status==="rejected"?(prompt("سبب الرفض (اختياري):")||null):null;
-  const {error}=await db.from("marketplace_listings").update({status,admin_note:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);
-  if(error){$("marketplaceAdminNotice").textContent="تعذر تحديث الإعلان: "+error.message;$("marketplaceAdminNotice").className="notice error";}else await loadMarketplaceAdmin();
+  const notice=$("marketplaceAdminNotice");
+  try{
+   const {data,error}=await db.from("marketplace_listings").update({status,admin_note:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id).select("id");
+   if(error)throw error;
+   if(!data?.length)throw new Error("لم يتم تحديث الإعلان؛ تحقق من صلاحية المدير أو أن الإعلان ما زال موجوداً.");
+   notice.textContent="تم تحديث حالة الإعلان والتحقق من حفظها.";notice.className="notice success";notice.classList.remove("hidden");await loadMarketplaceAdmin();
+  }catch(error){notice.textContent="تعذر تحديث الإعلان: "+(error?.message||"خطأ غير معروف");notice.className="notice error";notice.classList.remove("hidden");}
  }
  $("saveMarketplaceCommission")?.addEventListener("click",async()=>{
   const v=Number($("marketplaceCommissionRate").value);
   const notice=$("marketplaceAdminNotice");
   const say=(m,bad=false)=>{notice.textContent=m;notice.className="notice "+(bad?"error":"success");notice.classList.remove("hidden");};
   if(!Number.isFinite(v)||v<0||v>50){say("أدخل نسبة بين 0 و50%.",true);return;}
-  const {error}=await db.from("marketplace_settings").update({commission_rate:v,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",true);
-  if(error)say("تعذر حفظ العمولة: "+error.message,true);else say("تم حفظ نسبة العمولة. ستطبق على طلبات الشراء الجديدة فقط.");
+  const button=$("saveMarketplaceCommission");button.disabled=true;
+  try{
+   const {data,error}=await db.from("marketplace_settings").update({commission_rate:v,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",true).select("id,commission_rate");
+   if(error)throw error;
+   if(!data?.length)throw new Error("لم يتم تحديث إعداد العمولة؛ تحقق من صلاحية المدير.");
+   say("تم حفظ نسبة العمولة ("+Number(data[0].commission_rate)+"%). ستطبق على طلبات الشراء الجديدة فقط.");
+  }catch(error){say("تعذر حفظ العمولة: "+(error?.message||"خطأ غير معروف"),true);}
+  finally{button.disabled=false;}
  });
  document.querySelector('a[href="#adminMarketplaceCard"]')?.addEventListener("click",()=>loadMarketplaceAdmin());
  $("refreshMarketplaceAdmin")?.addEventListener("click",loadMarketplaceAdmin);
@@ -2731,8 +2742,17 @@ function initAdminTheme(){
     else if(f==="features")fields[f]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);
     else fields[f]=el.value===""?null:Number(el.value);
    });
-   const {error}=await db.from("subscription_plans").update({...fields,updated_at:new Date().toISOString()}).eq("id",id);
-   if(error)say("تعذر حفظ الباقة: "+error.message,true);else{say("تم حفظ إعدادات الباقة.");await loadSubscriptionAdmin();}
+   const numericFields=["monthly_price_yer","yearly_price_yer","monthly_price_usd","yearly_price_usd"];
+   for(const f of numericFields){if(fields[f]!==undefined&&fields[f]!==null&&(!Number.isFinite(fields[f])||fields[f]<0)){say("تأكد من أن أسعار الباقة أرقام صحيحة غير سالبة.",true);return;}}
+   if(fields.marketplace_listing_limit!==undefined&&(!Number.isInteger(fields.marketplace_listing_limit)||fields.marketplace_listing_limit< -1)){say("حد إعلانات السوق يجب أن يكون -1 أو صفراً أو عدداً صحيحاً موجباً.",true);return;}
+   btn.disabled=true;
+   try{
+    const {data,error}=await db.from("subscription_plans").update({...fields,updated_at:new Date().toISOString()}).eq("id",id).select("id");
+    if(error)throw error;
+    if(!data?.length)throw new Error("لم يتم تحديث الباقة؛ تحقق من صلاحية المدير.");
+    say("تم حفظ إعدادات الباقة والتحقق من تحديثها.");await loadSubscriptionAdmin();
+   }catch(error){say("تعذر حفظ الباقة: "+(error?.message||"خطأ غير معروف"),true);}
+   finally{btn.disabled=false;}
   }));
   const {data:paySettings,error:settingsError}=await db.from("subscription_payment_settings").select("*").order("currency");
   const settingsBox=$("subscriptionPaymentSettingsAdmin");
@@ -2752,8 +2772,14 @@ function initAdminTheme(){
     settingsBox.querySelectorAll('[data-pay-setting="'+currency+'"]').forEach(el=>fields[el.dataset.field]=el.type==="checkbox"?el.checked:el.value.trim()||null);
     fields.updated_at=new Date().toISOString();fields.updated_by=currentUser.id;
     if(fields.is_enabled&&(!fields.beneficiary_name||!fields.account_details)){say("أدخل اسم المستفيد ورقم الحساب قبل تفعيل وسيلة الدفع.",true);return;}
-    const {error}=await db.from("subscription_payment_settings").update(fields).eq("currency",currency);
-    if(error)say("تعذر حفظ بيانات التحويل: "+error.message,true);else say("تم حفظ بيانات التحويل.");
+    b.disabled=true;
+    try{
+     const {data,error}=await db.from("subscription_payment_settings").update(fields).eq("currency",currency).select("id,currency");
+     if(error)throw error;
+     if(!data?.length)throw new Error("لم يتم حفظ وسيلة الدفع؛ تحقق من صلاحية المدير.");
+     say("تم حفظ بيانات التحويل والتحقق من تحديثها.");
+    }catch(error){say("تعذر حفظ بيانات التحويل: "+(error?.message||"خطأ غير معروف"),true);}
+    finally{b.disabled=false;}
    });
   }
   const {data:payments,error}=await db.from("subscription_payments").select("id,user_id,subscription_id,amount,currency,transfer_reference,proof_object_path,status,created_at,member_subscriptions(plan_id,billing_cycle)").order("created_at",{ascending:false}).limit(100);
