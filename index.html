@@ -998,6 +998,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
 <section id="memberSubscriptions" class="card" style="margin:24px auto;max-width:1100px;padding:22px;border:1px solid #d7ad54;display:none">
  <div class="section-title"><h2>باقات واشتراكات منصة الحميري</h2><span class="status">الريال اليمني والدولار</span></div>
  <p class="muted">اختر الباقة المناسبة. الباقة المجانية متاحة دائماً، ولا توجد فترة تجريبية. الاشتراكات المدفوعة تُفعّل بعد مراجعة الإدارة لإيصال التحويل.</p>
+ <div id="memberCurrentSubscription" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ التحقق من اشتراكك…</div>
  <div id="memberPlansList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">جارٍ تحميل الباقات…</div>
  <div id="memberPaymentForm" class="card" style="display:none;margin-top:18px;padding:16px">
   <h3>إرسال إيصال التحويل</h3><p id="memberSelectedPlan"></p><div id="memberPaymentInstructions" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ تحميل وسائل الدفع…</div>
@@ -2251,16 +2252,23 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   if(!["candidate","facility","agency","employer"].includes(role))return;
   box.style.display="block";
   const target=role==="employer"?"facility":role;
+  const statusBox=$("memberCurrentSubscription");
+  const {data:current}=await db.from("member_subscriptions").select("status,billing_cycle,amount,currency,starts_at,ends_at,subscription_plans(name_ar,tier)").eq("user_id",u.id).in("status",["active","pending"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(current){
+   const planName=current.subscription_plans?.name_ar||"اشتراك";
+   const label=current.status==="active"?"اشتراكك الحالي نشط":"طلبك قيد مراجعة الإدارة";
+   statusBox.innerHTML="<strong>"+esc(label)+"</strong><p>"+esc(planName)+(current.status==="active"&&current.ends_at?" — ينتهي في "+new Date(current.ends_at).toLocaleDateString("ar"):"")+"</p>";
+  }else{statusBox.textContent="لا يوجد اشتراك نشط حالياً. يمكنك تفعيل الباقة المجانية أو اختيار باقة مدفوعة.";}
   const {data,error}=await db.from("subscription_plans").select("*").eq("target_role",target).eq("is_active",true).order("sort_order");
   if(error){list.textContent="تعذر تحميل الباقات حالياً.";return;}
   plans=data||[];
   const {data:ps}=await db.from("subscription_payment_settings").select("currency,beneficiary_name,account_details,instructions,is_enabled").eq("is_enabled",true);
   paymentSettings=Object.fromEntries((ps||[]).map(s=>[s.currency,s]));
   list.innerHTML=plans.map(p=>`<article class="card" style="padding:17px;border:1px solid #d7ad54">
-   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p>${p.tier==="free"?'<strong>مجاناً دائماً</strong>':'<div class="muted" style="line-height:1.9">شهري: '+showPrice(p.monthly_price_yer,"YER")+' / '+showPrice(p.monthly_price_usd,"USD")+'<br>سنوي: '+showPrice(p.yearly_price_yer,"YER")+' / '+showPrice(p.yearly_price_usd,"USD")+'</div>'}<ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
+   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p>${p.tier==="free"?"":'<div class="muted" style="line-height:1.9">شهري: '+showPrice(p.monthly_price_yer,"YER")+' / '+showPrice(p.monthly_price_usd,"USD")+'<br>سنوي: '+showPrice(p.yearly_price_yer,"YER")+' / '+showPrice(p.yearly_price_usd,"USD")+'</div>'}<ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
    ${p.tier==="free"?'<strong>مجاناً دائماً</strong><button type="button" data-free-plan="'+p.id+'">تفعيل الباقة المجانية</button>':'<button type="button" data-plan="'+p.id+'">اختيار الباقة</button>'}
   </article>`).join("")||"لا توجد باقات منشورة لهذا القسم حالياً.";
-  list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ تفعيل الباقة…";const {data,error}=await db.rpc("activate_my_free_subscription");if(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+error.message;b.disabled=false;b.textContent="إعادة المحاولة";return;}$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك بنجاح.";b.textContent="الباقة المجانية مفعّلة";});
+  list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ تفعيل الباقة…";const {data,error}=await db.rpc("activate_my_free_subscription");if(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+error.message;b.disabled=false;b.textContent="إعادة المحاولة";return;}$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك بنجاح.";b.textContent="الباقة المجانية مفعّلة";$("memberCurrentSubscription").textContent="اشتراكك الحالي: الباقة المجانية — نشط.";});
   list.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selected=plans.find(p=>p.id===b.dataset.plan);$("memberSelectedPlan").textContent="الباقة المختارة: "+selected.name_ar;form.style.display="block";refreshAmount();renderPaymentInstructions();form.scrollIntoView({behavior:"smooth",block:"center"});});
  }
  $("memberPayCurrency").onchange=()=>{refreshAmount();renderPaymentInstructions();};$("memberPayCycle").onchange=refreshAmount;
