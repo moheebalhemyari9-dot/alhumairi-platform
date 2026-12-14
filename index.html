@@ -2237,14 +2237,15 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  const box=document.getElementById("memberSubscriptions"),list=document.getElementById("memberPlansList"),form=document.getElementById("memberPaymentForm");
  if(!box||!window.supabase?.createClient)return;
  const db=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
- let user=null,role=null,selected=null,plans=[];
+ let user=null,role=null,selected=null,plans=[],loading=false;
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function amount(p){const cycle=$("memberPayCycle").value,currency=$("memberPayCurrency").value;return currency==="YER"?(cycle==="yearly"?p.yearly_price_yer:p.monthly_price_yer):(cycle==="yearly"?p.yearly_price_usd:p.monthly_price_usd);}
  function refreshAmount(){if(!selected)return;const v=amount(selected);$("memberPaymentAmount").textContent=v==null?"هذه العملة أو الدورة غير مسعّرة حالياً. اختر خياراً آخر أو تواصل مع الإدارة.":"المبلغ المطلوب: "+Number(v).toLocaleString("en-US")+" "+$("memberPayCurrency").value;}
  async function boot(){
-  const {data:{user:u}}=await db.auth.getUser();if(!u)return;user=u;
-  const {data:p}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();role=p?.role;
+  if(loading)return;loading=true;
+  const {data:{user:u}}=await db.auth.getUser();if(!u){loading=false;return;}user=u;
+  const {data:p}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();role=p?.role;loading=false;
   if(!["candidate","facility","agency","employer"].includes(role))return;
   box.style.display="block";
   const target=role==="employer"?"facility":role;
@@ -2276,6 +2277,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   }catch(e){notice.textContent="تعذر إرسال الطلب: "+(e.message||"خطأ غير معروف");}
   finally{btn.disabled=false;}
  };
+ db.auth.onAuthStateChange((_event,session)=>{if(session?.user){user=session.user;boot().catch(()=>{});}else{box.style.display="none";user=null;role=null;}});
  boot().catch(()=>{});
 })();
 </script>
