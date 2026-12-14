@@ -1840,42 +1840,28 @@ async function deleteAnnouncement(id){
   }catch(e){box.textContent="تعذر تحميل دليل حسابات المنشآت والمكاتب: "+(e.message||"خطأ غير معروف");}
   finally{if(button)button.disabled=false;}
  }
- async function adminUsers(){
-  const box=$("adminUsers"),button=$("adminUsersBtn");
-  box.textContent="جارٍ تحميل حسابات المرشحين…";
-  if(button)button.disabled=true;
-  try{
-    if(!currentSession?.access_token){
-      const sessionResult=await db.auth.getSession();
-      currentSession=sessionResult.data?.session||null;
-    }
-    if(!currentSession?.access_token)throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
-    const controller=new AbortController();
-    const request=fetch(SUPABASE_URL+"/rest/v1/profiles?select=id,full_name,phone,role,account_status,created_at,professional_category,specialty,qualification,experience_years,country,city&role=eq.candidate&order=created_at.desc",{
-      method:"GET",
-      headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+currentSession.access_token,Accept:"application/json"},
-      signal:controller.signal
-    });
-    let response;
-    try{response=await withTimeout(request,12000,"انتهت مهلة تحميل حسابات المرشحين بعد 12 ثانية.");}
-    catch(error){controller.abort();throw error;}
-    const payload=await response.json().catch(()=>null);
-    if(!response.ok)throw new Error(payload?.message||payload?.details||("تعذر تحميل الحسابات (HTTP "+response.status+")."));
-    const rows=Array.isArray(payload)?payload:[];
-    box.innerHTML=rows.length?'<div class="candidate-card-grid">'+rows.map(p=>'<article class="candidate-professional-card"><span class="job-chip">بطاقة كادر</span><h3>'+esc(p.full_name||"كادر مهني")+'</h3><div class="muted">'+esc(p.professional_category||"تصنيف غير محدد")+'</div><div class="job-meta" style="margin:12px 0"><span class="job-chip">'+esc(p.specialty||"التخصص غير محدد")+'</span><span class="job-chip job-experience">خبرة: '+esc(p.experience_years??"غير محددة")+' سنة</span></div><p class="muted">المؤهل: '+esc(p.qualification||"غير محدد")+"</p><p class=\"muted\">الموقع: "+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+"</p><details><summary>عرض التفاصيل الإدارية</summary><div class=\"job-detail-block\">الاسم: "+esc(p.full_name||"—")+"<br>رقم الهاتف: "+esc(p.phone||"غير مسجل")+"<br>تاريخ التسجيل: "+date(p.created_at)+"<br>حالة الحساب: "+esc(p.account_status||"—")+"</div></details><div class=\"row\" style=\"margin-top:12px\"><button data-user=\""+p.id+"\" data-state=\""+(p.account_status==="active"?"pending":"active")+"\">"+(p.account_status==="active"?"تعليق الحساب":"تفعيل الحساب")+"</button></div></article>").join("")+"</div>":"لا توجد حسابات مرشحين مسجلة حتى الآن.";
-    box.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
-      b.disabled=true;
-      try{
-        await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:b.dataset.user,new_role:"candidate",new_status:b.dataset.state}});
-        msg("تم تحديث حالة حساب المرشح.","success");
-        await adminUsers();
-      }catch(error){msg("تعذر تحديث الحساب: "+error.message,"error");b.disabled=false;}
-    });
-  }catch(error){
-    box.textContent="تعذر تحميل حسابات المرشحين: "+(error?.message||"خطأ غير معروف");
-    console.error("adminUsers:",error);
-  }finally{if(button)button.disabled=false;}
- }
+  async function adminUsers(){
+   const box=$("adminUsers"),button=$("adminUsersBtn");
+   box.textContent="جارٍ تحميل حسابات المرشحين…";
+   if(button)button.disabled=true;
+   try{
+     // Shared admin REST helper refreshes expired sessions and applies request timeouts.
+     const {data}=await adminRest("profiles?select=id,full_name,phone,role,account_status,created_at,professional_category,specialty,qualification,experience_years,country,city&role=eq.candidate&order=created_at.desc");
+     const rows=Array.isArray(data)?data:[];
+     box.innerHTML=rows.length?'<div class="candidate-card-grid">'+rows.map(p=>'<article class="candidate-professional-card"><span class="job-chip">بطاقة كادر</span><h3>'+esc(p.full_name||"كادر مهني")+'</h3><div class="muted">'+esc(p.professional_category||"تصنيف غير محدد")+'</div><div class="job-meta" style="margin:12px 0"><span class="job-chip">'+esc(p.specialty||"التخصص غير محدد")+'</span><span class="job-chip job-experience">خبرة: '+esc(p.experience_years??"غير محددة")+' سنة</span></div><p class="muted">المؤهل: '+esc(p.qualification||"غير محدد")+"</p><p class=\"muted\">الموقع: "+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+"</p><details><summary>عرض التفاصيل الإدارية</summary><div class=\"job-detail-block\">الاسم: "+esc(p.full_name||"—")+"<br>رقم الهاتف: "+esc(p.phone||"غير مسجل")+"<br>تاريخ التسجيل: "+date(p.created_at)+"<br>حالة الحساب: "+esc(p.account_status||"—")+"</div></details><div class=\"row\" style=\"margin-top:12px\"><button data-user=\""+p.id+"\" data-state=\""+(p.account_status==="active"?"pending":"active")+"\">"+(p.account_status==="active"?"تعليق الحساب":"تفعيل الحساب")+"</button></div></article>').join("")+"</div>":"لا توجد حسابات مرشحين مسجلة حتى الآن.";
+     box.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
+       b.disabled=true;
+       try{
+         await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:b.dataset.user,new_role:"candidate",new_status:b.dataset.state}});
+         msg("تم تحديث حالة حساب المرشح.","success");
+         await adminUsers();
+       }catch(error){msg("تعذر تحديث الحساب: "+error.message,"error");b.disabled=false;}
+     });
+   }catch(error){
+     box.textContent="تعذر تحميل حسابات المرشحين: "+(error?.message||"خطأ غير معروف");
+     console.error("adminUsers:",error);
+   }finally{if(button)button.disabled=false;}
+  }
  const adminCandidateCache=new Map();
  function adminCandidateNotice(text,kind="notice"){const box=$("adminCandidateEditorMessage");box.className="notice "+kind;box.textContent=text;box.classList.remove("hidden");}
  function adminCandidateLines(value){return String(value||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean);}
