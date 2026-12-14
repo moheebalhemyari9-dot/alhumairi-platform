@@ -832,7 +832,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  <div class="grid" style="margin-bottom:12px"><button type="button" class="secondary" data-account-type="candidate">الكوادر الطبية</button><button type="button" class="secondary" data-account-type="facility">المنشآت الطبية</button><button type="button" class="secondary" data-account-type="agency">مكاتب التوظيف</button></div><p id="selectedAccountLabel" class="notice">اختر القسم المطلوب.</p><div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
-  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
+  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="12 حرفاً على الأقل، مع حرف كبير وصغير ورقم"></div>
  </div>
  <div id="signupFields" class="hidden">
   <div class="signup-intro">
@@ -1536,7 +1536,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  async function signup(){
  const email=$("email").value.trim(),password=$("password").value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً.","error");return;}
- if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");return;}
+ if(password.length<12){msg("اجعل كلمة المرور 12 حرفاً على الأقل لحماية حسابك.","error");$("password").focus();return;}\n if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){msg("استخدم في كلمة المرور حرفاً إنجليزياً كبيراً وحرفاً صغيراً ورقماً واحداً على الأقل.","error");$("password").focus();return;}\n if(/^(.)\\1+$/.test(password)||/^(123456|123456789|password|qwerty)/i.test(password)){msg("اختر كلمة مرور أقوى وتجنب الكلمات أو الأنماط الشائعة.","error");$("password").focus();return;}
  let metadata={account_type:selectedAccountType,registration_profile_version:"v1"},name="",phone="";
  if(selectedAccountType==="candidate"){const f=registrationData();name=f.full_name;phone=f.phone;if(!name||!phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}metadata={...metadata,...f};}
  else if(selectedAccountType==="facility"){name=$("facilityContact").value.trim();phone=$("facilityPhone").value.trim();if(!$("facilityName").value.trim()||!name||phone.replace(/\D/g,"").length<7){msg("أدخل اسم المنشأة والمسؤول ورقم هاتف صحيحاً.","error");return;}Object.assign(metadata,{full_name:name,phone,facility_name:$("facilityName").value.trim(),facility_type:$("facilityType").value,facility_contact:name,facility_country:$("facilityCountry").value.trim(),facility_city:$("facilityCity").value.trim(),facility_license:$("facilityLicense").value.trim(),facility_details:$("facilityDetails").value.trim()});}
