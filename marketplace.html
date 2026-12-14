@@ -23,7 +23,7 @@ footer{text-align:center;padding:28px;color:var(--muted)}@media(max-width:600px)
 <div class="wrap">
 <section class="hero"><h1>السوق الطبي</h1><p>اعرض جهازك أو مستلزماتك الطبية، وابحث عن احتياجات منشأتك. جميع طلبات الشراء تمر عبر إدارة الحميري لحماية الطرفين.</p></section>
 <div class="toolbar"><input id="search" placeholder="ابحث عن جهاز أو مستلزم طبي…" style="flex:1;min-width:190px"><select id="category"><option value="">كل التصنيفات</option><option value="medical_devices">الأجهزة الطبية</option><option value="clinic_equipment">تجهيزات المراكز والمستشفيات</option><option value="lab_equipment">أجهزة المختبرات</option><option value="dental">أدوات ومعدات الأسنان</option><option value="consumables">المستهلكات الطبية</option><option value="furniture">الأثاث الطبي</option><option value="maintenance">الصيانة وقطع الغيار</option><option value="other">أخرى</option></select><button id="reload" class="secondary">تحديث المعروض</button></div>
-<section id="sellerPanel" class="panel hidden"><h2>إضافة إعلان جديد</h2><p class="muted">الإعلان لا يظهر للناس إلا بعد مراجعته واعتماده من الإدارة. لا تضع رقم هاتفك أو بيانات اتصال شخصية في الوصف.</p>
+<section id="sellerPanel" class="panel hidden"><div id="listingQuota" class="notice" aria-live="polite">جارٍ التحقق من حد الإعلانات في باقتك…</div><h2>إضافة إعلان جديد</h2><p class="muted">الإعلان لا يظهر للناس إلا بعد مراجعته واعتماده من الإدارة. لا تضع رقم هاتفك أو بيانات اتصال شخصية في الوصف.</p>
 <div class="formgrid">
 <div class="field"><label>اسم المنتج أو الجهاز</label><input id="title" maxlength="160" placeholder="مثال: جهاز أشعة رقمي"></div>
 <div class="field"><label>التصنيف</label><select id="newCategory"><option value="medical_devices">الأجهزة الطبية</option><option value="clinic_equipment">تجهيزات المراكز والمستشفيات</option><option value="lab_equipment">أجهزة المختبرات</option><option value="dental">أدوات ومعدات الأسنان</option><option value="consumables">المستهلكات الطبية</option><option value="furniture">الأثاث الطبي</option><option value="maintenance">الصيانة وقطع الغيار</option><option value="other">أخرى</option></select></div>
@@ -104,6 +104,18 @@ async function loadMyListings(){
  const box=$("myListings");
  const {data,error}=await db.from("marketplace_listings").select("id,title,category,item_condition,description,price,currency,city,country,status,admin_note,created_at").eq("seller_user_id",user.id).order("created_at",{ascending:false}).limit(100);
  if(error){box.textContent="تعذر تحميل إعلاناتك: "+error.message;return;}
+ const role=profile?.role==="employer"?"facility":profile?.role;
+ const {data:activeSub}=await db.from("member_subscriptions").select("plan_id").eq("user_id",user.id).eq("status","active").or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ let plan=null;
+ if(activeSub?.plan_id){const {data}=await db.from("subscription_plans").select("name_ar,marketplace_listing_limit").eq("id",activeSub.plan_id).maybeSingle();plan=data;}
+ if(!plan){const {data}=await db.from("subscription_plans").select("name_ar,marketplace_listing_limit").eq("target_role",role).eq("tier","free").eq("is_active",true).maybeSingle();plan=data;}
+ const limit=Number.isFinite(Number(plan?.marketplace_listing_limit))?Number(plan.marketplace_listing_limit):1;
+ const used=(data||[]).filter(x=>["pending","published","paused"].includes(x.status)).length;
+ const quota=$("listingQuota");
+ quota.textContent="باقتك الحالية: "+(plan?.name_ar||"الباقة المجانية")+" — الإعلانات المستخدمة: "+used+" / "+(limit===-1?"غير محدود":limit)+". الإعلانات المرفوضة لا تُحتسب ضمن الحد.";
+ quota.className="notice "+(limit!==-1&&used>=limit?"error":"success");
+ $("submitListing").disabled=limit!==-1&&used>=limit;
+ if(limit!==-1&&used>=limit)quota.textContent+=" وصلت إلى الحد المسموح. احذف إعلاناً غير منشور أو اطلب ترقية الباقة.";
  box.innerHTML=(data||[]).map(x=>'<div class="order"><strong>'+esc(x.title)+'</strong><div>'+money(x.price,x.currency)+' — '+esc({pending:"بانتظار مراجعة الإدارة",published:"منشور",rejected:"مرفوض — يحتاج تعديل",paused:"موقوف",sold:"تم البيع"}[x.status]||x.status)+'</div>'+(x.status==="rejected"&&x.admin_note?'<p class="muted">ملاحظة الإدارة: '+esc(x.admin_note)+'</p>':'')+
  (["pending","rejected","paused"].includes(x.status)?'<button type="button" class="secondary" data-edit-listing="'+x.id+'">تعديل الإعلان</button> <button type="button" class="secondary" data-delete-listing="'+x.id+'">حذف الإعلان</button>':"")+'</div>').join("")||"لم تضف أي إعلانات بعد.";
  box.querySelectorAll("[data-edit-listing]").forEach(b=>b.onclick=async()=>{
