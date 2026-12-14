@@ -939,6 +939,40 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
 .reading-settings-open{background:linear-gradient(135deg,#f4dda0,#c79b48)!important;color:#142b4a!important;border:1px solid #e4c779!important;font-weight:900}
 .reading-settings-note{font-size:13px;opacity:.8;line-height:1.8}
 </style>
+<style id="admin-final-readable-themes">
+/* Final unified palette for the central administration: daylight and moonlight */
+body[data-theme="light"]{--admin-page:#f3f6fb;--admin-surface:#ffffff;--admin-surface-soft:#f7f9fc;--admin-text:#243449;--admin-muted:#58677b;--admin-border:#d7e0eb;--admin-heading:#173b66;--admin-input:#ffffff;--admin-input-text:#172d49;--admin-table-head:#e8eff8;--admin-table-text:#26384f;background:radial-gradient(ellipse at 90% 0%,#e8eff9 0,transparent 38%),var(--admin-page)!important;color:var(--admin-text)!important}
+body[data-theme="dark"]{--admin-page:#080f1c;--admin-surface:#121f32;--admin-surface-soft:#17283e;--admin-text:#edf2fa;--admin-muted:#c0ccdc;--admin-border:#344861;--admin-heading:#f0d58e;--admin-input:#0b1728;--admin-input-text:#f3f6fb;--admin-table-head:#1c3049;--admin-table-text:#e9eef6;background:radial-gradient(ellipse at 90% 0%,#1b3452 0,transparent 38%),var(--admin-page)!important;color:var(--admin-text)!important}
+body[data-theme] #adminPanel{color:var(--admin-text)!important}
+body[data-theme="light"] #adminPanel>.card,body[data-theme="light"] #adminPanel>.grid>.card,body[data-theme="light"] #adminPanel .card,body[data-theme="light"] #adminPanel .job{background:var(--admin-surface)!important;color:var(--admin-text)!important;border-color:var(--admin-border)!important}
+body[data-theme="dark"] #adminPanel>.card,body[data-theme="dark"] #adminPanel>.grid>.card,body[data-theme="dark"] #adminPanel .card,body[data-theme="dark"] #adminPanel .job{background:linear-gradient(155deg,#172940,#111d30)!important;background-color:var(--admin-surface)!important;color:var(--admin-text)!important;border-color:var(--admin-border)!important;box-shadow:0 10px 28px #0005!important}
+body[data-theme="light"] #adminPanel h1,body[data-theme="light"] #adminPanel h2,body[data-theme="light"] #adminPanel h3,body[data-theme="light"] #adminPanel h4,body[data-theme="light"] #adminPanel label{color:var(--admin-heading)!important}
+body[data-theme="dark"] #adminPanel h1,body[data-theme="dark"] #adminPanel h2,body[data-theme="dark"] #adminPanel h3,body[data-theme="dark"] #adminPanel h4,body[data-theme="dark"] #adminPanel label{color:var(--admin-heading)!important}
+body[data-theme="light"] #adminPanel p,body[data-theme="light"] #adminPanel li,body[data-theme="light"] #adminPanel td,body[data-theme="light"] #adminPanel th,body[data-theme="light"] #adminPanel span:not(.theme-icon),body[data-theme="light"] #adminPanel .muted,body[data-theme="light"] #adminPanel small{color:var(--admin-text)!important}
+body[data-theme="dark"] #adminPanel p,body[data-theme="dark"] #adminPanel li,body[data-theme="dark"] #adminPanel td,body[data-theme="dark"] #adminPanel th,body[data-theme="dark"] #adminPanel span:not(.theme-icon),body[data-theme="dark"] #adminPanel .muted,body[data-theme="dark"] #adminPanel small{color:var(--admin-muted)!important}
+body[data-theme="light"] #adminPanel input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),body[data-theme="light"] #adminPanel textarea,body[data-theme="light"] #adminPanel select{background:var(--admin-input)!important;color:var(--admin-input-text)!important;border:1px solid #c5d1df!important}
+body[data-theme="dark"] #adminPanel input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),body[data-theme="dark"] #adminPanel textarea,body[data-theme="dark"] #adminPanel select,body[data-theme="dark"] #adminPanel option{background:var(--admin-input)!important;color:var(--admin-input-text)!important;border:1px solid #526780!important}
+body[data-theme] #adminPanel input::placeholder,body[data-theme] #adminPanel textarea::placeholder{opacity:1!important}
+body[data-theme="light"] #adminPanel input::placeholder,body[data-theme="light"] #adminPanel textarea::placeholder{color:#718096!important}
+body[data-theme="dark"] #adminPanel input::placeholder,body[data-theme="dark"] #adminPanel textarea::placeholder{color:#aebdd0!important}
+body[data-theme="light"] #adminPanel th{background:var(--admin-table-head)!important;color:#173b66!important}
+body[data-theme="dark"] #adminPanel th{background:var(--admin-table-head)!important;color:#f0d58e!important}
+body[data-theme="light"] #adminPanel td{background:#fff!important;color:var(--admin-table-text)!important;border-color:var(--admin-border)!important}
+body[data-theme="dark"] #adminPanel td{background:#111d2e!important;color:var(--admin-table-text)!important;border-color:var(--admin-border)!important}
+body[data-theme="light"] #adminPanel .notice{background:#edf4fb!important;color:#244665!important;border:1px solid #d2dfed!important}
+body[data-theme="dark"] #adminPanel .notice{background:#1b3049!important;color:#e4edf8!important;border:1px solid #425b78!important}
+body[data-theme="dark"] #adminPanel .notice.error{background:#3b2028!important;color:#ffe1e3!important;border-color:#91505a!important}
+body[data-theme="dark"] #adminPanel .notice.success{background:#17372e!important;color:#d9f4e5!important;border-color:#39765b!important}
+body[data-theme="light"] #adminPanel button.secondary{background:#e9f0f8!important;color:#173d68!important;border:1px solid #c5d4e5!important}
+body[data-theme="dark"] #adminPanel button.secondary{background:#263b55!important;color:#f2dfad!important;border:1px solid #657c98!important}
+body[data-theme="dark"] #adminPanel button.danger{background:#512b33!important;color:#ffe5e5!important;border:1px solid #a65e68!important}
+body[data-theme="light"] #adminPanel button.danger{background:#fdeaea!important;color:#8d2929!important;border:1px solid #e4baba!important}
+body[data-theme="dark"] #adminPanel a{color:#f0d58e!important}
+body[data-theme="light"] #adminPanel a{color:#24558b}
+body[data-theme] #adminPanel :focus-visible{outline:2px solid #c9a34e!important;outline-offset:2px}
+body[data-theme="dark"] #adminPanel :focus-visible{outline-color:#f0d58e!important}
+body[data-theme="dark"] .admin-theme-toggle{background:linear-gradient(135deg,#e5c77d,#bd9345)!important;color:#102744!important;border-color:#f0d58e!important}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
