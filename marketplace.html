@@ -87,6 +87,10 @@ $("submitListing").onclick=async()=>{
  const note=$("sellerNotice"),btn=$("submitListing"),files=[...$("photos").files];
  if(!user||!profile||profile.account_status!=="active"||!["facility","employer","agency"].includes(profile.role)){note.textContent="يلزم حساب منشأة أو مكتب توظيف معتمد.";return;}
  if($("title").value.trim().length<4||$("description").value.trim().length<10||Number($("price").value)<=0){note.textContent="أكمل اسم المنتج والوصف والسعر بشكل صحيح.";return;}
+ const contactText=[$("title").value,$("description").value,$("city").value].join(" ");
+ const contactPattern=/([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/|www\.|wa\.me\/|t\.me\/|instagram\.com|facebook\.com|واتساب|whatsapp|للتواصل|رقم الهاتف|رقم الجوال|اتصل بنا|راسلني)/i;
+ const phonePattern=/(^|[^0-9])([+]?\d[\d ()-]*){9,15}($|[^0-9])/;
+ if(contactPattern.test(contactText)||phonePattern.test(contactText)){note.textContent="يُمنع وضع أرقام الهاتف أو البريد أو روابط التواصل في الإعلان. تتم جميع الاتصالات عبر إدارة منصة الحميري.";return;}
  if(files.length>4||files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024)){note.textContent="الحد 4 صور، JPG أو PNG أو WEBP، وحجم 5 ميجابايت للصورة.";return;}
  btn.disabled=true;note.textContent="جارٍ إرسال الإعلان…";
  try{
