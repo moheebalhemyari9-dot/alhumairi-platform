@@ -783,7 +783,26 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  <div id="jobDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle"><div class="job-modal-panel"><button type="button" class="secondary job-modal-close" id="closeJobDetails">إغلاق ✕</button><div id="jobDetailsContent"></div></div></div>
 </section>
 
-<section id="auctionSection" class="jobs-showcase" aria-labelledby="auctionTitle" style="margin-top:34px">
+<style id="homepage-auction-showcase">
+#auctionSection.jobs-showcase{display:block!important;visibility:visible!important;position:relative;margin:34px 0 38px!important;padding:clamp(18px,3vw,30px);border:2px solid #d8b15c;border-radius:25px;background:radial-gradient(circle at 95% 5%,#fff4d6 0,transparent 34%),linear-gradient(145deg,#fff 0%,#f8fafd 66%,#f5edda 100%);box-shadow:0 18px 44px rgba(10,34,69,.13);scroll-margin-top:22px}
+#auctionSection:before{content:"";position:absolute;inset:0 0 auto;height:5px;border-radius:25px 25px 0 0;background:linear-gradient(90deg,#9b742e,#f0d68f,#b78d3d)}
+#auctionSection .jobs-showcase-top{padding-top:5px}
+#auctionSection .jobs-showcase-eyebrow{background:#fff1c9;color:#75531a;border-color:#e8cb7d}
+#auctionSection .jobs-showcase-copy h2{font-size:clamp(25px,3.2vw,34px);color:#102b55}
+#auctionSection .auction-intro-mark{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#173e72,#0b1f43);color:#f0d28a;font-size:22px;margin-inline-end:8px;vertical-align:middle}
+#auctionSection .auction-empty{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px;border:1px dashed #c5a45d;border-radius:16px;background:#fffaf0;color:#5c4a28}
+#auctionSection .auction-empty strong{color:#17345e;font-size:16px}
+#auctionSection .auction-empty p{margin:3px 0 0;color:#6f6a5e;font-size:13px}
+#auctionSection .auction-main-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;background:linear-gradient(135deg,#e8c978,#bd9140);color:#172844!important;text-decoration:none;font-weight:900;white-space:nowrap}
+body[data-theme="dark"] #auctionSection.jobs-showcase{background:radial-gradient(circle at 95% 5%,#2b2417 0,transparent 36%),linear-gradient(145deg,#171a20,#0c1018)!important;border-color:#9c7b3d!important}
+body[data-theme="dark"] #auctionSection .jobs-showcase-copy h2{color:#f0d58f!important}
+body[data-theme="dark"] #auctionSection .jobs-showcase-copy p{color:#d0c6ae!important}
+body[data-theme="dark"] #auctionSection .auction-empty{background:#17150f;border-color:#8c7039;color:#e8d9b7}
+body[data-theme="dark"] #auctionSection .auction-empty strong{color:#f0d58f}
+body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
+@media(max-width:650px){#auctionSection.jobs-showcase{margin:24px 0 30px!important;padding:16px;border-radius:19px}#auctionSection .auction-empty{align-items:stretch}#auctionSection .auction-main-link{width:100%}}
+</style>
+<section id="auctionSection" class="jobs-showcase" aria-labelledby="auctionTitle">
  <div class="jobs-showcase-top">
   <div class="jobs-showcase-copy">
    <span class="jobs-showcase-eyebrow"><span class="jobs-live-dot"></span> سوق المعدات والأجهزة الطبية</span>
@@ -792,7 +811,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
   </div>
   <a href="/marketplace.html" class="jobs-all-specialties" style="text-decoration:none"><span>دخول المزاد</span><span aria-hidden="true">←</span></a>
  </div>
- <div id="homeAuctionItems" class="job-grid"><div class="card muted">جارٍ تحميل أحدث المعروضات…</div></div>
+ <div id="homeAuctionItems" class="job-grid" aria-live="polite"><div class="auction-empty"><div><strong>اكتشف الأجهزة والمستلزمات الطبية</strong><p>تظهر أحدث الإعلانات هنا بعد اعتمادها من إدارة منصة الحميري.</p></div><a class="auction-main-link" href="/marketplace.html">تصفح المزاد الطبي ←</a></div></div>
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>جميع الإعلانات تخضع لموافقة الإدارة. لا تظهر بيانات البائعين، وطلبات الشراء تمر عبر إدارة الحميري.</span></div>
 </section>
 
@@ -2010,7 +2029,7 @@ async function adminInbox(){
   try{
    const {data,error}=await db.from("marketplace_listings").select("id,title,category,item_condition,price,currency,city,country,image_paths,created_at").eq("status","published").order("created_at",{ascending:false}).limit(4);
    if(error)throw error;
-   if(!data?.length){box.innerHTML='<div class="card muted">لا توجد منتجات منشورة في المزاد حالياً. تابع القسم للاطلاع على الإعلانات الجديدة.</div>';return;}
+   if(!data?.length){box.innerHTML='<div class="auction-empty"><div><strong>لا توجد منتجات منشورة حالياً</strong><p>يمكنك دخول المزاد الآن، وستظهر المنتجات هنا تلقائياً فور اعتماد أول إعلان.</p></div><a class="auction-main-link" href="/marketplace.html">افتح صفحة المزاد ←</a></div>';return;}
    const labels={medical_devices:"أجهزة طبية",clinic_equipment:"تجهيزات منشآت",lab_equipment:"معدات مختبرات",dental:"معدات أسنان",consumables:"مستهلكات طبية",furniture:"أثاث طبي",maintenance:"صيانة وقطع غيار",other:"منتجات طبية"};
    box.innerHTML=data.map(item=>{
     const path=Array.isArray(item.image_paths)?item.image_paths[0]:null;
