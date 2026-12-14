@@ -1198,6 +1198,9 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  <p class="muted">العملة: ريال يمني ودولار. الدفع يدوي فقط. لا توجد فترة تجريبية. لا تُفعّل أي باقة مدفوعة قبل تحديد أسعارها ومراجعة إيصال الدفع.</p>
  <div id="subscriptionAdminNotice" class="notice hidden" aria-live="polite"></div>
  <h4>الباقات والأسعار</h4><div id="subscriptionPlansAdmin" class="muted">جارٍ تحميل الباقات…</div>
+ <h4 style="margin-top:22px">بيانات التحويل البنكي / الحوالات</h4>
+ <p class="muted">أدخل بيانات الاستلام الصحيحة لكل عملة. لن يظهر خيار الدفع للمشتركين إلا بعد تفعيل بيانات العملة.</p>
+ <div id="subscriptionPaymentSettingsAdmin">جارٍ تحميل بيانات الدفع…</div>
  <h4 style="margin-top:22px">طلبات الدفع وإيصالات التحويل</h4><div id="subscriptionPaymentsAdmin" class="muted">جارٍ تحميل الطلبات…</div>
 </section>
 </main>
@@ -2551,6 +2554,28 @@ function initAdminTheme(){
    const {error}=await db.from("subscription_plans").update({...fields,updated_at:new Date().toISOString()}).eq("id",id);
    if(error)say("تعذر حفظ الباقة: "+error.message,true);else{say("تم حفظ إعدادات الباقة.");await loadSubscriptionAdmin();}
   }));
+  const {data:paySettings,error:settingsError}=await db.from("subscription_payment_settings").select("*").order("currency");
+  const settingsBox=$("subscriptionPaymentSettingsAdmin");
+  if(settingsError){settingsBox.textContent="تعذر تحميل بيانات التحويل: "+settingsError.message;}
+  else{
+   settingsBox.innerHTML=(paySettings||[]).map(s=>`
+    <div class="card" style="padding:14px;margin:10px 0">
+     <strong>${s.currency==="YER"?"الريال اليمني":"الدولار الأمريكي"}</strong>
+     <label>اسم المستفيد<input data-pay-setting="${s.currency}" data-field="beneficiary_name" value="${esc(s.beneficiary_name||"")}"></label>
+     <label>رقم الحساب / رقم المحفظة / وسيلة الاستلام<input data-pay-setting="${s.currency}" data-field="account_details" value="${esc(s.account_details||"")}"></label>
+     <label>تعليمات التحويل<textarea data-pay-setting="${s.currency}" data-field="instructions" rows="3">${esc(s.instructions||"")}</textarea></label>
+     <label><input type="checkbox" data-pay-setting="${s.currency}" data-field="is_enabled" ${s.is_enabled?"checked":""}> إظهار وسيلة الدفع للمشتركين</label>
+     <button type="button" data-save-pay-setting="${s.currency}">حفظ بيانات التحويل</button>
+    </div>`).join("");
+   settingsBox.querySelectorAll("[data-save-pay-setting]").forEach(b=>b.onclick=async()=>{
+    const currency=b.dataset.savePaySetting,fields={};
+    settingsBox.querySelectorAll('[data-pay-setting="'+currency+'"]').forEach(el=>fields[el.dataset.field]=el.type==="checkbox"?el.checked:el.value.trim()||null);
+    fields.updated_at=new Date().toISOString();fields.updated_by=currentUser.id;
+    if(fields.is_enabled&&(!fields.beneficiary_name||!fields.account_details)){say("أدخل اسم المستفيد ورقم الحساب قبل تفعيل وسيلة الدفع.",true);return;}
+    const {error}=await db.from("subscription_payment_settings").update(fields).eq("currency",currency);
+    if(error)say("تعذر حفظ بيانات التحويل: "+error.message,true);else say("تم حفظ بيانات التحويل.");
+   });
+  }
   const {data:payments,error}=await db.from("subscription_payments").select("id,user_id,subscription_id,amount,currency,transfer_reference,proof_object_path,status,created_at,member_subscriptions(plan_id,billing_cycle)").order("created_at",{ascending:false}).limit(100);
   if(error){paymentsBox.textContent="تعذر تحميل طلبات الدفع: "+error.message;return;}
   if(!payments?.length){paymentsBox.textContent="لا توجد طلبات دفع حتى الآن.";return;}
