@@ -976,7 +976,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  <div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
-  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
+  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="12 حرفاً على الأقل، مع حرف كبير وصغير ورقم"></div>
  </div>
  <div id="signupFields" class="hidden">
   <div class="signup-intro">
@@ -1579,7 +1579,9 @@ async function deleteAnnouncement(id){
  async function signup(){
   const email=$("email").value.trim(),password=$("password").value,fields=registrationData();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً لاستلام رسالة تأكيد الحساب.","error");$("email").focus();return;}
-  if(password.length<8){msg("اجعل كلمة المرور 8 أحرف على الأقل.","error");$("password").focus();return;}
+  if(password.length<12){msg("اجعل كلمة المرور 12 حرفاً على الأقل لحماية حسابك.","error");$("password").focus();return;}
+  if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){msg("استخدم في كلمة المرور حرفاً إنجليزياً كبيراً وحرفاً صغيراً ورقماً واحداً على الأقل.","error");$("password").focus();return;}
+  if(/^(.)\1+$/.test(password)||/^(123456|123456789|password|qwerty)/i.test(password)){msg("اختر كلمة مرور أقوى وتجنب الكلمات أو الأنماط الشائعة.","error");$("password").focus();return;}
   if(!fields.full_name||!fields.phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}
   if(fields.phone.replace(/\D/g,"").length<7){msg("تحقق من رقم الهاتف وأدخله مع مفتاح الدولة إن أمكن.","error");$("phone").focus();return;}
   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:{...fields,registration_profile_version:"v1"}}});
