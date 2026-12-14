@@ -994,6 +994,21 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  </div>
 </section>
 <section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع إدارة منصة الحميري</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><div class="job-meta" style="margin:12px 0"><span class="job-chip" dir="ltr">772689391</span><span class="job-chip" dir="ltr">736313495</span></div><div class="job-actions"><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="tel:772689391">اتصال بالرقم الأول</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="https://wa.me/967772689391" target="_blank" rel="noopener">واتساب</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="tel:736313495">اتصال بالرقم الثاني</a><a class="secondary" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none" href="https://wa.me/967736313495" target="_blank" rel="noopener">واتساب</a></div><p class="muted">تتم جميع إجراءات التوظيف والترشيح من خلال الإدارة المركزية، ولا يتم كشف بيانات الاتصال بين المرشحين والمنشآت.</p></section>
+
+<section id="memberSubscriptions" class="card" style="margin:24px auto;max-width:1100px;padding:22px;border:1px solid #d7ad54;display:none">
+ <div class="section-title"><h2>باقات واشتراكات منصة الحميري</h2><span class="status">الريال اليمني والدولار</span></div>
+ <p class="muted">اختر الباقة المناسبة. الباقة المجانية متاحة دائماً، ولا توجد فترة تجريبية. الاشتراكات المدفوعة تُفعّل بعد مراجعة الإدارة لإيصال التحويل.</p>
+ <div id="memberPlansList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">جارٍ تحميل الباقات…</div>
+ <div id="memberPaymentForm" class="card" style="display:none;margin-top:18px;padding:16px">
+  <h3>إرسال إيصال التحويل</h3><p id="memberSelectedPlan"></p>
+  <label>العملة<select id="memberPayCurrency"><option value="YER">ريال يمني (YER)</option><option value="USD">دولار أمريكي (USD)</option></select></label>
+  <label>دورة الاشتراك<select id="memberPayCycle"><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></label>
+  <label>رقم الحوالة أو مرجع التحويل<input id="memberTransferRef" maxlength="120" placeholder="رقم العملية أو اسم جهة التحويل"></label>
+  <label>صورة الإيصال أو PDF<input id="memberProofFile" type="file" accept="image/jpeg,image/png,application/pdf"></label>
+  <p id="memberPaymentAmount" class="muted"></p>
+  <button type="button" id="memberSubmitPayment">إرسال الطلب للإدارة</button><p id="memberSubscriptionNotice" aria-live="polite"></p>
+ </div>
+</section>
 </main>
 
 <div class="platform-contact-float" aria-label="التواصل مع إدارة منصة الحميري">
@@ -2214,6 +2229,53 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  $("readingSettingsReset")?.addEventListener("click",()=>{state={...defaults};save();});
  window.addEventListener("storage",e=>{if(e.key===KEY){load();apply();}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+})();
+</script>
+
+<script id="alhumairi-member-subscriptions">
+(function(){
+ const box=document.getElementById("memberSubscriptions"),list=document.getElementById("memberPlansList"),form=document.getElementById("memberPaymentForm");
+ if(!box||!window.supabase?.createClient)return;
+ const db=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
+ let user=null,role=null,selected=null,plans=[];
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function amount(p){const cycle=$("memberPayCycle").value,currency=$("memberPayCurrency").value;return currency==="YER"?(cycle==="yearly"?p.yearly_price_yer:p.monthly_price_yer):(cycle==="yearly"?p.yearly_price_usd:p.monthly_price_usd);}
+ function refreshAmount(){if(!selected)return;const v=amount(selected);$("memberPaymentAmount").textContent=v==null?"هذه العملة أو الدورة غير مسعّرة حالياً. اختر خياراً آخر أو تواصل مع الإدارة.":"المبلغ المطلوب: "+Number(v).toLocaleString("en-US")+" "+$("memberPayCurrency").value;}
+ async function boot(){
+  const {data:{user:u}}=await db.auth.getUser();if(!u)return;user=u;
+  const {data:p}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();role=p?.role;
+  if(!["candidate","facility","agency","employer"].includes(role))return;
+  box.style.display="block";
+  const target=role==="employer"?"facility":role;
+  const {data,error}=await db.from("subscription_plans").select("*").eq("target_role",target).eq("is_active",true).order("sort_order");
+  if(error){list.textContent="تعذر تحميل الباقات حالياً.";return;}
+  plans=data||[];
+  list.innerHTML=plans.map(p=>`<article class="card" style="padding:17px;border:1px solid #d7ad54">
+   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p><ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
+   ${p.tier==="free"?"<strong>مجاناً دائماً</strong>":'<button type="button" data-plan="'+p.id+'">اختيار الباقة</button>'}
+  </article>`).join("")||"لا توجد باقات منشورة لهذا القسم حالياً.";
+  list.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selected=plans.find(p=>p.id===b.dataset.plan);$("memberSelectedPlan").textContent="الباقة المختارة: "+selected.name_ar;form.style.display="block";refreshAmount();form.scrollIntoView({behavior:"smooth",block:"center"});});
+ }
+ $("memberPayCurrency").onchange=refreshAmount;$("memberPayCycle").onchange=refreshAmount;
+ $("memberSubmitPayment").onclick=async()=>{
+  const notice=$("memberSubscriptionNotice"),file=$("memberProofFile").files?.[0],currency=$("memberPayCurrency").value,cycle=$("memberPayCycle").value,price=amount(selected);
+  if(!selected||!file){notice.textContent="اختر باقة وأرفق إيصال التحويل.";return;}
+  if(price==null||Number(price)<=0){notice.textContent="سعر هذه الباقة غير مضبوط بعد. يرجى مراجعة الإدارة.";return;}
+  if(!["image/jpeg","image/png","application/pdf"].includes(file.type)||file.size>5*1024*1024){notice.textContent="الإيصال يجب أن يكون JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت.";return;}
+  const btn=$("memberSubmitPayment");btn.disabled=true;notice.textContent="جارٍ إرسال طلب الاشتراك…";
+  try{
+   const {data:s,error:se}=await db.from("member_subscriptions").insert({user_id:user.id,plan_id:selected.id,status:"pending",billing_cycle:cycle,currency,amount:Number(price)}).select("id").single();
+   if(se)throw se;
+   const path=user.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const {error:ue}=await db.storage.from("subscription-proofs").upload(path,file,{contentType:file.type,upsert:false});if(ue)throw ue;
+   const {error:pe}=await db.from("subscription_payments").insert({subscription_id:s.id,user_id:user.id,amount:Number(price),currency,payment_method:"manual",transfer_reference:$("memberTransferRef").value.trim()||null,proof_object_path:path});
+   if(pe)throw pe;
+   notice.textContent="وصل طلبك وإيصال التحويل إلى الإدارة. ستبقى الباقة قيد المراجعة حتى اعتماد الدفع.";
+  }catch(e){notice.textContent="تعذر إرسال الطلب: "+(e.message||"خطأ غير معروف");}
+  finally{btn.disabled=false;}
+ };
+ boot().catch(()=>{});
 })();
 </script>
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
