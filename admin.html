@@ -1192,6 +1192,14 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
  </div>
 </section>
 <section id="contactPanel" class="card" style="margin-top:20px"><h3>التواصل مع الإدارة</h3><p>مكتب الحميري للتوظيف الطبي والإداري والتسويق</p><p dir="ltr">772689391 — 736313495</p><p class="muted">لا تتواصل الجهات والمرشحون مباشرة عبر هذه الواجهة؛ تتم متابعة الطلبات من خلال الإدارة المركزية.</p></section>
+
+<section class="card" id="adminSubscriptionCard" style="margin:18px 0;border:1px solid #d8b15c">
+ <div class="section-title"><h3>إدارة الاشتراكات والباقات</h3><button type="button" class="secondary" id="refreshSubscriptionAdmin">تحديث الاشتراكات</button></div>
+ <p class="muted">العملة: ريال يمني ودولار. الدفع يدوي فقط. لا توجد فترة تجريبية. لا تُفعّل أي باقة مدفوعة قبل تحديد أسعارها ومراجعة إيصال الدفع.</p>
+ <div id="subscriptionAdminNotice" class="notice hidden" aria-live="polite"></div>
+ <h4>الباقات والأسعار</h4><div id="subscriptionPlansAdmin" class="muted">جارٍ تحميل الباقات…</div>
+ <h4 style="margin-top:22px">طلبات الدفع وإيصالات التحويل</h4><div id="subscriptionPaymentsAdmin" class="muted">جارٍ تحميل الطلبات…</div>
+</section>
 </main>
 
 <div class="platform-contact-float" aria-label="التواصل مع إدارة منصة الحميري">
@@ -2511,6 +2519,70 @@ function initAdminTheme(){
   apply(next);try{localStorage.setItem(key,next);}catch(e){}
  }));
 }
+
+
+ async function loadSubscriptionAdmin(){
+  const notice=$("subscriptionAdminNotice"),plansBox=$("subscriptionPlansAdmin"),paymentsBox=$("subscriptionPaymentsAdmin");
+  const say=(msg,bad=false)=>{notice.textContent=msg;notice.className="notice "+(bad?"error":"success");notice.classList.remove("hidden");};
+  plansBox.textContent="جارٍ تحميل الباقات…";paymentsBox.textContent="جارٍ تحميل الطلبات…";
+  const {data:plans,error:pe}=await db.from("subscription_plans").select("*").order("target_role").order("sort_order");
+  if(pe){plansBox.textContent="تعذر تحميل الباقات: "+pe.message;return;}
+  plansBox.innerHTML=(plans||[]).map(p=>`
+   <div class="card" style="padding:14px;margin:10px 0;border:1px solid #d8b15c">
+    <strong>${esc(p.name_ar)} — ${esc(p.target_role)} (${esc(p.tier)})</strong>
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px">
+     <label>شهري YER<input type="number" min="0" step="0.01" data-plan="${p.id}" data-field="monthly_price_yer" value="${p.monthly_price_yer??""}"></label>
+     <label>سنوي YER<input type="number" min="0" step="0.01" data-plan="${p.id}" data-field="yearly_price_yer" value="${p.yearly_price_yer??""}"></label>
+     <label>شهري USD<input type="number" min="0" step="0.01" data-plan="${p.id}" data-field="monthly_price_usd" value="${p.monthly_price_usd??""}"></label>
+     <label>سنوي USD<input type="number" min="0" step="0.01" data-plan="${p.id}" data-field="yearly_price_usd" value="${p.yearly_price_usd??""}"></label>
+    </div>
+    <label style="display:block;margin-top:8px">المزايا (كل ميزة في سطر)<textarea data-plan="${p.id}" data-field="features" rows="3">${esc((p.features||[]).join("\n"))}</textarea></label>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-plan="${p.id}" data-field="is_active" ${p.is_active?"checked":""} ${p.tier==="free"?"disabled":""}> تفعيل الباقة للعرض والاشتراك</label>
+    <button type="button" data-save-plan="${p.id}">حفظ إعدادات الباقة</button>
+   </div>`).join("")||"لا توجد باقات.";
+  plansBox.querySelectorAll("[data-save-plan]").forEach(btn=>btn.addEventListener("click",async()=>{
+   const id=btn.dataset.savePlan,fields={};
+   plansBox.querySelectorAll("[data-plan='"+id+"'][data-field]").forEach(el=>{
+    const f=el.dataset.field;
+    if(f==="is_active")fields[f]=el.checked;
+    else if(f==="features")fields[f]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);
+    else fields[f]=el.value===""?null:Number(el.value);
+   });
+   const {error}=await db.from("subscription_plans").update({...fields,updated_at:new Date().toISOString()}).eq("id",id);
+   if(error)say("تعذر حفظ الباقة: "+error.message,true);else{say("تم حفظ إعدادات الباقة.");await loadSubscriptionAdmin();}
+  }));
+  const {data:payments,error}=await db.from("subscription_payments").select("id,user_id,subscription_id,amount,currency,transfer_reference,proof_object_path,status,created_at,member_subscriptions(plan_id,billing_cycle)").order("created_at",{ascending:false}).limit(100);
+  if(error){paymentsBox.textContent="تعذر تحميل طلبات الدفع: "+error.message;return;}
+  if(!payments?.length){paymentsBox.textContent="لا توجد طلبات دفع حتى الآن.";return;}
+  paymentsBox.innerHTML=payments.map(p=>`
+   <div class="card" style="padding:13px;margin:10px 0">
+    <strong>طلب ${esc(p.status)} — ${Number(p.amount).toLocaleString("en-US")} ${esc(p.currency)}</strong>
+    <p>المستخدم: ${esc(p.user_id)}<br>رقم التحويل: ${esc(p.transfer_reference||"غير محدد")}<br>التاريخ: ${new Date(p.created_at).toLocaleString("ar")}</p>
+    <button type="button" class="secondary" data-proof="${esc(p.proof_object_path)}">عرض الإيصال</button>
+    ${p.status==="pending"?'<button type="button" data-approve="'+p.id+'" data-sub="'+p.subscription_id+'">اعتماد الدفع وتفعيل الاشتراك</button> <button type="button" class="danger" data-reject="'+p.id+'">رفض الطلب</button>':""}
+   </div>`).join("");
+  paymentsBox.querySelectorAll("[data-proof]").forEach(b=>b.onclick=async()=>{
+   const {data,error}=await db.storage.from("subscription-proofs").createSignedUrl(b.dataset.proof,180);
+   if(error)say("تعذر فتح الإيصال: "+error.message,true);else window.open(data.signedUrl,"_blank","noopener");
+  });
+  paymentsBox.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{
+   if(!confirm("تأكيد استلام المبلغ وتفعيل الاشتراك؟"))return;
+   const sub=b.dataset.sub;const {data:s,error:se}=await db.from("member_subscriptions").select("billing_cycle").eq("id",sub).single();
+   if(se){say(se.message,true);return;}
+   const start=new Date(),end=new Date(start);if(s.billing_cycle==="yearly")end.setFullYear(end.getFullYear()+1);else end.setMonth(end.getMonth()+1);
+   const {error:e1}=await db.from("member_subscriptions").update({status:"active",starts_at:start.toISOString(),ends_at:end.toISOString(),approved_by:currentUser.id,approved_at:start.toISOString(),updated_at:start.toISOString()}).eq("id",sub);
+   if(e1){say("تعذر تفعيل الاشتراك: "+e1.message,true);return;}
+   const {error:e2}=await db.from("subscription_payments").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:start.toISOString()}).eq("id",b.dataset.approve);
+   if(e2)say("فُعّل الاشتراك لكن تعذر تحديث حالة الإيصال: "+e2.message,true);else say("تم اعتماد الدفع وتفعيل الاشتراك.");await loadSubscriptionAdmin();
+  });
+  paymentsBox.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{
+   const note=prompt("سبب الرفض (اختياري):")||null;
+   const {error:e}=await db.from("subscription_payments").update({status:"rejected",admin_note:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",b.dataset.reject);
+   if(e)say("تعذر رفض الطلب: "+e.message,true);else{await db.from("member_subscriptions").update({status:"rejected",updated_at:new Date().toISOString()}).eq("id",b.closest(".card").querySelector("[data-approve]")?.dataset.sub||"00000000-0000-0000-0000-000000000000");say("تم رفض طلب الدفع.");await loadSubscriptionAdmin();}
+  });
+ }
+ $("refreshSubscriptionAdmin")?.addEventListener("click",loadSubscriptionAdmin);
+ $("subscriptionAdminCard")?.addEventListener("focusin",()=>{if(!$("subscriptionPlansAdmin").dataset.loaded){$("subscriptionPlansAdmin").dataset.loaded="1";loadSubscriptionAdmin();}});
 
  initAdminTheme();
  updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
