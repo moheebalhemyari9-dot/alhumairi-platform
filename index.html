@@ -2240,6 +2240,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  let user=null,role=null,selected=null,plans=[],loading=false,paymentSettings={};
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const showPrice=(v,currency)=>v==null?"غير محدد":Number(v).toLocaleString("en-US")+" "+currency;
  function amount(p){const cycle=$("memberPayCycle").value,currency=$("memberPayCurrency").value;return currency==="YER"?(cycle==="yearly"?p.yearly_price_yer:p.monthly_price_yer):(cycle==="yearly"?p.yearly_price_usd:p.monthly_price_usd);}
  function refreshAmount(){if(!selected)return;const v=amount(selected);$("memberPaymentAmount").textContent=v==null?"هذه العملة أو الدورة غير مسعّرة حالياً. اختر خياراً آخر أو تواصل مع الإدارة.":"المبلغ المطلوب: "+Number(v).toLocaleString("en-US")+" "+$("memberPayCurrency").value;}
  function renderPaymentInstructions(){const s=paymentSettings[$("memberPayCurrency").value],el=$("memberPaymentInstructions");if(!s){el.textContent="لا توجد وسيلة تحويل مفعّلة لهذه العملة حالياً. اختر العملة الأخرى أو انتظر تحديث الإدارة.";return;}el.innerHTML="<strong>المستفيد:</strong> "+esc(s.beneficiary_name)+"<br><strong>بيانات التحويل:</strong> "+esc(s.account_details)+"<br><strong>التعليمات:</strong><br>"+esc(s.instructions||"حوّل المبلغ المحدد ثم أرفق صورة الإيصال.");}
@@ -2256,7 +2257,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   const {data:ps}=await db.from("subscription_payment_settings").select("currency,beneficiary_name,account_details,instructions,is_enabled").eq("is_enabled",true);
   paymentSettings=Object.fromEntries((ps||[]).map(s=>[s.currency,s]));
   list.innerHTML=plans.map(p=>`<article class="card" style="padding:17px;border:1px solid #d7ad54">
-   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p><ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
+   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p><div class="muted" style="line-height:1.9">شهري: ${showPrice(p.monthly_price_yer,"YER")} / ${showPrice(p.monthly_price_usd,"USD")}<br>سنوي: ${showPrice(p.yearly_price_yer,"YER")} / ${showPrice(p.yearly_price_usd,"USD")}</div><ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
    ${p.tier==="free"?'<strong>مجاناً دائماً</strong><button type="button" data-free-plan="'+p.id+'">تفعيل الباقة المجانية</button>':'<button type="button" data-plan="'+p.id+'">اختيار الباقة</button>'}
   </article>`).join("")||"لا توجد باقات منشورة لهذا القسم حالياً.";
   list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ تفعيل الباقة…";const {data,error}=await db.rpc("activate_my_free_subscription");if(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+error.message;b.disabled=false;b.textContent="إعادة المحاولة";return;}$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك بنجاح.";b.textContent="الباقة المجانية مفعّلة";});
