@@ -39,7 +39,7 @@ footer{text-align:center;padding:28px;color:var(--muted)}@media(max-width:600px)
 </section>
 <section id="myListingsPanel" class="panel hidden"><h2>إعلاناتي في السوق</h2><p class="muted">يمكنك تعديل الإعلانات التي لم تُنشر بعد، أو حذفها. الإعلان المرفوض يعود للمراجعة عند تعديله وإعادة إرساله.</p><div id="myListings">جارٍ تحميل إعلاناتك…</div></section>
 <section><h2>المنتجات المعروضة</h2><div id="listings" class="grid"><p class="muted">جارٍ تحميل المنتجات…</p></div></section>
-<section class="panel"><h2>طلباتي في السوق</h2><p class="muted">تظهر هنا طلبات الشراء التي قدمتها والطلبات الواردة لإعلاناتك. التواصل وتنسيق التسليم من خلال إدارة الحميري.</p><div id="myOrders">سجّل الدخول لعرض الطلبات.</div></section>
+<section class="panel"><h2>طلباتي في السوق</h2><p class="muted">تظهر هنا طلبات الشراء التي قدمتها والطلبات الواردة لإعلاناتك. التواصل وتنسيق التسليم من خلال إدارة الحميري.</p><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" class="secondary" id="reloadOrders">تحديث الطلبات</button></div><div id="myOrders">سجّل الدخول لعرض الطلبات.</div></section>
 </div><footer>منصة الحميري — الوساطة والتنسيق عبر الإدارة المركزية فقط.</footer>
 <script>
 (()=>{
@@ -122,11 +122,20 @@ async function loadMyListings(){
  });
 }
 async function loadOrders(){
- if(!user)return;
- const {data,error}=await db.from("marketplace_orders").select("id,listing_id,buyer_user_id,seller_user_id,agreed_price,currency,status,created_at,marketplace_listings(title)").or("buyer_user_id.eq."+user.id+",seller_user_id.eq."+user.id).order("created_at",{ascending:false}).limit(50);
- if(error){$("myOrders").textContent="تعذر تحميل الطلبات.";return;}
- $("myOrders").innerHTML=(data||[]).map(o=>'<div class="order"><strong>'+esc(o.marketplace_listings?.title||"منتج طبي")+'</strong><div>'+money(o.agreed_price,o.currency)+' — '+esc({requested:"طلب جديد",in_review:"قيد التنسيق",approved:"تمت الموافقة",completed:"اكتمل البيع",cancelled:"ملغي",rejected:"مرفوض"}[o.status]||o.status)+'</div><small class="muted">'+(o.buyer_user_id===user.id?"طلب شراء أرسلته":"طلب وارد على إعلانك")+'</small></div>').join("")||"لا توجد طلبات حتى الآن.";
+ if(!user){$("myOrders").textContent="سجّل الدخول أولاً لمتابعة طلبات الشراء والبيع.";return;}
+ $("myOrders").textContent="جارٍ تحديث الطلبات…";
+ const {data,error}=await db.from("marketplace_orders").select("id,listing_id,buyer_user_id,seller_user_id,agreed_price,currency,status,admin_note,created_at,marketplace_listings(title)").or("buyer_user_id.eq."+user.id+",seller_user_id.eq."+user.id).order("created_at",{ascending:false}).limit(50);
+ if(error){$("myOrders").textContent="تعذر تحميل الطلبات: "+esc(error.message);return;}
+ const labels={requested:"وصل الطلب للإدارة",in_review:"الإدارة تراجع الطلب وتنسق",approved:"وافقت الإدارة على الطلب",completed:"اكتمل البيع",cancelled:"تم إلغاء الطلب",rejected:"لم تتم الموافقة على الطلب"};
+ const steps=["requested","in_review","approved","completed"];
+ $("myOrders").innerHTML=(data||[]).map(o=>{
+  const idx=steps.indexOf(o.status),done=o.status==="completed";
+  const progress=steps.map((s,i)=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:5px 8px;border-radius:8px;background:'+(i<=idx?'var(--gold,#c9a44c)':'rgba(128,128,128,.15)')+';color:'+(i<=idx?'#171717':'inherit')+';font-size:12px">'+(i===0?'استلام':i===1?'مراجعة':i===2?'موافقة':'إتمام')+'</span>').join("");
+  return '<article class="order" style="margin:10px 0;padding:14px"><strong>'+esc(o.marketplace_listings?.title||"منتج طبي")+'</strong><div style="margin:7px 0">'+money(o.agreed_price,o.currency)+' — <b>'+esc(labels[o.status]||o.status)+'</b></div><small class="muted">'+(o.buyer_user_id===user.id?"أنت مقدم طلب الشراء":"طلب وارد على إعلانك")+' · '+new Date(o.created_at).toLocaleString("ar")+'</small>'+(idx>=0?'<div style="margin-top:10px">'+progress+'</div>':"")+(o.admin_note?'<p class="notice" style="margin-top:10px">تحديث من الإدارة: '+esc(o.admin_note)+'</p>':"")+'<p class="muted" style="margin-top:8px">التواصل والتسليم يتمان عبر إدارة منصة الحميري فقط.</p></article>';
+ }).join("")||"لا توجد طلبات حتى الآن.";
 }
+$("reloadOrders").onclick=loadOrders;
+
 $("reload").onclick=loadListings;$("category").onchange=loadListings;$("search").oninput=render;
 init().catch(()=>{$("listings").textContent="تعذر الاتصال بالسوق الطبي. حاول تحديث الصفحة.";});
 })();
