@@ -2129,7 +2129,7 @@ async function adminApps(){
    if(status==="shortlisted"&&!confirm("تأكيد ترشيح المرشح للمقابلة؟ ستتابع المقابلة من قسم الترشيحات المجهولة."))return;
    if(status==="hired"&&!confirm("تأكيد إتمام التوظيف؟"))return;
    b.disabled=true;b.textContent="جارٍ الحفظ…";
-   try{const {data:updated,error:e}=await adminRest("applications?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=representation"},body:{status,updated_at:new Date().toISOString()}});if(e)throw e;if(Array.isArray(updated)&&!updated.length)throw new Error("لم يتم تحديث الطلب.");msg("تم تحديث المرحلة: "+labels[status],"success");await adminApps();await loadReferralChoices();await adminStats();}
+   try{const {data:updated,error:e}=await db.rpc("admin_update_application_status",{p_application_id:id,p_status:status});if(e)throw e;if(!updated?.success)throw new Error("لم يؤكد النظام حفظ مرحلة الطلب وتحديث الوظيفة المرتبطة.");msg("تم تحديث المرحلة: "+labels[status]+(status==="hired"?"، وتم تحويل حالة الوظيفة إلى مشغول.":""),"success");await adminApps();await loadReferralChoices();await adminStats();}
    catch(e){msg("تعذر حفظ المرحلة: "+e.message,"error");b.disabled=false;b.textContent="حفظ المرحلة";}
   });
  }catch(e){box.textContent="تعذر تحميل مسار المرشحين: "+(e?.message||"خطأ غير معروف");console.error("adminApps:",e);}
