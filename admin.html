@@ -973,6 +973,21 @@ body[data-theme] #adminPanel :focus-visible{outline:2px solid #c9a34e!important;
 body[data-theme="dark"] #adminPanel :focus-visible{outline-color:#f0d58e!important}
 body[data-theme="dark"] .admin-theme-toggle{background:linear-gradient(135deg,#e5c77d,#bd9345)!important;color:#102744!important;border-color:#f0d58e!important}
 </style>
+<style id="admin-theme-inline-contrast-fix">
+/* Keep labels inside controls and status chips readable after broad theme rules */
+body[data-theme="light"] #adminPanel .status{background:#f7efd9!important;color:#72551b!important;border:1px solid #e5d4a6!important}
+body[data-theme="dark"] #adminPanel .status{background:#3a321f!important;color:#ffe6a6!important;border:1px solid #8b7548!important}
+body[data-theme="light"] #adminPanel .tag{background:#eaf1f9!important;color:#244d79!important;border:1px solid #d3dfed!important}
+body[data-theme="dark"] #adminPanel .tag{background:#263b55!important;color:#f2dfad!important;border:1px solid #657c98!important}
+body[data-theme] #adminPanel button span,body[data-theme] #adminPanel .btn span{color:inherit!important}
+body[data-theme="dark"] #adminPanel button.secondary span{color:#f2dfad!important}
+body[data-theme="dark"] #adminPanel button.danger span{color:#ffe5e5!important}
+body[data-theme="light"] #adminPanel button.secondary span{color:#173d68!important}
+body[data-theme="light"] #adminPanel button.danger span{color:#8d2929!important}
+body[data-theme="dark"] #adminPanel .admin-quick-nav a{background:#203550!important;color:#f2dfad!important;border-color:#526780!important}
+body[data-theme="light"] #adminPanel .admin-quick-nav a{background:#edf3fa!important;color:#214b78!important;border-color:#d1ddeb!important}
+body[data-theme] #adminPanel :disabled{opacity:.62;cursor:not-allowed}
+</style>
 </head>
 <body class="admin-route">
 <header><div class="top">
