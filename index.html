@@ -2520,7 +2520,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   const {data:p}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();role=p?.role;loading=false;
   if(!["candidate","facility","agency","employer"].includes(role))return;
   box.style.display="block";
-  const {data:fx}=await db.from("subscription_exchange_rates").select("rate_sanaa,rate_aden,rate_date,rate_source").eq("id",true).maybeSingle();
+  const {data:fx}=await db.rpc("get_subscription_exchange_rates");
   const fxNote=$("memberExchangeRateNote");
   if(fx&&fxNote)fxNote.textContent="أسعار التحويل المعتمدة: صنعاء "+Number(fx.rate_sanaa).toLocaleString("en-US")+" ريال لكل دولار (الطبعة القديمة)، وعدن "+Number(fx.rate_aden).toLocaleString("en-US")+" ريال لكل دولار (الطبعة الجديدة). آخر تحديث: "+new Date(fx.rate_date+"T00:00:00").toLocaleDateString("ar")+" — المبالغ المحلية تقديرية.";
   const target=role==="employer"?"facility":role;
