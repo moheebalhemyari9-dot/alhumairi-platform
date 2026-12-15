@@ -2539,7 +2539,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ تفعيل الباقة…";const {data,error}=await db.rpc("activate_my_free_subscription");if(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+error.message;b.disabled=false;b.textContent="إعادة المحاولة";return;}$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك بنجاح.";b.textContent="الباقة المجانية مفعّلة";$("memberCurrentSubscription").textContent="اشتراكك الحالي: الباقة المجانية — نشط.";});
   list.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selected=plans.find(p=>p.id===b.dataset.plan);$("memberSelectedPlan").textContent="الباقة المختارة: "+selected.name_ar;form.style.display="block";refreshAmount();renderPaymentInstructions();form.scrollIntoView({behavior:"smooth",block:"center"});});
  }
- $("memberPayCurrency").onchange=()=>{refreshAmount();renderPaymentInstructions();};$("memberPayCycle").onchange=refreshAmount;
+ $("memberPayCurrency").onchange=()=>{refreshAmount();renderPaymentInstructions();};$("memberPayCycle").onchange=refreshAmount;$("memberPayCity").onchange=refreshAmount;
  $("memberSubmitPayment").onclick=async()=>{
   const notice=$("memberSubscriptionNotice"),file=$("memberProofFile").files?.[0],currency=$("memberPayCurrency").value,cycle=$("memberPayCycle").value,price=amount(selected);
   if(!selected||!file){notice.textContent="اختر باقة وأرفق إيصال التحويل.";return;}
