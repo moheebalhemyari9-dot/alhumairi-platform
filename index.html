@@ -1042,6 +1042,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div id="memberPaymentForm" class="card" style="display:none;margin-top:18px;padding:16px">
   <h3>إرسال إيصال التحويل</h3><p id="memberSelectedPlan"></p><div id="memberPaymentInstructions" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ تحميل وسائل الدفع…</div>
   <label>العملة<select id="memberPayCurrency"><option value="YER">ريال يمني (YER)</option><option value="USD">دولار أمريكي (USD)</option></select></label>
+  <label>سوق الريال اليمني<select id="memberPayCity"><option value="sanaa">صنعاء — الطبعة القديمة</option><option value="aden">عدن — الطبعة الجديدة</option></select></label>
   <label>دورة الاشتراك<select id="memberPayCycle"><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></label>
   <label>رقم الحوالة أو مرجع التحويل<input id="memberTransferRef" maxlength="120" placeholder="رقم العملية أو اسم جهة التحويل"></label>
   <label>صورة الإيصال أو PDF<input id="memberProofFile" type="file" accept="image/jpeg,image/png,application/pdf"></label>
@@ -2509,7 +2510,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const showPrice=(v,currency)=>v==null?"غير محدد":Number(v).toLocaleString("en-US")+" "+currency;
- function amount(p){const cycle=$("memberPayCycle").value,currency=$("memberPayCurrency").value;return currency==="YER"?(cycle==="yearly"?p.yearly_price_yer:p.monthly_price_yer):(cycle==="yearly"?p.yearly_price_usd:p.monthly_price_usd);}
+ function amount(p){const cycle=$("memberPayCycle").value,currency=$("memberPayCurrency").value,market=$("memberPayCity").value;if(currency==="YER")return cycle==="yearly"?p.yearly_price_yer:(market==="aden"?p.monthly_price_yer_aden:p.monthly_price_yer_sanaa);return cycle==="yearly"?p.yearly_price_usd:p.monthly_price_usd;}
  function refreshAmount(){if(!selected)return;const v=amount(selected);$("memberPaymentAmount").textContent=v==null?"هذه العملة أو الدورة غير مسعّرة حالياً. اختر خياراً آخر أو تواصل مع الإدارة.":"المبلغ المطلوب: "+Number(v).toLocaleString("en-US")+" "+$("memberPayCurrency").value;}
  function renderPaymentInstructions(){const s=paymentSettings[$("memberPayCurrency").value],el=$("memberPaymentInstructions");if(!s){el.textContent="لا توجد وسيلة تحويل مفعّلة لهذه العملة حالياً. اختر العملة الأخرى أو انتظر تحديث الإدارة.";return;}el.innerHTML="<strong>المستفيد:</strong> "+esc(s.beneficiary_name)+"<br><strong>بيانات التحويل:</strong> "+esc(s.account_details)+"<br><strong>التعليمات:</strong><br>"+esc(s.instructions||"حوّل المبلغ المحدد ثم أرفق صورة الإيصال.");}
  async function boot(){
@@ -2532,7 +2533,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   const {data:ps}=await db.from("subscription_payment_settings").select("currency,beneficiary_name,account_details,instructions,is_enabled").eq("is_enabled",true);
   paymentSettings=Object.fromEntries((ps||[]).map(s=>[s.currency,s]));
   list.innerHTML=plans.map(p=>`<article class="card" style="padding:17px;border:1px solid #d7ad54">
-   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p>${p.tier==="free"?"":'<div class="muted" style="line-height:1.9">شهري: '+showPrice(p.monthly_price_yer,"YER")+' / '+showPrice(p.monthly_price_usd,"USD")+'<br>سنوي: '+showPrice(p.yearly_price_yer,"YER")+' / '+showPrice(p.yearly_price_usd,"USD")+'</div>'}<ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
+   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p>${p.tier==="free"?"":'<div class="muted" style="line-height:1.9"><strong>شهري بالدولار:  + showPrice(p.monthly_price_usd,"USD") + </strong><br>صنعاء — الطبعة القديمة:  + showPrice(p.monthly_price_yer_sanaa,"YER") + <br>عدن — الطبعة الجديدة:  + showPrice(p.monthly_price_yer_aden,"YER") + <br>سنوي بالدولار:  + showPrice(p.yearly_price_usd,"USD") + </div>'}<ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
    ${p.tier==="free"?'<strong>مجاناً دائماً</strong><button type="button" data-free-plan="'+p.id+'">تفعيل الباقة المجانية</button>':'<button type="button" data-plan="'+p.id+'">اختيار الباقة</button>'}
   </article>`).join("")||"لا توجد باقات منشورة لهذا القسم حالياً.";
   list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ تفعيل الباقة…";const {data,error}=await db.rpc("activate_my_free_subscription");if(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+error.message;b.disabled=false;b.textContent="إعادة المحاولة";return;}$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك بنجاح.";b.textContent="الباقة المجانية مفعّلة";$("memberCurrentSubscription").textContent="اشتراكك الحالي: الباقة المجانية — نشط.";});
@@ -2549,7 +2550,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   try{
    const path=user.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
    const {error:ue}=await db.storage.from("subscription-proofs").upload(path,file,{contentType:file.type,upsert:false});if(ue)throw ue;
-   const {data:s,error:se}=await db.rpc("request_paid_subscription",{p_plan_id:selected.id,p_billing_cycle:cycle,p_currency:currency,p_transfer_reference:$("memberTransferRef").value.trim()||null,p_proof_object_path:path});
+   const {data:s,error:se}=await db.rpc("request_paid_subscription",{p_plan_id:selected.id,p_billing_cycle:cycle,p_currency:currency,p_transfer_reference:$("memberTransferRef").value.trim()||null,p_proof_object_path:path,p_yer_market:$("memberPayCity").value});
    if(se){await db.storage.from("subscription-proofs").remove([path]);throw se;}
    notice.textContent="وصل طلبك وإيصال التحويل إلى الإدارة. ستبقى الباقة قيد المراجعة حتى اعتماد الدفع.";
   }catch(e){notice.textContent="تعذر إرسال الطلب: "+(e.message||"خطأ غير معروف");}
