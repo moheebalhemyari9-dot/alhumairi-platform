@@ -1045,7 +1045,7 @@ body.admin-route.admin-night #adminPanel .admin-nav-details .admin-quick-nav{bor
 <body class="admin-route">
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <nav><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <nav><select id="adminLanguageSelect" aria-label="اختر لغة المنصة" style="padding:8px 10px;border-radius:9px;border:1px solid #c9a44c;background:#102c5b;color:#fff"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select><button class="secondary" id="homeBtn">الرئيسية</button><button id="candidateRegisterNav">تسجيل الكادر الطبي</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
  <button class="reading-settings-open" id="adminReadingSettingsOpen" type="button">⚙ إعدادات القراءة</button><button class="admin-theme-toggle" id="adminThemeToggle" type="button" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">الوضع الليلي</span></button>
 </div></header>
 <main>
@@ -2612,6 +2612,29 @@ async function adminInbox(){
   bootDiagnostic.classList.remove("hidden");
  });
 
+function initAdminLanguage(){
+ const select=document.getElementById("adminLanguageSelect");if(!select)return;
+ const languages=["ar","en","fr","tr","ur","hi"];
+ let lang="ar";try{lang=localStorage.getItem("alhumairi-language")||"ar";}catch(e){}
+ if(!languages.includes(lang))lang="ar";select.value=lang;
+ const labels={
+ en:{"الرئيسية":"Home","تسجيل الكادر الطبي":"Candidate Registration","دخول الحساب":"Account Login","لوحتي":"My Dashboard","تسجيل الخروج":"Sign Out","منصة الحميري الدولية للتوظيف الطبي والإداري":"Al-Humairi International Medical & Administrative Recruitment","فرص مهنية موثوقة في اليمن والخليج":"Trusted career opportunities in Yemen and the Gulf","الوظائف المنشورة":"Published Jobs","تحديث القائمة":"Refresh List","مساحة المرشح":"Candidate Workspace","ملفي المهني":"My Professional Profile","لوحة الإدارة المركزية":"Central Administration Dashboard","السير الذاتية الخاصة بالكادر":"Candidate CVs","تحديث السير الذاتية":"Refresh CVs"},
+ fr:{"الرئيسية":"Accueil","تسجيل الكادر الطبي":"Inscription des candidats","دخول الحساب":"Connexion","لوحتي":"Mon espace","تسجيل الخروج":"Déconnexion","الوظائف المنشورة":"Offres publiées","تحديث القائمة":"Actualiser","مساحة المرشح":"Espace candidat","ملفي المهني":"Mon profil professionnel","لوحة الإدارة المركزية":"Tableau de bord central","السير الذاتية الخاصة بالكادر":"CV des candidats","تحديث السير الذاتية":"Actualiser les CV"},
+ tr:{"الرئيسية":"Ana Sayfa","تسجيل الكادر الطبي":"Aday Kaydı","دخول الحساب":"Giriş Yap","لوحتي":"Panelim","تسجيل الخروج":"Çıkış Yap","الوظائف المنشورة":"Yayınlanan İşler","تحديث القائمة":"Listeyi Yenile","مساحة المرشح":"Aday Alanı","ملفي المهني":"Mesleki Profilim","لوحة الإدارة المركزية":"Merkezi Yönetim Paneli","السير الذاتية الخاصة بالكادر":"Aday Özgeçmişleri","تحديث السير الذاتية":"Özgeçmişleri Yenile"},
+ ur:{"الرئيسية":"صفحۂ اول","تسجيل الكادر الطبي":"امیدوار کا اندراج","دخول الحساب":"لاگ اِن","لوحتي":"میرا ڈیش بورڈ","تسجيل الخروج":"لاگ آؤٹ","الوظائف المنشورة":"شائع شدہ ملازمتیں","تحديث القائمة":"فہرست تازہ کریں","مساحة المرشح":"امیدوار کا صفحہ","ملفي المهني":"میرا پیشہ ورانہ پروفائل","لوحة الإدارة المركزية":"مرکزی انتظامی ڈیش بورڈ","السير الذاتية الخاصة بالكادر":"امیدواروں کے سی وی","تحديث السير الذاتية":"سی وی تازہ کریں"},
+ hi:{"الرئيسية":"होम","تسجيل الكادر الطبي":"उम्मीदवार पंजीकरण","دخول الحساب":"लॉग इन","لوحتي":"मेरा डैशबोर्ड","تسجيل الخروج":"लॉग आउट","الوظائف المنشورة":"प्रकाशित नौकरियां","تحديث القائمة":"सूची रीफ़्रेश करें","مساحة المرشح":"उम्मीदवार क्षेत्र","ملفي المهني":"मेरी पेशेवर प्रोफ़ाइल","لوحة الإدارة المركزية":"केंद्रीय प्रशासन डैशबोर्ड","السير الذاتية الخاصة بالكادر":"उम्मीदवार सीवी","تحديث السير الذاتية":"सीवी रीफ़्रेश करें"}
+ };
+ const apply=()=>{
+  document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
+  const dict=labels[lang]||{};
+  const targets=["homeBtn","candidateRegisterNav","authBtn","dashBtn","logoutBtn"];
+  targets.forEach(id=>{const el=document.getElementById(id);if(el){const original=el.getAttribute("data-ar-label")||el.textContent.trim();if(!el.getAttribute("data-ar-label"))el.setAttribute("data-ar-label",original);el.textContent=dict[original]||original;}});
+  document.querySelectorAll("#jobsSection h2,#candidatePanel h2,#adminPanel h2,#adminPanel h3").forEach(el=>{const original=el.getAttribute("data-ar-label")||el.textContent.trim();if(!el.getAttribute("data-ar-label"))el.setAttribute("data-ar-label",original);el.textContent=dict[original]||original;});
+  select.value=lang;
+ };
+ select.addEventListener("change",()=>{lang=languages.includes(select.value)?select.value:"ar";try{localStorage.setItem("alhumairi-language",lang);}catch(e){}apply();});
+ apply();
+}
 function initAdminTheme(){
  const key="alhumairi-theme";
  const buttons=[document.getElementById("adminThemeToggle"),document.getElementById("adminPanelThemeToggle")].filter(Boolean);
@@ -2833,7 +2856,8 @@ function initAdminTheme(){
  $("refreshSubscriptionAdmin")?.addEventListener("click",loadSubscriptionAdmin);
  $("subscriptionAdminCard")?.addEventListener("focusin",()=>{if(!$("subscriptionPlansAdmin").dataset.loaded){$("subscriptionPlansAdmin").dataset.loaded="1";loadSubscriptionAdmin();}});
 
- initAdminTheme();
+ initAdminLanguage();
+initAdminTheme();
  updateRoyalClock();setInterval(updateRoyalClock,1000);loadAnnouncements();
  loadJobs().catch(error=>console.error("loadJobs:",error));
 })();
