@@ -106,7 +106,7 @@ footer{text-align:center;padding:24px;color:#718096;font-size:12px}
  function apply(){
   document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
   const v=dict[lang];if(v){document.querySelector(".intro h1").textContent=v[0];document.querySelector(".intro p").textContent=v[1];
-   const sectors=[...document.querySelectorAll(".sector")];[2,4,6].forEach((i,n)=>{const h=sectors[n]?.querySelector(".sector-head h2"),p=sectors[n]?.querySelector(".sector-head p");if(h)h.textContent=v[i];if(p)p.textContent=v[i+1];});
+   const sectors=[...document.querySelectorAll(".sector")];[2,4,6,8].forEach((i,n)=>{const h=sectors[n]?.querySelector(".sector-head h2"),p=sectors[n]?.querySelector(".sector-head p");if(h)h.textContent=v[i];if(p)p.textContent=v[i+1];});
    document.getElementById("specialtyBack").textContent=v[10]+" →";
   }else{document.querySelector(".intro h1").textContent="دليل جميع التخصصات";document.querySelector(".intro p").textContent="اختر القطاع ثم تخصصك لمشاهدة الوظائف المنشورة. تتحدث صفحات التخصصات تلقائياً عند اعتماد فرص جديدة من الإدارة المركزية.";document.getElementById("specialtyBack").textContent="العودة إلى الوظائف ←";}
   select.value=lang;
