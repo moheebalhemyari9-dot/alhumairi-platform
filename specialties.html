@@ -28,7 +28,7 @@ footer{text-align:center;padding:24px;color:#718096;font-size:12px}
 </style>
 </head>
 <body>
-<header><div class="wrap top"><a class="brand" href="/">منصة الحميري الدولية</a><a class="back" href="/#jobsSection">العودة إلى الوظائف ←</a></div></header>
+<header><div class="wrap top"><a class="brand" href="/">منصة الحميري الدولية</a><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><select id="specialtyLanguage" aria-label="اختر لغة المنصة" style="padding:9px 12px;border:1px solid #d8b15c;border-radius:9px;background:#102c5b;color:#fff"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select><a class="back" id="specialtyBack" href="/#jobsSection">العودة إلى الوظائف ←</a></div></div></header>
 <main class="wrap">
 <section class="intro"><h1>دليل جميع التخصصات</h1><p>اختر القطاع ثم تخصصك لمشاهدة الوظائف المنشورة. تتحدث صفحات التخصصات تلقائياً عند اعتماد فرص جديدة من الإدارة المركزية.</p></section>
 <section class="sector"><div class="sector-head"><div class="sector-icon">✚</div><div><h2>القطاع الطبي والصحي</h2><p>التخصصات السريرية والفنية والمساندة</p></div></div><div class="cards">
@@ -91,4 +91,28 @@ footer{text-align:center;padding:24px;color:#718096;font-size:12px}
 <div class="note">ملاحظة: ظهور الوظائف داخل كل تخصص يعتمد على وجود إعلان منشور ومطابقة المسمى أو التخصص. جميع طلبات التقديم والتواصل تمر عبر إدارة منصة الحميري، ولا تظهر بيانات المنشآت أو مسؤوليها.</div>
 </main>
 <footer>© منصة الحميري الدولية للتوظيف الطبي والإداري والهندسي · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a></footer>
+<script>
+(function(){
+ const select=document.getElementById("specialtyLanguage"),langs=["ar","en","fr","tr","ur","hi"];
+ let lang="ar";try{lang=localStorage.getItem("alhumairi-language")||"ar";}catch(e){}
+ if(!langs.includes(lang))lang="ar";select.value=lang;
+ const dict={
+ en:["All Specialties Directory","Choose a sector and specialty to view published jobs. This directory is updated when opportunities are approved by central administration.","Medical & Healthcare Sector","Clinical, technical and support specialties","Administrative Sector","Administration, finance and operations","Engineering & Technical Sector","Engineering, equipment and technology","Support Services Sector","Operational and support roles","Back to Jobs"],
+ fr:["Répertoire de toutes les spécialités","Choisissez un secteur et une spécialité pour consulter les offres publiées. Le répertoire est mis à jour après validation par l’administration centrale.","Secteur médical et de santé","Spécialités cliniques, techniques et de soutien","Secteur administratif","Administration, finance et opérations","Secteur ingénierie et technique","Ingénierie, équipements et technologie","Services de soutien","Fonctions opérationnelles et de soutien","Retour aux offres"],
+ tr:["Tüm Uzmanlık Alanları","Yayınlanan işleri görmek için sektör ve uzmanlık alanınızı seçin. Liste, merkezi yönetim tarafından onaylanan fırsatlarla güncellenir.","Tıp ve Sağlık Sektörü","Klinik, teknik ve destek uzmanlıkları","İdari Sektör","Yönetim, finans ve operasyon","Mühendislik ve Teknik Sektör","Mühendislik, ekipman ve teknoloji","Destek Hizmetleri","Operasyonel ve destek görevleri","İş İlanlarına Dön"],
+ ur:["تمام شعبوں کی فہرست","ملازمتیں دیکھنے کے لیے شعبہ اور تخصص منتخب کریں۔ مرکزی انتظامیہ کی منظوری کے بعد فہرست اپ ڈیٹ ہوتی ہے۔","طبی اور صحت کا شعبہ","کلینیکل، تکنیکی اور معاون تخصصات","انتظامی شعبہ","انتظامیہ، مالیات اور آپریشنز","انجینئرنگ اور تکنیکی شعبہ","انجینئرنگ، آلات اور ٹیکنالوجی","معاون خدمات","آپریشنل اور معاون کردار","ملازمتوں پر واپس"],
+ hi:["सभी विशेषज्ञताओं की सूची","प्रकाशित नौकरियां देखने के लिए क्षेत्र और विशेषज्ञता चुनें। केंद्रीय प्रशासन की मंजूरी के बाद सूची अपडेट होती है।","चिकित्सा और स्वास्थ्य क्षेत्र","क्लिनिकल, तकनीकी और सहायक विशेषज्ञताएं","प्रशासनिक क्षेत्र","प्रशासन, वित्त और संचालन","इंजीनियरिंग और तकनीकी क्षेत्र","इंजीनियरिंग, उपकरण और तकनीक","सहायक सेवाएं","परिचालन और सहायक भूमिकाएं","नौकरियों पर वापस"]
+ };
+ function apply(){
+  document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
+  const v=dict[lang];if(v){document.querySelector(".intro h1").textContent=v[0];document.querySelector(".intro p").textContent=v[1];
+   const sectors=[...document.querySelectorAll(".sector")];[2,4,6,8].forEach((i,n)=>{const h=sectors[n]?.querySelector(".sector-head h2"),p=sectors[n]?.querySelector(".sector-head p");if(h)h.textContent=v[i];if(p)p.textContent=v[i+1];});
+   document.getElementById("specialtyBack").textContent=v[10]+" →";
+  }else{document.querySelector(".intro h1").textContent="دليل جميع التخصصات";document.querySelector(".intro p").textContent="اختر القطاع ثم تخصصك لمشاهدة الوظائف المنشورة. تتحدث صفحات التخصصات تلقائياً عند اعتماد فرص جديدة من الإدارة المركزية.";document.getElementById("specialtyBack").textContent="العودة إلى الوظائف ←";}
+  select.value=lang;
+ }
+ select.addEventListener("change",()=>{lang=langs.includes(select.value)?select.value:"ar";try{localStorage.setItem("alhumairi-language",lang);}catch(e){}apply();});
+ apply();
+})();
+</script>
 </body></html>
