@@ -54,8 +54,8 @@ const bodyDict={"توضح هذه السياسة كيف تتعامل منصة ا�
 function apply(lang){const idx=["ar","en","fr","tr","ur","hi"].indexOf(lang);if(idx<0)return;
 document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
 document.title=titles[idx];const md=document.querySelector('meta[name="description"]');if(md)md.content=descs[idx];
-document.querySelectorAll("p,li").forEach(el=>{const key=el.textContent.trim();if(bodyDict[key])el.textContent=bodyDict[key][idx];});
-document.querySelectorAll("h1,h2,h3,a").forEach(el=>{const key=el.textContent.trim();if(dict[key])el.textContent=dict[key][idx];});
+document.querySelectorAll("p,li").forEach(el=>{const key=el.dataset.i18nOriginal||(el.dataset.i18nOriginal=el.textContent.trim());if(bodyDict[key])el.textContent=bodyDict[key][idx];});
+document.querySelectorAll("h1,h2,h3,a").forEach(el=>{const key=el.dataset.i18nOriginal||(el.dataset.i18nOriginal=el.textContent.trim());if(dict[key])el.textContent=dict[key][idx];});
 if(path!=="medical-jobs-yemen.html"){const updated=document.querySelector(".updated");if(updated)updated.textContent=dict["آخر تحديث: 5 ديسمبر 2026"][idx];}
 try{localStorage.setItem("alhumairi-language",lang);}catch(e){}
 }
