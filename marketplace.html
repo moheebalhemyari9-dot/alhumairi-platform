@@ -51,19 +51,31 @@ tr:{"السوق الطبي":"Tıbbi Pazar","أجهزة ومستلزمات طبي
 ur:{"السوق الطبي":"طبی مارکیٹ","أجهزة ومستلزمات طبية جديدة ومستعملة":"نئے اور استعمال شدہ طبی آلات اور سامان","الرئيسية":"صفحۂ اول","☾ الوضع الليلي":"☾ ڈارک موڈ","ابحث عن جهاز أو مستلزم طبي…":"طبی آلہ یا سامان تلاش کریں…","كل التصنيفات":"تمام اقسام","تحديث المعروض":"فہرست تازہ کریں","إضافة إعلان جديد":"نیا اشتہار شامل کریں","اسم المنتج أو الجهاز":"مصنوعات یا آلے کا نام","التصنيف":"قسم","الحالة":"حالت","جديد":"نیا","مستعمل":"استعمال شدہ","مجدد":"مرمت شدہ","السعر":"قیمت","العملة":"کرنسی","ريال يمني":"یمنی ریال","دولار أمريكي":"امریکی ڈالر","الدولة":"ملک","الوصف والتفاصيل":"تفصیل","إرسال الإعلان للمراجعة":"جائزے کے لیے بھیجیں","إعلاناتي في السوق":"میرے اشتہارات","المنتجات المعروضة":"دستیاب مصنوعات","طلباتي في السوق":"میرے آرڈرز","تحديث الطلبات":"آرڈرز تازہ کریں","سجّل الدخول لعرض الطلبات.":"آرڈرز دیکھنے کے لیے لاگ اِن کریں۔"},
 hi:{"السوق الطبي":"मेडिकल मार्केटप्लेस","أجهزة ومستلزمات طبية جديدة ومستعملة":"नए और इस्तेमाल किए गए चिकित्सा उपकरण और सामग्री","الرئيسية":"होम","☾ الوضع الليلي":"☾ डार्क मोड","ابحث عن جهاز أو مستلزم طبي…":"चिकित्सा उपकरण या सामग्री खोजें…","كل التصنيفات":"सभी श्रेणियां","تحديث المعروض":"सूची रीफ़्रेश करें","إضافة إعلان جديد":"नई लिस्टिंग जोड़ें","اسم المنتج أو الجهاز":"उत्पाद या उपकरण का नाम","التصنيف":"श्रेणी","الحالة":"स्थिति","جديد":"नया","مستعمل":"इस्तेमाल किया हुआ","مجدد":"नवीनीकृत","السعر":"कीमत","العملة":"मुद्रा","ريال يمني":"यमनी रियाल","دولار أمريكي":"अमेरिकी डॉलर","الدولة":"देश","الوصف والتفاصيل":"विवरण","إرسال الإعلان للمراجعة":"समीक्षा के लिए भेजें","إعلاناتي في السوق":"मेरी लिस्टिंग","المنتجات المعروضة":"उपलब्ध उत्पाद","طلباتي في السوق":"मेरे ऑर्डर","تحديث الطلبات":"ऑर्डर रीफ़्रेश करें","سجّل الدخول لعرض الطلبات.":"ऑर्डर देखने के लिए लॉग इन करें।"}
 };
+
+function translateMarketTree(root){
+ const dict=marketDictionary[marketLang.value]||{};
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let node;
+ while((node=walker.nextNode())){
+  if(node.parentElement&&node.parentElement.closest("script,style"))continue;
+  let value=node.nodeValue;
+  Object.keys(dict).sort((a,b)=>b.length-a.length).forEach(key=>{if(key&&value.includes(key))value=value.split(key).join(dict[key]);});
+  if(value!==node.nodeValue)node.nodeValue=value;
+ }
+ if(root.querySelectorAll)root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(dict[el.placeholder])el.placeholder=dict[el.placeholder];});
+}
 function applyMarketLanguage(){
- const lang=marketLang.value,dict=marketDictionary[lang]||{};
+ const lang=marketLang.value;
  document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"||lang==="ur")?"rtl":"ltr";
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
- while((node=walker.nextNode())){const raw=node.nodeValue,trim=raw.trim();if(dict[trim])node.nodeValue=raw.replace(trim,dict[trim]);}
- document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(dict[el.placeholder])el.placeholder=dict[el.placeholder];});
+ translateMarketTree(document.body);
  try{localStorage.setItem("alhumairi-language",lang);}catch(e){}
 }
 let savedMarketLang="ar";try{savedMarketLang=localStorage.getItem("alhumairi-language")||"ar";}catch(e){}
 marketLang.value=["ar","en","fr","tr","ur","hi"].includes(savedMarketLang)?savedMarketLang:"ar";
 marketLang.addEventListener("change",applyMarketLanguage);applyMarketLanguage();
-const URL="https://ivjkcfeijykqnivyvhrp.supabase.co",KEY="sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM";
-const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const marketTranslationObserver=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)translateMarketTree(node);});
+marketTranslationObserver.observe(document.body,{childList:true,subtree:true});
+
 let user=null,profile=null,all=[];
 $("theme").onclick=()=>{document.body.classList.toggle("dark");$("theme").textContent=document.body.classList.contains("dark")?"☀ الوضع النهاري":"☾ الوضع الليلي";};
 const cats={medical_devices:"الأجهزة الطبية",clinic_equipment:"تجهيزات المنشآت",lab_equipment:"أجهزة المختبرات",dental:"أدوات الأسنان",consumables:"مستهلكات طبية",furniture:"أثاث طبي",maintenance:"صيانة وقطع غيار",other:"أخرى"};
