@@ -104,7 +104,7 @@ main{padding:28px 0 46px}.card{background:#fff;border:1px solid var(--line);bord
 <main class="wrap"><article class="card">
 <span class="eyebrow">فرصة وظيفية منشورة عبر منصة الحميري</span>
 <h1>${e(title)}</h1>
-<div class="salary"><span>الراتب المعروض</span><strong data-salary-fallback="${job.salary_min === null && job.salary_max === null ? "true" : "false"}">${e(salary)}</strong></div>
+<div class="salary"><span>الراتب المعروض</span><strong data-salary-fallback="${(job.salary_min === null || job.salary_min === undefined) && (job.salary_max === null || job.salary_max === undefined) ? "true" : "false"}">${e(salary)}</strong></div>
 <div class="meta"><span class="chip" data-specialty-fallback="${!job.specialty ? "true" : "false"}">${e(specialty)}</span><span class="chip" data-place-fallback="${!job.city && !job.country ? "true" : "false"}">${e(place)}</span><span class="chip" data-experience-fallback="${job.required_experience_years === null || job.required_experience_years === undefined ? "true" : "false"}">الخبرة: ${job.required_experience_years === null || job.required_experience_years === undefined ? "غير محددة" : e(job.required_experience_years + " سنة")}</span><span class="chip" data-type-fallback="${!job.employment_type ? "true" : "false"}">${e(job.employment_type || "نوع العمل غير محدد")}</span></div>
 ${section("الوصف الوظيفي", job.description)}
 ${section("الشروط والمتطلبات", job.requirements)}
@@ -139,7 +139,7 @@ ${published ? section("تاريخ النشر", date) : ""}
   if(fixed[0])fixed[0].textContent=v[2];
   if(fixed[1])fixed[1].textContent=v[3];
   document.querySelectorAll(".block h2").forEach((el,i)=>{if(v[7+i])el.textContent=v[7+i];});
-  const exp=document.querySelector(".meta .chip:nth-child(3)");if(exp){if(exp.dataset.experienceFallback==="true")exp.textContent=v[4]+v[30];else{const raw=exp.textContent.replace(/^الخبرة:\s*/,"").replace(/^Experience:\s*/,"").replace(/^Expérience\s*:\s*/,"").replace(/^Deneyim:\s*/,"").replace(/^تجربہ:\s*/,"").replace(/^अनुभव:\s*/,"");exp.textContent=v[4]+raw;}}
+  const exp=document.querySelector(".meta .chip:nth-child(3)");if(exp){if(exp.dataset.experienceFallback==="true")exp.textContent=v[4]+v[29];else{const raw=exp.textContent.replace(/^الخبرة:\s*/,"").replace(/^Experience:\s*/,"").replace(/^Expérience\s*:\s*/,"").replace(/^Deneyim:\s*/,"").replace(/^تجربہ:\s*/,"").replace(/^अनुभव:\s*/,"");exp.textContent=v[4]+raw;}}
   const type=document.querySelector(".meta .chip:nth-child(4)");if(type&&type.dataset.typeFallback==="true")type.textContent=v[6];const salaryFallback=document.querySelector("[data-salary-fallback=true]");if(salaryFallback)salaryFallback.textContent=v[26];const specialtyFallback=document.querySelector("[data-specialty-fallback=true]");if(specialtyFallback)specialtyFallback.textContent=v[27];const placeFallback=document.querySelector("[data-place-fallback=true]");if(placeFallback)placeFallback.textContent=v[28];
   const notice=document.querySelector(".notice");if(notice){notice.innerHTML="<strong>"+v[15]+"</strong> "+v[16];}
   const buttons=document.querySelectorAll(".actions .btn");[17,18,19].forEach((idx,i)=>{if(buttons[i])buttons[i].lastChild.textContent=" "+v[idx];});
