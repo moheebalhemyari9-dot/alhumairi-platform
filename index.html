@@ -1037,6 +1037,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
 <section id="memberSubscriptions" class="card" style="margin:24px auto;max-width:1100px;padding:22px;border:1px solid #d7ad54;display:none">
  <div class="section-title"><h2>باقات واشتراكات منصة الحميري</h2><span class="status">الريال اليمني والدولار</span></div>
  <p class="muted">اختر الباقة المناسبة. الباقة المجانية متاحة دائماً، ولا توجد فترة تجريبية. الاشتراكات المدفوعة تُفعّل بعد مراجعة الإدارة لإيصال التحويل.</p>
+ <p id="memberExchangeRateNote" class="muted" aria-live="polite">أسعار الريال اليمني تقديرية، وتُحدّثها الإدارة حسب سعر الصرف في صنعاء وعدن.</p>
  <div id="memberCurrentSubscription" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ التحقق من اشتراكك…</div>
  <div id="memberPlansList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">جارٍ تحميل الباقات…</div>
  <div id="memberPaymentForm" class="card" style="display:none;margin-top:18px;padding:16px">
@@ -1460,7 +1461,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   const now=new Date().toISOString();
   const {data,error}=await db.from("member_subscriptions").select("id,starts_at,ends_at,subscription_plans(tier,is_active)").eq("user_id",userId).eq("status","active").lte("starts_at",now).order("created_at",{ascending:false}).limit(10);
   if(error){console.warn("Subscription permission check failed:",error.message);return false;}
-  return (data||[]).some(s=>["silver","gold"].includes(s.subscription_plans?.tier)&&s.subscription_plans?.is_active===true&&(!s.ends_at||new Date(s.ends_at).getTime()>Date.now()));
+  return (data||[]).some(s=>["silver","gold","platinum"].includes(s.subscription_plans?.tier)&&s.subscription_plans?.is_active===true&&(!s.ends_at||new Date(s.ends_at).getTime()>Date.now()));
  }
  const applyingJobIds=new Set();
  async function apply(jobId){
@@ -2519,6 +2520,9 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   const {data:p}=await db.from("profiles").select("role").eq("id",u.id).maybeSingle();role=p?.role;loading=false;
   if(!["candidate","facility","agency","employer"].includes(role))return;
   box.style.display="block";
+  const {data:fx}=await db.from("subscription_exchange_rates").select("rate_sanaa,rate_aden,rate_date,rate_source").eq("id",true).maybeSingle();
+  const fxNote=$("memberExchangeRateNote");
+  if(fx&&fxNote)fxNote.textContent="أسعار التحويل المعتمدة: صنعاء "+Number(fx.rate_sanaa).toLocaleString("en-US")+" ريال لكل دولار (الطبعة القديمة)، وعدن "+Number(fx.rate_aden).toLocaleString("en-US")+" ريال لكل دولار (الطبعة الجديدة). آخر تحديث: "+new Date(fx.rate_date+"T00:00:00").toLocaleDateString("ar")+" — المبالغ المحلية تقديرية.";
   const target=role==="employer"?"facility":role;
   const statusBox=$("memberCurrentSubscription");
   const {data:current}=await db.from("member_subscriptions").select("status,billing_cycle,amount,currency,starts_at,ends_at,subscription_plans(name_ar,tier)").eq("user_id",u.id).in("status",["active","pending"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
