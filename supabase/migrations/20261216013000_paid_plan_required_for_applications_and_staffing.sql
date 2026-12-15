@@ -17,16 +17,19 @@ WITH CHECK (
       AND p.role = 'candidate'
       AND p.account_status = 'active'
   )
-  AND EXISTS (
-    SELECT 1
-    FROM public.member_subscriptions ms
-    JOIN public.subscription_plans sp ON sp.id = ms.plan_id
-    WHERE ms.user_id = (SELECT auth.uid())
-      AND ms.status = 'active'
-      AND sp.tier IN ('silver', 'gold')
-      AND sp.is_active = true
-      AND ms.starts_at <= now()
-      AND (ms.ends_at IS NULL OR ms.ends_at > now())
+  AND (
+    request_type IS DISTINCT FROM 'staff'
+    OR EXISTS (
+      SELECT 1
+      FROM public.member_subscriptions ms
+      JOIN public.subscription_plans sp ON sp.id = ms.plan_id
+      WHERE ms.user_id = (SELECT auth.uid())
+        AND ms.status = 'active'
+        AND sp.tier IN ('silver', 'gold')
+        AND sp.is_active = true
+        AND ms.starts_at <= now()
+        AND (ms.ends_at IS NULL OR ms.ends_at > now())
+    )
   )
 );
 
