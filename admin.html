@@ -1752,7 +1752,7 @@ async function deleteAnnouncement(id){
     if(error)throw error;
     if(!data?.id)throw new Error("لم يصل تأكيد حفظ الوظيفة من قاعدة البيانات.");
     msg("تم نشر الوظيفة وحفظها بنجاح.","success");
-    ["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobSpecialty","jobRequiredExperience","jobSalaryMin","jobSalaryMax","jobHousing","jobFood","jobCommission","jobExpires"].forEach(id=>$(id).value="");
+    ["jobTitle","jobDescription","jobRequirements","jobCountry","jobCity","jobProfessionalCategory","jobSpecialty","jobRequiredRank","jobRequiredCertification","jobRequiredExperience","jobSalaryMin","jobSalaryMax","jobHousing","jobFood","jobCommission","jobExpires"].forEach(id=>$(id).value="");
     await Promise.all([loadJobs(),adminJobs(),adminStats()]);
   }catch(error){
     console.error("addJob failed:",error);
