@@ -2636,16 +2636,18 @@ function initAdminLanguage(){
  };
  const originalText=new WeakMap(),originalAttrs=new WeakMap();
  const dict=()=>dictionaries[lang]||{};
+ function translateTextNode(node){
+  const raw=originalText.has(node)?originalText.get(node):node.nodeValue;
+  if(!originalText.has(node))originalText.set(node,raw);
+  const key=raw.trim();if(!key)return;
+  const leading=raw.match(/^\s*/)?.[0]||"",trailing=raw.match(/\s*$/)?.[0]||"";
+  node.nodeValue=leading+(dict()[key]||key)+trailing;
+ }
  function translateTree(root){
   if(!root)return;
+  if(root.nodeType===Node.TEXT_NODE){translateTextNode(root);return;}
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let node;while((node=walker.nextNode())){
-   const raw=originalText.has(node)?originalText.get(node):node.nodeValue;
-   if(!originalText.has(node))originalText.set(node,raw);
-   const key=raw.trim();if(!key)continue;
-   const leading=raw.match(/^\s*/)?.[0]||"",trailing=raw.match(/\s*$/)?.[0]||"";
-   node.nodeValue=leading+(dict()[key]||key)+trailing;
-  }
+  let node;while((node=walker.nextNode()))translateTextNode(node);
   const elements=root.nodeType===Node.ELEMENT_NODE?[root,...root.querySelectorAll("*")]:[];
   elements.forEach(el=>{
    ["placeholder","title","aria-label"].forEach(attr=>{
