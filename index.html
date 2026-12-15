@@ -2507,13 +2507,24 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  const box=document.getElementById("memberSubscriptions"),list=document.getElementById("memberPlansList"),form=document.getElementById("memberPaymentForm");
  if(!box||!window.supabase?.createClient)return;
  const db=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
- let user=null,role=null,selected=null,plans=[],loading=false,paymentSettings={};
+ let user=null,role=null,selected=null,plans=[],loading=false,paymentMethodsByCurrency={},selectedPaymentMethod=null;
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const showPrice=(v,currency)=>v==null?"غير محدد":Number(v).toLocaleString("en-US")+" "+currency;
  function amount(p){const cycle=$("memberPayCycle").value,currency=$("memberPayCurrency").value,market=$("memberPayCity").value;if(currency==="YER")return cycle==="yearly"?p.yearly_price_yer:(market==="aden"?p.monthly_price_yer_aden:p.monthly_price_yer_sanaa);return cycle==="yearly"?p.yearly_price_usd:p.monthly_price_usd;}
  function refreshAmount(){if(!selected)return;const v=amount(selected);$("memberPaymentAmount").textContent=v==null?"هذه العملة أو الدورة غير مسعّرة حالياً. اختر خياراً آخر أو تواصل مع الإدارة.":"المبلغ المطلوب: "+Number(v).toLocaleString("en-US")+" "+$("memberPayCurrency").value;}
- function renderPaymentInstructions(){const s=paymentSettings[$("memberPayCurrency").value],el=$("memberPaymentInstructions");if(!s){el.textContent="لا توجد وسيلة تحويل مفعّلة لهذه العملة حالياً. اختر العملة الأخرى أو انتظر تحديث الإدارة.";return;}el.innerHTML="<strong>المستفيد:</strong> "+esc(s.beneficiary_name)+"<br><strong>بيانات التحويل:</strong> "+esc(s.account_details)+"<br><strong>التعليمات:</strong><br>"+esc(s.instructions||"حوّل المبلغ المحدد ثم أرفق صورة الإيصال.")+"<p class=\"muted\">تنبيه: يتم التحويل مباشرة إلى حساب أو محفظة المستفيد الموضحة أعلاه، وليس إلى رصيد داخل المنصة. لا تحوّل قبل التأكد من اسم المستفيد والبيانات.</p>";}
+ function renderPaymentInstructions(){
+  const currency=$("memberPayCurrency").value,methods=paymentMethodsByCurrency[currency]||[],el=$("memberPaymentInstructions");
+  selectedPaymentMethod=methods.find(m=>m.id===selectedPaymentMethod?.id)||methods[0]||null;
+  if(!methods.length){el.textContent="لا توجد وسيلة تحويل مفعّلة لهذه العملة حالياً. اختر العملة الأخرى أو انتظر تحديث الإدارة.";return;}
+  const options=methods.map(m=>'<option value="'+esc(m.id)+'" '+(selectedPaymentMethod?.id===m.id?'selected':'')+'>'+esc(m.display_name)+'</option>').join("");
+  const m=selectedPaymentMethod;
+  const details=m.method_type==="wallet"
+   ? '<strong>رقم الجوال:</strong> '+esc(m.mobile_number||"غير متوفر")
+   : '<strong>البنك/المنطقة:</strong> '+esc(m.bank_name||"")+'<br><strong>رقم الحساب:</strong> '+esc(m.account_number||"")+(m.primary_account?'<br><strong>الحساب الأساسي:</strong> '+esc(m.primary_account):"")+(m.branch_name?'<br><strong>الفرع:</strong> '+esc(m.branch_name):"");
+  el.innerHTML='<label for="memberPaymentMethodSelect"><strong>اختر وسيلة التحويل:</strong></label><select id="memberPaymentMethodSelect" style="width:100%;margin:8px 0;padding:10px;border-radius:8px">'+options+'</select><strong>المستفيد:</strong> '+esc(m.beneficiary_name)+'<br>'+details+'<br><strong>التعليمات:</strong><br>'+esc(m.instructions||"حوّل المبلغ المحدد ثم أرفق صورة الإيصال.")+'<p class="muted">تنبيه: يتم التحويل مباشرة إلى حساب أو محفظة المستفيد الموضحة أعلاه، وليس إلى رصيد داخل المنصة. لا تحوّل قبل التأكد من اسم المستفيد والبيانات.</p>';
+  $("memberPaymentMethodSelect").onchange=e=>{selectedPaymentMethod=methods.find(x=>x.id===e.target.value)||null;renderPaymentInstructions();};
+ }
  async function boot(){
   if(loading)return;loading=true;
   const {data:{user:u}}=await db.auth.getUser();if(!u){loading=false;return;}user=u;
@@ -2534,8 +2545,8 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   const {data,error}=await db.from("subscription_plans").select("*").eq("target_role",target).eq("is_active",true).order("sort_order");
   if(error){list.textContent="تعذر تحميل الباقات حالياً.";return;}
   plans=data||[];
-  const {data:ps}=await db.from("subscription_payment_settings").select("currency,beneficiary_name,account_details,instructions,is_enabled").eq("is_enabled",true);
-  paymentSettings=Object.fromEntries((ps||[]).map(s=>[s.currency,s]));
+  const {data:ps,error:paymentMethodsError}=await db.from("subscription_payment_methods").select("id,method_type,display_name,currency,beneficiary_name,bank_name,account_number,primary_account,branch_name,mobile_number,instructions").eq("is_enabled",true).order("sort_order");
+  if(paymentMethodsError){paymentMethodsByCurrency={};}else{paymentMethodsByCurrency=(ps||[]).reduce((acc,m)=>{(acc[m.currency]??=[]).push(m);return acc;},{});}
   list.innerHTML=plans.map(p=>`<article class="card" style="padding:17px;border:1px solid #d7ad54">
    <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p>${p.tier==="free"?"":`<div class="muted" style="line-height:1.9"><strong>شهري بالدولار: ${showPrice(p.monthly_price_usd,"USD")}</strong><br>صنعاء — الطبعة القديمة: ${showPrice(p.monthly_price_yer_sanaa,"YER")}<br>عدن — الطبعة الجديدة: ${showPrice(p.monthly_price_yer_aden,"YER")}<br>سنوي بالدولار: ${showPrice(p.yearly_price_usd,"USD")}</div>`}<ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
    ${p.tier==="free"?'<strong>مجاناً دائماً</strong><button type="button" data-free-plan="'+p.id+'">تفعيل الباقة المجانية</button>':'<button type="button" data-plan="'+p.id+'">اختيار الباقة</button>'}
@@ -2548,7 +2559,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   const notice=$("memberSubscriptionNotice"),file=$("memberProofFile").files?.[0],currency=$("memberPayCurrency").value,cycle=$("memberPayCycle").value,price=amount(selected);
   if(!selected||!file){notice.textContent="اختر باقة وأرفق إيصال التحويل.";return;}
   if(price==null||Number(price)<=0){notice.textContent="سعر هذه الباقة غير مضبوط بعد. يرجى مراجعة الإدارة.";return;}
-  if(!paymentSettings[currency]){notice.textContent="لا توجد وسيلة تحويل مفعّلة لهذه العملة. اختر العملة الأخرى.";return;}
+  if(!selectedPaymentMethod||selectedPaymentMethod.currency!==currency){notice.textContent="اختر وسيلة تحويل متاحة لهذه العملة أولاً.";return;}
   if(!["image/jpeg","image/png","application/pdf"].includes(file.type)||file.size>5*1024*1024){notice.textContent="الإيصال يجب أن يكون JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت.";return;}
   const btn=$("memberSubmitPayment");btn.disabled=true;notice.textContent="جارٍ إرسال طلب الاشتراك…";
   try{
