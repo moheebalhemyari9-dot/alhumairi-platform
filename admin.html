@@ -2864,7 +2864,7 @@ function initAdminTheme(){
   const say=(msg,bad=false)=>{notice.textContent=msg;notice.className="notice "+(bad?"error":"success");notice.classList.remove("hidden");};
   plansBox.textContent="جارٍ تحميل الباقات…";paymentsBox.textContent="جارٍ تحميل الطلبات…";
   const fxBox=$("subscriptionExchangeRatesAdmin");
-  const {data:fx,error:fxError}=await db.from("subscription_exchange_rates").select("*").eq("id",true).maybeSingle();
+  const {data:fx,error:fxError}=await db.rpc("get_subscription_exchange_rates");
   if(fxError){fxBox.textContent="تعذر تحميل أسعار الصرف: "+fxError.message;}
   else if(fx){
    fxBox.innerHTML=`
