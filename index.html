@@ -1117,14 +1117,14 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
     const wa="https://wa.me/?text="+encodeURIComponent(shareText+" "+shareUrl);
     const fb="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl);
     const tg="https://t.me/share/url?url="+encodeURIComponent(shareUrl)+"&text="+encodeURIComponent(shareText);
-    const searchable=[j.title,j.specialty,j.city,j.country,j.description,j.employment_type,j.qualification,j.housing_details,j.food_details,j.commission_details,j.other_benefits].filter(Boolean).join(" ");
+    const searchable=[j.title,j.specialty,j.professional_category,j.required_professional_rank,j.required_certification,j.city,j.country,j.description,j.employment_type,j.qualification,j.housing_details,j.food_details,j.commission_details,j.other_benefits].filter(Boolean).join(" ");
     const benefitItems=[["السكن",j.housing_details],["التغذية",j.food_details],["العمولة",j.commission_details],["ساعات العمل",j.working_hours],["مزايا إضافية",j.other_benefits]].filter(([,value])=>String(value||"").trim());
     const benefitsMarkup=benefitItems.length?benefitItems.map(([label,value])=>'<span><b>'+label+':</b> '+esc(value)+'</span>').join(""):'<span>تفاصيل المزايا تحدد في تفاصيل الوظيفة</span>';
     return `<article class="job royal-job-card" data-job-card="${j.id}" data-search-text="${esc(searchable)}">
       <div class="job-card-topline"><span class="job-opportunity-mark">✦ فرصة مهنية</span>${isTestJob?'<span class="job-test-label">اختبار عرض</span>':'<span class="job-published-label">متاحة للتقديم</span>'}</div>
       <div class="job-heading-row"><div><span class="job-overline">منصة الحميري الدولية</span><h3>${esc(j.title)}</h3></div><div class="job-emblem" aria-hidden="true">هـ</div></div>
       <div class="job-salary-panel"><span>الراتب المعروض</span><strong>${esc(salary)}</strong></div>
-      <div class="job-meta job-premium-meta"><span class="job-chip">✦ ${esc(j.specialty||"متاح لجميع التخصصات")}</span><span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip">◷ ${esc(experience)}</span><span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
+      <div class="job-meta job-premium-meta"><span class="job-chip">✦ ${esc(j.specialty||"متاح لجميع التخصصات")}</span>${j.required_professional_rank?`<span class="job-chip">الدرجة: ${esc(j.required_professional_rank)}</span>`:""}${j.required_certification?`<span class="job-chip">الشهادة: ${esc(j.required_certification)}</span>`:""}<span class="job-chip">⌖ ${esc([j.city,j.country].filter(Boolean).join("، ")||"الموقع حسب الإعلان")}</span><span class="job-chip">◷ ${esc(experience)}</span><span class="job-chip">${esc(j.employment_type||"نوع العمل غير محدد")}</span></div>
       <p class="job-summary job-description-preview">${esc(j.description||"فرصة مهنية متاحة عبر منصة الحميري.")}</p>
       <div class="job-benefits-row" aria-label="مزايا الوظيفة">${benefitsMarkup}</div>
       <div class="job-footer"><span class="job-published">◷ نُشرت: ${dateTime(published)}</span><span class="job-views" data-view-count="${j.id}">👁 ${viewMap.get(j.id)||0} مشاهدة</span></div>
