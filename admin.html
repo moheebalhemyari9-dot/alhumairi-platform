@@ -1317,7 +1317,10 @@ body.admin-route.admin-night #adminPanel .admin-nav-details .admin-quick-nav{bor
  <div class="section-title"><h3>إدارة الاشتراكات والباقات</h3><button type="button" class="secondary" id="refreshSubscriptionAdmin">تحديث الاشتراكات</button></div>
  <p class="muted">العملة: ريال يمني ودولار. الدفع يدوي فقط. لا توجد فترة تجريبية. لا تُفعّل أي باقة مدفوعة قبل تحديد أسعارها ومراجعة إيصال الدفع.</p>
  <div id="subscriptionAdminNotice" class="notice hidden" aria-live="polite"></div>
- <h4>الباقات والأسعار</h4><div id="subscriptionPlansAdmin" class="muted">جارٍ تحميل الباقات…</div>
+ <h4>أسعار الصرف للريال اليمني</h4>
+ <p class="muted">يُستخدم سعر الدولار الأساسي لحساب المقابل المحلي تلقائياً لجميع الباقات المدفوعة. صنعاء بالطبعة القديمة وعدن بالطبعة الجديدة. لا تُفعّل الباقات المدفوعة هنا تلقائياً.</p>
+ <div id="subscriptionExchangeRatesAdmin" class="card" style="padding:14px;margin:10px 0">جارٍ تحميل أسعار الصرف…</div>
+ <h4 style="margin-top:22px">الباقات والأسعار</h4><div id="subscriptionPlansAdmin" class="muted">جارٍ تحميل الباقات…</div>
  <h4 style="margin-top:22px">بيانات التحويل البنكي / الحوالات</h4>
  <p class="muted">أدخل بيانات الاستلام الصحيحة لكل عملة. لن يظهر خيار الدفع للمشتركين إلا بعد تفعيل بيانات العملة.</p>
  <div id="subscriptionPaymentSettingsAdmin">جارٍ تحميل بيانات الدفع…</div>
@@ -2860,6 +2863,33 @@ function initAdminTheme(){
   const notice=$("subscriptionAdminNotice"),plansBox=$("subscriptionPlansAdmin"),paymentsBox=$("subscriptionPaymentsAdmin");
   const say=(msg,bad=false)=>{notice.textContent=msg;notice.className="notice "+(bad?"error":"success");notice.classList.remove("hidden");};
   plansBox.textContent="جارٍ تحميل الباقات…";paymentsBox.textContent="جارٍ تحميل الطلبات…";
+  const fxBox=$("subscriptionExchangeRatesAdmin");
+  const {data:fx,error:fxError}=await db.from("subscription_exchange_rates").select("*").eq("id",true).maybeSingle();
+  if(fxError){fxBox.textContent="تعذر تحميل أسعار الصرف: "+fxError.message;}
+  else if(fx){
+   fxBox.innerHTML=`
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+     <label>سعر الدولار في صنعاء — الطبعة القديمة<input id="fxRateSanaa" type="number" min="1" step="0.01" value="${Number(fx.rate_sanaa)}"></label>
+     <label>سعر الدولار في عدن — الطبعة الجديدة<input id="fxRateAden" type="number" min="1" step="0.01" value="${Number(fx.rate_aden)}"></label>
+     <label>تاريخ سعر الصرف<input id="fxRateDate" type="date" value="${esc(fx.rate_date)}"></label>
+    </div>
+    <label>مصدر السعر / ملاحظة<input id="fxRateSource" type="text" maxlength="300" value="${esc(fx.rate_source||"")}" placeholder="مصدر السعر أو تاريخ التحقق"></label>
+    <p class="muted">آخر حفظ: ${new Date(fx.updated_at).toLocaleString("ar")}</p>
+    <button type="button" id="saveSubscriptionFxRates">حفظ أسعار الصرف وإعادة حساب أسعار الباقات</button>`;
+   $("saveSubscriptionFxRates").onclick=async()=>{
+    const rateSanaa=Number($("fxRateSanaa").value),rateAden=Number($("fxRateAden").value),rateDate=$("fxRateDate").value,rateSource=$("fxRateSource").value.trim();
+    if(!Number.isFinite(rateSanaa)||rateSanaa<=0||!Number.isFinite(rateAden)||rateAden<=0||!rateDate){say("أدخل سعري صرف صحيحين وتاريخاً صالحاً.",true);return;}
+    const saveFx=$("saveSubscriptionFxRates");saveFx.disabled=true;
+    try{
+     const {data,error}=await db.rpc("admin_set_subscription_exchange_rates",{p_rate_sanaa:rateSanaa,p_rate_aden:rateAden,p_rate_date:rateDate,p_rate_source:rateSource||null});
+     if(error)throw error;
+     if(data!==true)throw new Error("لم يؤكد النظام تحديث أسعار الصرف.");
+     say("تم حفظ أسعار الصرف وإعادة حساب المقابل بالريال لجميع الباقات المدفوعة. لم يتم تفعيل أي باقة.");
+     await loadSubscriptionAdmin();
+    }catch(error){say("تعذر تحديث أسعار الصرف: "+(error?.message||"خطأ غير معروف"),true);}
+    finally{saveFx.disabled=false;}
+   };
+  }
   const {data:plans,error:pe}=await db.from("subscription_plans").select("*").order("target_role").order("sort_order");
   if(pe){plansBox.textContent="تعذر تحميل الباقات: "+pe.message;return;}
   plansBox.innerHTML=(plans||[]).map(p=>`
