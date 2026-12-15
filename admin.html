@@ -1544,17 +1544,12 @@ async function deleteAnnouncement(id){
   if(currentUser){
    if(document.body.classList.contains("admin-route")){
     if(!session?.access_token)throw new Error("لم يتم استلام رمز جلسة الدخول. سجّل الدخول مجدداً.");
-    const profileRequest=(async()=>{
-     const response=await fetch(SUPABASE_URL+"/rest/v1/profiles?select=id,role,account_status&id=eq."+encodeURIComponent(currentUser.id),{
-      method:"GET",
-      headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token,Accept:"application/json"}
-     });
-     const payload=await response.json().catch(()=>null);
-     if(!response.ok)throw new Error(payload?.message||payload?.details||("تعذر قراءة ملف المدير (HTTP "+response.status+")."));
-     return Array.isArray(payload)?(payload[0]||null):null;
-    })();
-    profile=await withTimeout(profileRequest,15000,"تأخر اتصال قاعدة البيانات أثناء قراءة صلاحية المدير.");
+    const profileRequest=db.from("profiles").select("id,role,account_status").eq("id",currentUser.id).maybeSingle();
+    const profileResult=await withTimeout(profileRequest,15000,"تأخر اتصال قاعدة البيانات أثناء قراءة صلاحية المدير.");
+    if(profileResult.error)throw new Error("تعذر قراءة صلاحية المدير: "+profileResult.error.message);
+    profile=profileResult.data||null;
     profileError=null;
+    if(!profile)throw new Error("تم تسجيل الدخول، لكن لا يوجد سجل ملف شخصي مرتبط بهذا الحساب.");
    }else{
     const first=await withTimeout(db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle(),30000,"انتهت مهلة تحميل بيانات الحساب بعد 30 ثانية. تحقق من اتصال الإنترنت ثم أعد المحاولة.");
     profile=first.data; profileError=first.error;
@@ -1673,8 +1668,12 @@ async function deleteAnnouncement(id){
    if(error)throw error;
    if(!data?.session?.user)throw new Error("لم تُستلم جلسة دخول. تحقق من البريد وكلمة المرور ثم أعد المحاولة.");
    button.textContent="تم الدخول، جارٍ التحقق من صلاحية الحساب…";
-   await withTimeout(refreshSession(data.session),18000,"تم تسجيل الدخول، لكن تأخر التحقق من صلاحية الحساب. أعد المحاولة.");
-   if(isAdminRoute&&!isAdmin){show("authPanel",true);throw new Error("هذا الرابط مخصص للمديرين المعتمدين فقط. هذا الحساب ليس مديراً نشطاً.");}
+   try{
+    await withTimeout(refreshSession(data.session),20000,"تم تسجيل الدخول، لكن تأخر التحقق من صلاحية الحساب. أعد المحاولة.");
+   }catch(profileCheckError){
+    throw new Error("نجح التحقق من كلمة المرور، لكن تعذر تحميل صلاحية المدير: "+(profileCheckError?.message||"خطأ غير معروف"));
+   }
+   if(isAdminRoute&&!isAdmin){show("authPanel",true);throw new Error("تم تسجيل الدخول، لكن الحساب لا يملك صلاحية مدير نشط. تحقق من الدور وحالة الحساب.");}
    show("authPanel",false);
    if(pendingSignupPhoto&&currentUser&&!isAdmin)await withTimeout(uploadProfilePhoto(pendingSignupPhoto),12000,"تأخر رفع الصورة الشخصية. يمكنك رفعها لاحقاً من ملفك.");
    msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
