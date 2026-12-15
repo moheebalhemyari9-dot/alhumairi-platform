@@ -2964,15 +2964,40 @@ initAdminTheme();
 })();
 </script>
 
-<script id="admin-support-specialty-binding">
+<script id="admin-category-specialty-binding">
 (function(){
- const categories=["jobProfessionalCategory","editJobProfessionalCategory","editCategory"];
- const fields=["jobSpecialty","editJobSpecialty","editSpecialty"];
- const list="adminSupportSpecialties";
- function bind(){
-  categories.forEach((id,i)=>{const category=document.getElementById(id),field=document.getElementById(fields[i]);if(!category||!field||category.dataset.supportBound)return;category.dataset.supportBound="1";const apply=()=>{if(category.value==="support")field.setAttribute("list",list);else if(field.getAttribute("list")===list)field.removeAttribute("list");};category.addEventListener("change",apply);apply();});
+ const specialties={
+  medical:["طب بشري","طب الأسنان","طب الأطفال","الجراحة العامة","جراحة العظام","جراحة القلب","جراحة الأعصاب","جراحة الأوعية الدموية","جراحة التجميل","النساء والتوليد","طب الأسرة","الباطنة العامة","أمراض القلب","أمراض الجهاز الهضمي","أمراض الكلى","الأمراض الصدرية","الأعصاب","الأورام","الأمراض الجلدية","الطب النفسي","العيون","الأنف والأذن والحنجرة","المسالك البولية","التخدير والعناية المركزة","الطوارئ","الأشعة التشخيصية","الأشعة التداخلية","المختبرات الطبية","الأحياء الدقيقة","الكيمياء السريرية","أمراض الدم","بنك الدم","علم الأمراض","التمريض العام","تمريض الطوارئ","تمريض العناية المركزة","تمريض العمليات","القبالة","الصيدلة","الصيدلة السريرية","العلاج الطبيعي","التغذية العلاجية","مكافحة العدوى","التعقيم المركزي","الأطراف الصناعية","السمعيات","النطق والتخاطب","صحة الفم والأسنان","فني أسنان","فني مختبر","فني أشعة","فني تخدير","فني أجهزة طبية","أخرى"],
+  administrative:["إدارة المستشفيات","إدارة المراكز الطبية","إدارة المنشآت الصحية","الموارد البشرية","الجودة والاعتماد الصحي","إدارة المشاريع","إدارة العمليات","المحاسبة","المالية","التدقيق والمراجعة","المشتريات","المخازن والإمداد","التسويق","العلاقات العامة","خدمة العملاء","السكرتارية التنفيذية","التأمين الطبي","السجلات الطبية","المطالبات الطبية","الشؤون القانونية","إدارة الأعمال","إدارة المكاتب","أخرى"],
+  engineering:["الهندسة الطبية الحيوية","هندسة الأجهزة الطبية","صيانة الأجهزة الطبية","الهندسة الكهربائية","الهندسة الإلكترونية","الهندسة الميكانيكية","الهندسة المدنية","الهندسة المعمارية","هندسة الحاسوب","هندسة البرمجيات","الشبكات","تقنية المعلومات","أمن المعلومات","هندسة الاتصالات","التكييف والتبريد","السلامة المهنية","أخرى"],
+  support:["الاستقبال وخدمة العملاء","مساعد طبي","مساعد تمريض","مساعد صيدلي","مساعد مختبر","مساعد أشعة","التعقيم المركزي","النظافة ومكافحة العدوى","الأمن والسلامة","المخازن والإمداد","الصيانة العامة","السائقون والنقل والإسعاف","الخدمات الفندقية والمساندة","عامل خدمات","مراسل","أخرى"]
+ };
+ const pairs=[["jobProfessionalCategory","jobSpecialty"],["editJobProfessionalCategory","editJobSpecialty"],["editCategory","editSpecialty"]];
+ function installLists(){
+  Object.entries(specialties).forEach(([category,items])=>{
+   const id="adminSpecialties_"+category;
+   if(document.getElementById(id))return;
+   const list=document.createElement("datalist");list.id=id;
+   list.innerHTML=items.map(value=>"<option></option>").join("");
+   [...list.options].forEach((option,index)=>option.value=items[index]);
+   document.body.appendChild(list);
+  });
+  pairs.forEach(([categoryId,fieldId])=>{
+   const category=document.getElementById(categoryId),field=document.getElementById(fieldId);
+   if(!category||!field||category.dataset.specialtyBound)return;
+   category.dataset.specialtyBound="1";
+   const apply=()=>{
+    const selected=category.value;
+    const listId="adminSpecialties_"+selected;
+    if(specialties[selected])field.setAttribute("list",listId);
+    else field.removeAttribute("list");
+   };
+   category.addEventListener("change",apply);
+   apply();
+  });
  }
- bind();new MutationObserver(bind).observe(document.body,{childList:true,subtree:true});
+ installLists();
+ new MutationObserver(installLists).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
