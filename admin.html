@@ -2955,13 +2955,13 @@ function initAdminTheme(){
     finally{b.disabled=false;}
    });
   }
-  const {data:payments,error}=await db.from("subscription_payments").select("id,user_id,subscription_id,amount,currency,transfer_reference,proof_object_path,status,created_at,member_subscriptions(plan_id,billing_cycle)").order("created_at",{ascending:false}).limit(100);
+  const {data:payments,error}=await db.from("subscription_payments").select("id,user_id,subscription_id,amount,currency,payment_method,payment_method_id,transfer_reference,proof_object_path,status,created_at,member_subscriptions(plan_id,billing_cycle)").order("created_at",{ascending:false}).limit(100);
   if(error){paymentsBox.textContent="تعذر تحميل طلبات الدفع: "+error.message;return;}
   if(!payments?.length){paymentsBox.textContent="لا توجد طلبات دفع حتى الآن.";return;}
   paymentsBox.innerHTML=payments.map(p=>`
    <div class="card" style="padding:13px;margin:10px 0">
     <strong>طلب ${esc(p.status)} — ${Number(p.amount).toLocaleString("en-US")} ${esc(p.currency)}</strong>
-    <p>المستخدم: ${esc(p.user_id)}<br>رقم التحويل: ${esc(p.transfer_reference||"غير محدد")}<br>التاريخ: ${new Date(p.created_at).toLocaleString("ar")}</p>
+    <p>المستخدم: ${esc(p.user_id)}<br>وسيلة الدفع: ${esc(p.payment_method||"غير محددة")}<br>معرّف الوسيلة: ${esc(p.payment_method_id||"قديم")}<br>رقم التحويل: ${esc(p.transfer_reference||"غير محدد")}<br>التاريخ: ${new Date(p.created_at).toLocaleString("ar")}</p>
     <button type="button" class="secondary" data-proof="${esc(p.proof_object_path)}">عرض الإيصال</button>
     ${p.status==="pending"?'<button type="button" data-approve="'+p.id+'" data-sub="'+p.subscription_id+'" data-user="'+p.user_id+'">اعتماد الدفع وتفعيل الاشتراك</button> <button type="button" class="danger" data-reject="'+p.id+'" data-sub="'+p.subscription_id+'">رفض الطلب</button>':""}
    </div>`).join("");
