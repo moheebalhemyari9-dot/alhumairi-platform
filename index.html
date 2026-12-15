@@ -737,7 +737,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
- <button type="button" id="mainMenuToggle" class="main-menu-toggle" aria-expanded="false" aria-controls="mainMenuPanel"><span class="menu-toggle-icon">☰</span><span>القائمة</span></button><nav id="mainMenuPanel" class="main-menu-panel" aria-label="القائمة الرئيسية"><div class="menu-section-label">الإعدادات</div><div class="site-tools" aria-label="إعدادات العرض"><button type="button" class="utility-btn" id="languageToggle" aria-label="Switch language">EN</button><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><div class="menu-section-label">التخصيص والقراءة</div><button type="button" class="reading-settings-open" id="readingSettingsOpen">⚙ إعدادات المظهر والقراءة</button><div class="menu-section-label">أقسام المنصة</div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><a class="secondary" href="/marketplace.html" style="display:block;text-align:center;text-decoration:none;padding:10px 14px;border-radius:10px;margin:4px 0">⚕ السوق الطبي والأجهزة</a><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button type="button" class="secondary" id="inviteFriendsBtn">دعوة الأصدقاء</button><button type="button" class="secondary" id="menuReviewsBtn">تقييم المنصة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
+ <button type="button" id="mainMenuToggle" class="main-menu-toggle" aria-expanded="false" aria-controls="mainMenuPanel"><span class="menu-toggle-icon">☰</span><span>القائمة</span></button><nav id="mainMenuPanel" class="main-menu-panel" aria-label="القائمة الرئيسية"><div class="menu-section-label">الإعدادات</div><div class="site-tools" aria-label="إعدادات العرض"><label class="sr-only" for="languageSelect">لغة المنصة</label><select class="utility-btn" id="languageSelect" aria-label="اختر لغة المنصة" style="min-width:92px;color:inherit;background:transparent"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><div class="menu-section-label">التخصيص والقراءة</div><button type="button" class="reading-settings-open" id="readingSettingsOpen">⚙ إعدادات المظهر والقراءة</button><div class="menu-section-label">أقسام المنصة</div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><a class="secondary" href="/marketplace.html" style="display:block;text-align:center;text-decoration:none;padding:10px 14px;border-radius:10px;margin:4px 0">⚕ السوق الطبي والأجهزة</a><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button type="button" class="secondary" id="inviteFriendsBtn">دعوة الأصدقاء</button><button type="button" class="secondary" id="menuReviewsBtn">تقييم المنصة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
@@ -2072,10 +2072,12 @@ async function adminInbox(){
 
 <script id="homepage-preferences">
 (function(){
- const body=document.body,langBtn=document.getElementById("languageToggle"),themeBtn=document.getElementById("themeToggle");
- if(!langBtn||!themeBtn)return;
+ const body=document.body,langSelect=document.getElementById("languageSelect"),themeBtn=document.getElementById("themeToggle");
+ if(!langSelect||!themeBtn)return;
+ const supportedLanguages=["ar","en","fr","tr","ur","hi"];
  let language="ar",theme="light";
  try{theme=localStorage.getItem("alhumairi-theme")||"light";language=localStorage.getItem("alhumairi-language")||"ar";}catch(e){}
+ if(!supportedLanguages.includes(language))language="ar";
  const arabic={
   homeBtn:"الرئيسية",candidateRegisterNav:"دخول / تسجيل الكوادر",authBtn:"دخول الحساب",heroJobsBtn:"استكشف الوظائف",heroRegisterBtn:"ابدأ التسجيل",
   servicesTitle:"حلول توظيف متكاملة تحت إدارة واحدة",processTitle:"فرصك المهنية بإجراءات واضحة وخصوصية محفوظة",
@@ -2089,7 +2091,7 @@ async function adminInbox(){
  const el=id=>document.getElementById(id);
  function applyLanguage(){
   const en=language==="en",dict=en?english:arabic;
-  document.documentElement.lang=en?"en":"ar";document.documentElement.dir=en?"ltr":"rtl";
+  document.documentElement.lang=language;document.documentElement.dir=(language==="ar"||language==="ur")?"rtl":"ltr";
   Object.keys(dict).forEach(k=>{const node=el(k);if(node)node.textContent=dict[k];});
   const heroTitle=document.querySelector(".hero-copy h2"),kicker=document.querySelector(".hero-copy .royal-kicker"),desc=document.querySelector(".hero-copy>p");
   if(heroTitle)heroTitle.textContent=dict["hero-title"];if(kicker)kicker.textContent=dict["hero-kicker"];if(desc)desc.textContent=dict["hero-desc"];
@@ -2140,10 +2142,26 @@ async function adminInbox(){
    if(reviewIntro)reviewIntro.textContent="آراء الكوادر الطبية والمنشآت ومكاتب التوظيف الشريكة. التقييمات المنشورة ظاهرة للجميع وتخضع لإشراف الإدارة المركزية.";
    if(reviewFormTitle)reviewFormTitle.textContent="شاركنا تقييمك";
   }
+  const extra={
+   fr:{homeBtn:"Accueil",candidateRegisterNav:"Inscription des candidats",authBtn:"Connexion",heroJobsBtn:"Voir les offres",heroRegisterBtn:"Créer un compte",servicesTitle:"Solutions de recrutement intégrées",processTitle:"Des opportunités professionnelles avec un processus clair","hero-title":"Votre passerelle professionnelle vers un avenir meilleur","hero-kicker":"Plateforme internationale Al-Humairi","hero-desc":"Des opportunités médicales et administratives au Yémen et dans le Golfe, sous supervision centrale.",trustTitle:"Nos valeurs",tickerLabel:"Dernières annonces"},
+   tr:{homeBtn:"Ana Sayfa",candidateRegisterNav:"Aday Kaydı",authBtn:"Giriş Yap",heroJobsBtn:"İş İlanlarını Gör",heroRegisterBtn:"Kaydol",servicesTitle:"Kapsamlı İşe Alım Çözümleri",processTitle:"Açık süreçlerle kariyer fırsatları","hero-title":"Daha parlak bir gelecek için kariyer kapınız","hero-kicker":"Al-Humairi Uluslararası Platformu","hero-desc":"Merkezi yönetim gözetiminde Yemen ve Körfez bölgesinde sağlık ve idari iş fırsatları.",trustTitle:"Değerlerimiz",tickerLabel:"Son Duyurular"},
+   ur:{homeBtn:"صفحۂ اول",candidateRegisterNav:"امیدوار کا اندراج",authBtn:"اکاؤنٹ لاگ اِن",heroJobsBtn:"ملازمتیں دیکھیں",heroRegisterBtn:"رجسٹر کریں",servicesTitle:"مکمل بھرتی کی خدمات",processTitle:"واضح طریقہ کار کے ساتھ پیشہ ورانہ مواقع","hero-title":"روشن مستقبل کی جانب آپ کا پیشہ ورانہ راستہ","hero-kicker":"الحميري بین الاقوامی پلیٹ فارم","hero-desc":"مرکزی انتظامیہ کی نگرانی میں یمن اور خلیجی ممالک میں طبی اور انتظامی ملازمتیں۔",trustTitle:"ہماری اقدار",tickerLabel:"تازہ اعلانات"},
+   hi:{homeBtn:"होम",candidateRegisterNav:"उम्मीदवार पंजीकरण",authBtn:"लॉग इन",heroJobsBtn:"नौकरियां देखें",heroRegisterBtn:"पंजीकरण करें",servicesTitle:"संपूर्ण भर्ती समाधान",processTitle:"स्पष्ट प्रक्रिया के साथ करियर के अवसर","hero-title":"बेहतर भविष्य की ओर आपका करियर द्वार","hero-kicker":"अल-हुमैरी अंतरराष्ट्रीय मंच","hero-desc":"केंद्रीय प्रशासन की देखरेख में यमन और खाड़ी क्षेत्र में चिकित्सा और प्रशासनिक अवसर।",trustTitle:"हमारे मूल्य",tickerLabel:"नवीनतम घोषणाएं"}
+  };
+  const translated=extra[language];
+  if(translated){Object.keys(translated).forEach(k=>{const n=el(k);if(n)n.textContent=translated[k];});
+   const heroTitle=document.querySelector(".hero-copy h2"),kicker=document.querySelector(".hero-copy .royal-kicker"),desc=document.querySelector(".hero-copy>p");
+   if(heroTitle)heroTitle.textContent=translated["hero-title"];if(kicker)kicker.textContent=translated["hero-kicker"];if(desc)desc.textContent=translated["hero-desc"];
+   const trustHeading=el("trustValuesTitle");if(trustHeading)trustHeading.textContent=translated.trustTitle;
+   const ticker=document.querySelector(".ticker-label");if(ticker)ticker.textContent=translated.tickerLabel;
+   const heads=[...document.querySelectorAll(".service-card h3")],descs=[...document.querySelectorAll(".service-card p")],buttons=[...document.querySelectorAll(".service-card .service-link")];
+   const service=language==="fr"?[["Professionnels de santé","Établissements de santé","Agences de recrutement"],["Comptes professionnels pour médecins, infirmiers, techniciens et administrateurs.","Hôpitaux, centres médicaux et cliniques pour soumettre leurs besoins.","Agences partenaires soumettant des offres pour validation."],["Connexion / Inscription →","Inscription établissement →","Inscription agence →"]]:language==="tr"?[["Sağlık Profesyonelleri","Sağlık Kuruluşları","İşe Alım Ajansları"],["Doktorlar, hemşireler, teknisyenler ve yöneticiler için profesyonel hesaplar.","Hastaneler ve klinikler personel ihtiyaçlarını iletebilir.","Partner ajanslar onay için iş ilanı gönderebilir."],["Giriş / Kayıt →","Kuruluş Kaydı →","Ajans Kaydı →"]]:language==="ur"?[["طبی عملہ","طبی ادارے","بھرتی کے دفاتر"],["ڈاکٹروں، نرسوں، تکنیکی عملے اور منتظمین کے لیے پیشہ ورانہ اکاؤنٹس۔","ہسپتال اور کلینک عملے کی ضروریات جمع کرا سکتے ہیں۔","شراکت دار دفاتر منظوری کے لیے ملازمتیں بھیج سکتے ہیں۔"],["داخلہ / رجسٹریشن →","ادارے کی رجسٹریشن →","دفتر کی رجسٹریشن →"]]:[["चिकित्सा पेशेवर","स्वास्थ्य संस्थान","भर्ती एजेंसियां"],["डॉक्टरों, नर्सों, तकनीशियनों और प्रशासकों के लिए पेशेवर खाते।","अस्पताल और क्लीनिक कर्मचारियों की आवश्यकता भेज सकते हैं।","साझेदार एजेंसियां अनुमोदन के लिए नौकरियां भेज सकती हैं।"],["लॉगिन / पंजीकरण →","संस्थान पंजीकरण →","एजेंसी पंजीकरण →"]];
+   heads.forEach((n,i)=>{if(service[0][i])n.textContent=service[0][i];});descs.forEach((n,i)=>{if(service[1][i])n.textContent=service[1][i];});buttons.forEach((n,i)=>{if(service[2][i])n.textContent=service[2][i];});
+  }
   const clockHeading=document.querySelector(".clock-card-heading span:last-child");if(clockHeading)clockHeading.textContent=en?"Local Time":"التوقيت المحلي";
   const clockCity=document.querySelector(".clock-city");if(clockCity)clockCity.innerHTML=en?"Sana'a, Yemen <span>•</span> Asia/Aden (UTC+3)":"صنعاء، اليمن <span>•</span> Asia/Aden (UTC+3)";
   const tickerLabel=document.querySelector(".ticker-label");if(tickerLabel)tickerLabel.textContent=en?"Latest Updates":"آخر الإعلانات";
-  langBtn.textContent=en?"عربي":"EN";langBtn.setAttribute("aria-label",en?"التبديل إلى العربية":"Switch to Arabic");
+  langSelect.value=language;langSelect.setAttribute("aria-label",language==="ar"?"اختر لغة المنصة":"Select platform language");
  }
  function applyTheme(){
   body.dataset.theme=theme;
@@ -2153,7 +2171,7 @@ async function adminInbox(){
   themeBtn.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
   try{localStorage.setItem("alhumairi-theme",theme);}catch(e){}
  }
- langBtn.addEventListener("click",()=>{language=language==="ar"?"en":"ar";try{localStorage.setItem("alhumairi-language",language);}catch(e){}applyLanguage();applyTheme();});
+ langSelect.addEventListener("change",()=>{language=supportedLanguages.includes(langSelect.value)?langSelect.value:"ar";try{localStorage.setItem("alhumairi-language",language);}catch(e){}applyLanguage();applyTheme();});
  themeBtn.addEventListener("click",()=>{theme=theme==="light"?"dark":"light";applyTheme();});
  applyLanguage();applyTheme();
 })();
