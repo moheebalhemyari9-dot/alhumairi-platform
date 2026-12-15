@@ -2936,31 +2936,22 @@ function initAdminTheme(){
    }catch(error){say("تعذر حفظ الباقة: "+(error?.message||"خطأ غير معروف"),true);}
    finally{btn.disabled=false;}
   }));
-  const {data:paySettings,error:settingsError}=await db.from("subscription_payment_settings").select("*").order("currency");
+  const {data:paymentMethods,error:methodsError}=await db.from("subscription_payment_methods").select("*").order("sort_order");
   const settingsBox=$("subscriptionPaymentSettingsAdmin");
-  if(settingsError){settingsBox.textContent="تعذر تحميل بيانات التحويل: "+settingsError.message;}
+  if(methodsError){settingsBox.textContent="تعذر تحميل وسائل الدفع: "+methodsError.message;}
   else{
-   settingsBox.innerHTML=(paySettings||[]).map(s=>`
-    <div class="card" style="padding:14px;margin:10px 0">
-     <strong>${s.currency==="YER"?"الريال اليمني":"الدولار الأمريكي"}</strong>
-     <label>اسم المستفيد<input data-pay-setting="${s.currency}" data-field="beneficiary_name" value="${esc(s.beneficiary_name||"")}"></label>
-     <label>رقم الحساب / رقم المحفظة / وسيلة الاستلام<input data-pay-setting="${s.currency}" data-field="account_details" value="${esc(s.account_details||"")}"></label>
-     <label>تعليمات التحويل<textarea data-pay-setting="${s.currency}" data-field="instructions" rows="3">${esc(s.instructions||"")}</textarea></label>
-     <label><input type="checkbox" data-pay-setting="${s.currency}" data-field="is_enabled" ${s.is_enabled?"checked":""}> إظهار وسيلة الدفع للمشتركين</label>
-     <button type="button" data-save-pay-setting="${s.currency}">حفظ بيانات التحويل</button>
-    </div>`).join("");
-   settingsBox.querySelectorAll("[data-save-pay-setting]").forEach(b=>b.onclick=async()=>{
-    const currency=b.dataset.savePaySetting,fields={};
-    settingsBox.querySelectorAll('[data-pay-setting="'+currency+'"]').forEach(el=>fields[el.dataset.field]=el.type==="checkbox"?el.checked:el.value.trim()||null);
-    fields.updated_at=new Date().toISOString();fields.updated_by=currentUser.id;
-    if(fields.is_enabled&&(!fields.beneficiary_name||!fields.account_details)){say("أدخل اسم المستفيد ورقم الحساب قبل تفعيل وسيلة الدفع.",true);return;}
+   settingsBox.innerHTML='<p class="muted">فعّل فقط الوسائل التي تأكدت من ملكيتها وصحة بياناتها. الوسائل غير المفعّلة لا تظهر للمشتركين. حساب الريال السعودي محفوظ لكنه غير متاح لاشتراكات المنصة حالياً.</p>' +(paymentMethods||[]).map(m=>{
+    const details=m.method_type==="wallet"?"رقم الجوال: "+(m.mobile_number||"غير محدد"):"البنك: "+(m.bank_name||"")+" — الحساب: "+(m.account_number||"")+(m.primary_account?" — الأساسي: "+m.primary_account:"")+" — الفرع: "+(m.branch_name||"");
+    return '<div class="card" style="padding:14px;margin:10px 0"><strong>'+esc(m.display_name)+' — '+esc(m.currency)+'</strong><p>'+esc(details)+'<br>المستفيد: '+esc(m.beneficiary_name)+'</p><label><input type="checkbox" data-payment-method="'+m.id+'" '+(m.is_enabled?"checked":"")+'> إظهار هذه الوسيلة للمشتركين</label><button type="button" data-save-payment-method="'+m.id+'">حفظ حالة الوسيلة</button></div>';
+   }).join("");
+   settingsBox.querySelectorAll("[data-save-payment-method]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.savePaymentMethod,check=settingsBox.querySelector('[data-payment-method="'+id+'"]');
     b.disabled=true;
     try{
-     const {data,error}=await db.from("subscription_payment_settings").update(fields).eq("currency",currency).select("id,currency");
-     if(error)throw error;
-     if(!data?.length)throw new Error("لم يتم حفظ وسيلة الدفع؛ تحقق من صلاحية المدير.");
-     say("تم حفظ بيانات التحويل والتحقق من تحديثها.");
-    }catch(error){say("تعذر حفظ بيانات التحويل: "+(error?.message||"خطأ غير معروف"),true);}
+     const {data,error}=await db.from("subscription_payment_methods").update({is_enabled:check.checked,updated_at:new Date().toISOString()}).eq("id",id).select("id,is_enabled");
+     if(error)throw error;if(!data?.length)throw new Error("لم يتم حفظ حالة الوسيلة؛ تحقق من صلاحية المدير.");
+     say(check.checked?"تم تفعيل وسيلة الدفع وظهورها للمشتركين.":"تم إيقاف وسيلة الدفع وإخفاؤها عن المشتركين.");
+    }catch(error){say("تعذر حفظ وسيلة الدفع: "+(error?.message||"خطأ غير معروف"),true);check.checked=!check.checked;}
     finally{b.disabled=false;}
    });
   }
