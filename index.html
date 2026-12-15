@@ -2565,7 +2565,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   try{
    const path=user.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
    const {error:ue}=await db.storage.from("subscription-proofs").upload(path,file,{contentType:file.type,upsert:false});if(ue)throw ue;
-   const {data:s,error:se}=await db.rpc("request_paid_subscription",{p_plan_id:selected.id,p_billing_cycle:cycle,p_currency:currency,p_transfer_reference:$("memberTransferRef").value.trim()||null,p_proof_object_path:path,p_yer_market:$("memberPayCity").value});
+   const {data:s,error:se}=await db.rpc("request_paid_subscription",{p_plan_id:selected.id,p_billing_cycle:cycle,p_currency:currency,p_transfer_reference:$("memberTransferRef").value.trim()||null,p_proof_object_path:path,p_yer_market:$("memberPayCity").value,p_payment_method_id:selectedPaymentMethod.id});
    if(se){await db.storage.from("subscription-proofs").remove([path]);throw se;}
    notice.textContent="وصل طلبك وإيصال التحويل إلى الإدارة. ستبقى الباقة قيد المراجعة حتى اعتماد الدفع.";
   }catch(e){notice.textContent="تعذر إرسال الطلب: "+(e.message||"خطأ غير معروف");}
