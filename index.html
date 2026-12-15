@@ -2204,6 +2204,7 @@ async function adminInbox(){
   };
   const extraLabels=sharedFormLabels[language]||{};
   document.querySelectorAll("label").forEach(node=>{
+   if(node.querySelector("input,select,textarea,button"))return;
    const original=node.dataset.sharedArText||node.textContent.trim();
    if(!node.dataset.sharedArText)node.dataset.sharedArText=original;
    if(language==="ar")node.textContent=original;
@@ -2216,6 +2217,7 @@ async function adminInbox(){
    else if(language==="ar")field.setAttribute("placeholder",original);
   });
   document.querySelectorAll("button").forEach(button=>{
+   if(button.children.length)return;
    const original=button.dataset.sharedArText||button.textContent.trim();
    if(!button.dataset.sharedArText)button.dataset.sharedArText=original;
    if(language==="ar")button.textContent=original;
