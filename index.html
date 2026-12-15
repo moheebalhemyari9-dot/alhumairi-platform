@@ -2560,11 +2560,17 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  const lang=()=>{try{return localStorage.getItem("alhumairi-language")||"ar";}catch(e){return "ar";}};
  function tr(value){const raw=String(value??"");const map=translations[lang()]||{};const key=raw.trim();if(!key)return raw;if(map[key])return map[key];for(const [prefix,translated] of Object.entries(map)){if(key.startsWith(prefix)&&prefix.endsWith(":"))return translated+key.slice(prefix.length);}return raw;}
  function translate(){
-  const l=lang();document.querySelectorAll("#memberSubscriptions h2,#memberSubscriptions h3,#memberSubscriptions p,#memberSubscriptions label,#memberSubscriptions button,#memberSubscriptions .status,#memberSubscriptions option,#memberSubscriptions strong,#memberSubscriptions li,#memberSubscriptions div").forEach(el=>{
-   if(el.children.length===0){const raw=originals.has(el)?originals.get(el):el.textContent;if(!originals.has(el)||el.textContent!==rendered.get(el))originals.set(el,raw);const next=l==="ar"?originals.get(el):tr(originals.get(el));el.textContent=next;rendered.set(el,next);}
-  });
+  const l=lang(),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;while((node=walker.nextNode())){
+   const parent=node.parentElement;if(parent?.closest("script,style,input,textarea,[contenteditable='true']"))continue;
+   const current=node.nodeValue,known=originals.has(node),previous=rendered.get(node);
+   if(!known||current!==previous)originals.set(node,current);
+   const raw=originals.get(node),key=raw.trim();if(!key)continue;
+   const lead=raw.match(/^\\s*/)?.[0]||"",tail=raw.match(/\\s*$/)?.[0]||"";
+   const next=l==="ar"?raw:lead+tr(key)+tail;
+   if(current!==next)node.nodeValue=next;rendered.set(node,next);
+  }
   root.querySelectorAll("input[placeholder]").forEach(el=>{if(!el.dataset.subOriginalPlaceholder)el.dataset.subOriginalPlaceholder=el.placeholder;const p=el.dataset.subOriginalPlaceholder;el.placeholder=l==="ar"?p:tr(p);});
-  root.querySelectorAll("select").forEach(s=>s.querySelectorAll("option").forEach(o=>{if(!o.dataset.subOriginalText)o.dataset.subOriginalText=o.textContent;const raw=o.dataset.subOriginalText;o.textContent=l==="ar"?raw:tr(raw);}));
  }
  const observer=new MutationObserver(()=>translate());observer.observe(root,{childList:true,subtree:true,characterData:true});
  document.getElementById("languageSelect")?.addEventListener("change",()=>setTimeout(translate,0));
