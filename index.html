@@ -1067,7 +1067,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  if(!window.supabase?.createClient){const d=document.getElementById("sessionDiagnostics");if(d){d.classList.remove("hidden");d.className="notice error";d.textContent="تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";}return;}
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- let currentUser = null, profile = null, isAdmin = false, isAgency = false, isFacility = false, signupMode = false, pendingSignupPhoto = null, selectedAccountType="candidate";
+ let currentUser = null, currentSession = null, profile = null, isAdmin = false, isAgency = false, isFacility = false, signupMode = false, pendingSignupPhoto = null, selectedAccountType="candidate";
  const candidateHost=document.getElementById("onboardingCandidateFields"),organizationHost=document.getElementById("onboardingOrganizationFields");if(candidateHost)candidateHost.appendChild($("signupFields"));if(organizationHost)organizationHost.appendChild($("otherSignupFields"));
  let candidateNotificationChannel=null,candidateNotificationUserId=null;
  const $ = id => document.getElementById(id);
@@ -1312,7 +1312,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
 
  async function refreshSession(session){
-  currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false; isFacility=false;
+  currentSession=session||null;currentUser=session?.user||null; profile=null; isAdmin=false; isAgency=false; isFacility=false;
   let profileError=null;
   if(currentUser){
    // Read the profile with the authenticated REST request directly, avoiding a possible auth-js client lock after sign-in.
