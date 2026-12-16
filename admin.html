@@ -2328,10 +2328,13 @@ async function reviewFacilityRequest(id,status){
  try{
   const {data}=await adminRest("facility_registration_requests?select=*&id=eq."+encodeURIComponent(id));
   const req=data?.[0];if(!req)throw new Error("لم يتم العثور على الطلب.");
+  if(req.status!=="pending")throw new Error("تمت مراجعة هذا الطلب مسبقاً ولا يمكن تكرار القرار.");
   if(status==="approved"){
-   const existing=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(req.user_id));
-   if(!existing.data?.length){
-    const facilityType=["hospital","medical_center","clinic"].includes(req.facility_type)?req.facility_type:"other";
+   const facilityType=["hospital","medical_center","clinic"].includes(req.facility_type)?req.facility_type:"other";
+   const existing=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(req.user_id)+"&organization_type=in.(hospital,medical_center,clinic,other)");
+   if(existing.data?.length){
+    await adminRest("organizations?id=eq."+encodeURIComponent(existing.data[0].id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{name:req.facility_name,organization_type:facilityType,country:req.country||null,city:req.city||null}});
+   }else{
     await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:req.user_id,name:req.facility_name,organization_type:facilityType,country:req.country||null,city:req.city||null,verification_status:"pending"}});
    }
    await adminRest("profiles?id=eq."+encodeURIComponent(req.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{full_name:req.contact_person,phone:req.phone,country:req.country||null,city:req.city||null}});
@@ -2469,8 +2472,10 @@ async function approvePartnerRequest(id){
  if(!confirm("قبول المكتب مبدئياً؟ سيظل بانتظار التحقق من الترخيص قبل الترشيح."))return;
  try{
   const {data}=await adminRest("partner_office_requests?select=*&id=eq."+encodeURIComponent(id));const r=data?.[0];if(!r)throw new Error("لم يتم العثور على طلب المكتب.");
+  if(!["pending","needs_info"].includes(r.status))throw new Error("تمت مراجعة هذا الطلب مسبقاً ولا يمكن تكرار القرار.");
   const old=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(r.user_id)+"&organization_type=eq.recruitment_office");
   if(!old.data?.length)await adminRest("organizations",{method:"POST",headers:{Prefer:"return=minimal"},body:{owner_user_id:r.user_id,name:r.office_name,organization_type:"recruitment_office",country:r.country,city:r.city,verification_status:"pending"}});
+  else await adminRest("organizations?id=eq."+encodeURIComponent(old.data[0].id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{name:r.office_name,country:r.country||null,city:r.city||null}});
   await adminRest("profiles?id=eq."+encodeURIComponent(r.user_id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{full_name:r.contact_person,phone:r.phone,country:r.country,city:r.city}});
   await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:r.user_id,new_role:"agency",new_status:"active"}});
   await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});
@@ -2479,7 +2484,7 @@ async function approvePartnerRequest(id){
 }
 async function rejectPartnerRequest(id){
  if(!confirm("تأكيد رفض طلب الشراكة؟"))return;
- try{await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});msg("تم رفض الطلب.","success");await adminPartnerRequests();}
+ try{const {data}=await adminRest("partner_office_requests?select=id,status&id=eq."+encodeURIComponent(id));if(!data?.[0]||!["pending","needs_info"].includes(data[0].status))throw new Error("الطلب غير متاح للمراجعة أو تمت مراجعته مسبقاً.");await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});msg("تم رفض الطلب.","success");await adminPartnerRequests();}
  catch(error){msg("تعذر رفض الطلب: "+error.message,"error");}
 }
 async function loadAgencyStatus(){const box=$("agencyVerificationStatus");const {data,error}=await db.from("organizations").select("name,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error){box.textContent="تعذر تحميل حالة المكتب: "+error.message;return;}if(!data){box.textContent="لا يوجد سجل مكتب مرتبط بهذا الحساب. تواصل مع الإدارة.";return;}const state={pending:"بانتظار التحقق من الوثائق",verified:"المكتب معتمد",rejected:"الاعتماد مرفوض",suspended:"الاعتماد موقوف"};box.textContent="المكتب: "+data.name+" — "+(state[data.verification_status]||data.verification_status);}
