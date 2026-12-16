@@ -2213,7 +2213,7 @@ async function adminInbox(){
    currentUser=null;profile=null;isAdmin=false;isAgency=false;
    $("authBtn").classList.remove("hidden");$("dashBtn").classList.add("hidden");
    $("logoutBtn").classList.add("hidden");
-   show("candidatePanel",false);show("agencyPanel",false);show("facilityPanel",false);show("adminPanel",false);
+   show("candidatePanel",false);show("agencyPanel",false);show("facilityPanel",false);show("adminPanel",false);show("onboardingPanel",false);show("authPanel",false);
    msg(signedOut?"تم تسجيل الخروج بنجاح. يمكنك تسجيل الدخول مجدداً.":"تم إنهاء الجلسة المحلية. أعد تحميل الصفحة إذا بقيت بيانات قديمة ظاهرة.","success");
   }catch(error){
    msg("تعذر تسجيل الخروج: "+(error?.message||"تحقق من اتصال الإنترنت ثم أعد المحاولة."),"error");
