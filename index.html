@@ -2165,7 +2165,7 @@ async function adminInbox(){
  }
  function openCandidateSignup(){chooseAccountType("candidate",true);}
  $("heroRegisterBtn").onclick=()=>chooseAccountType("candidate",true);
- $("candidateRegisterNav").onclick=()=>chooseAccountType("candidate",false);
+ $("candidateRegisterNav").onclick=()=>chooseAccountType("candidate",true);
  document.querySelectorAll("[data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,false)));
  document.querySelectorAll("[data-home-action]").forEach(button=>{
   button.addEventListener("click",()=>{
