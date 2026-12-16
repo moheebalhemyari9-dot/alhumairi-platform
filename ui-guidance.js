@@ -10,7 +10,7 @@
  ur:{title:"صفحے کی رہنمائی",open:"ہدایات دکھائیں",close:"ہدایات چھپائیں",required:"یہ خانہ ضروری ہے۔",email:"درست ای میل درج کریں۔",number:"درست حد کے اندر عدد درج کریں۔",date:"درست تاریخ منتخب کریں۔",phone:"ملکی کوڈ کے ساتھ فون نمبر درج کریں۔",admin:"مرکزی انتظامیہ: منظوری سے پہلے معلومات کی جانچ کریں۔",public:"مناسب شعبہ منتخب کریں اور ضروری خانے مکمل کریں۔",success:"عمل کامیابی سے مکمل ہوا۔",error:"عمل مکمل نہیں ہو سکا۔ متعلقہ پیغام دیکھیں۔"},
  hi:{title:"इस पृष्ठ की सहायता",open:"निर्देश दिखाएँ",close:"निर्देश छिपाएँ",required:"यह फ़ील्ड आवश्यक है।",email:"मान्य ईमेल पता दर्ज करें।",number:"दिखाई गई सीमा के भीतर संख्या दर्ज करें।",date:"मान्य तारीख चुनें।",phone:"देश कोड सहित फ़ोन नंबर दर्ज करें।",admin:"केंद्रीय प्रशासन: स्वीकृति से पहले विवरण जाँचें।",public:"उचित अनुभाग चुनें और आवश्यक फ़ील्ड भरें।",success:"कार्य सफलतापूर्वक पूरा हुआ।",error:"कार्य पूरा नहीं हो सका। इस अनुभाग का संदेश देखें।"}
  };
- const langSelect=document.querySelector("#languageSelect,#marketLanguage,#specialtyLanguage");
+ const langSelect=document.querySelector("#languageSelect,#adminLanguageSelect,#marketLanguage,#specialtyLanguage");
  const lang=()=>{const v=langSelect?.value||document.documentElement.lang||"ar";return dict[v]?v:"ar"};
  const t=k=>dict[lang()][k]||dict.ar[k]||k;
  const isAdmin=/admin\.html/i.test(location.pathname)||!!document.querySelector("#adminPanel");
