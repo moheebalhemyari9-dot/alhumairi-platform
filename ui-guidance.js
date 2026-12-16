@@ -10,8 +10,8 @@
  ur:{title:"صفحے کی رہنمائی",open:"ہدایات دکھائیں",close:"ہدایات چھپائیں",required:"یہ خانہ ضروری ہے۔",email:"درست ای میل درج کریں۔",number:"درست حد کے اندر عدد درج کریں۔",date:"درست تاریخ منتخب کریں۔",phone:"ملکی کوڈ کے ساتھ فون نمبر درج کریں۔",admin:"مرکزی انتظامیہ: منظوری سے پہلے معلومات کی جانچ کریں۔",public:"مناسب شعبہ منتخب کریں اور ضروری خانے مکمل کریں۔",success:"عمل کامیابی سے مکمل ہوا۔",error:"عمل مکمل نہیں ہو سکا۔ متعلقہ پیغام دیکھیں۔",passwordHint:"مضبوط پاس ورڈ استعمال کریں اور کسی سے شیئر نہ کریں۔",amountHint:"رقم ہندسوں میں درج کریں اور درست کرنسی منتخب کریں۔",photoHint:"بتائی گئی حد کے مطابق JPG، PNG یا WEBP استعمال کریں۔",cvHint:"ضرورت پڑنے پر واضح PDF یا Word سی وی اپ لوڈ کریں۔",countryHint:"ملک یا قومیت واضح طور پر درج کریں۔",specialtyHint:"اپنی تعلیم اور تجربے کے مطابق تخصص منتخب کریں۔",descriptionHint:"تفصیل واضح لکھیں اور عوامی متن میں ذاتی رابطہ معلومات شامل نہ کریں۔"},
  hi:{title:"इस पृष्ठ की सहायता",open:"निर्देश दिखाएँ",close:"निर्देश छिपाएँ",required:"यह फ़ील्ड आवश्यक है।",email:"मान्य ईमेल पता दर्ज करें।",number:"दिखाई गई सीमा के भीतर संख्या दर्ज करें।",date:"मान्य तारीख चुनें।",phone:"देश कोड सहित फ़ोन नंबर दर्ज करें।",admin:"केंद्रीय प्रशासन: स्वीकृति से पहले विवरण जाँचें।",public:"उचित अनुभाग चुनें और आवश्यक फ़ील्ड भरें।",success:"कार्य सफलतापूर्वक पूरा हुआ।",error:"कार्य पूरा नहीं हो सका। इस अनुभाग का संदेश देखें।",passwordHint:"मज़बूत पासवर्ड रखें और इसे किसी से साझा न करें।",amountHint:"राशि अंकों में दर्ज करें और सही मुद्रा चुनें।",photoHint:"बताई गई सीमा के अनुसार JPG, PNG या WEBP उपयोग करें।",cvHint:"आवश्यक होने पर पढ़ने योग्य PDF या Word CV अपलोड करें।",countryHint:"देश या राष्ट्रीयता स्पष्ट रूप से दर्ज करें।",specialtyHint:"अपनी योग्यता और अनुभव के अनुरूप विशेषज्ञता चुनें।",descriptionHint:"विवरण स्पष्ट लिखें और सार्वजनिक पाठ में निजी संपर्क जानकारी न जोड़ें।"}
  };
- const langSelect=document.querySelector("#languageSelect,#adminLanguageSelect,#marketLanguage,#specialtyLanguage");
- const lang=()=>{const v=langSelect?.value||document.documentElement.lang||"ar";return dict[v]?v:"ar"};
+ const languageSelector="#languageSelect,#adminLanguageSelect,#marketLanguage,#specialtyLanguage";
+ const lang=()=>{const selected=[...document.querySelectorAll(languageSelector)].map(el=>el.value).find(v=>dict[v]);const v=selected||document.documentElement.lang||"ar";return dict[v]?v:"ar"};
  const t=k=>dict[lang()][k]||dict.ar[k]||k;
  const isAdmin=/admin\.html/i.test(location.pathname)||!!document.querySelector("#adminPanel");
  const css=[
@@ -65,7 +65,7 @@
    if(show){error.textContent=message;error.hidden=!message;el.setAttribute("aria-invalid",String(!!message));el.classList.toggle("ah-field-invalid",!!message);el.classList.toggle("ah-field-valid",!message&&!!el.value);}
    return !message;
   }
-  el.addEventListener("blur",()=>validate(true));el.addEventListener("input",()=>{if(!error.hidden)validate(true);else if(el.classList.contains("ah-field-valid"))validate(true);});el.addEventListener("change",()=>validate(true));el._ahValidate=()=>validate(true);
+  el._ahErrorNode=error;el.addEventListener("blur",()=>validate(true));el.addEventListener("input",()=>{if(!error.hidden)validate(true);else if(el.classList.contains("ah-field-valid"))validate(true);});el.addEventListener("change",()=>validate(true));el._ahValidate=()=>validate(true);
  }
  function updateLanguage(){
   banner.querySelector(".ah-help-head span").textContent="ⓘ "+t("title");
@@ -73,7 +73,7 @@
   head.textContent=t("open");head.setAttribute("aria-expanded","false");body.hidden=true;
   document.querySelectorAll("input,select,textarea").forEach(el=>{
    if(el._ahHintNode)el._ahHintNode.textContent=helpFor(el);
-   if(el._ahValidate&&el.nextElementSibling?.classList.contains("ah-field-error")&&!el.nextElementSibling.hidden)el._ahValidate();
+   if(el._ahValidate&&el._ahErrorNode&&!el._ahErrorNode.hidden)el._ahValidate();
   });
  }
  function annotateNotices(root=document){
@@ -92,5 +92,5 @@
   const invalid=requiredFields.filter(el=>el._ahValidate&&!el._ahValidate());
   if(invalid.length){event.preventDefault();event.stopImmediatePropagation();invalid[0].focus();invalid[0].scrollIntoView({behavior:"smooth",block:"center"});}
  },true);
- if(langSelect)langSelect.addEventListener("change",updateLanguage);
+ document.addEventListener("change",event=>{if(event.target.matches(languageSelector))updateLanguage();});
 })();
