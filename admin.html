@@ -26,6 +26,26 @@
   var reason=event.reason;
   report("تعذر إكمال تهيئة صفحة الإدارة: "+(reason&&reason.message?reason.message:String(reason||"خطأ غير معروف")));
  });
+ document.addEventListener("click",function(event){
+  var button=event.target&&event.target.closest?event.target.closest("#loginBtn"):null;
+  if(!button)return;
+  event.preventDefault();
+  button.onclick=null;
+  if(button.dataset.adminLoginRunning==="1")return;
+  if(typeof window.__alhumairiAdminLogin!=="function"){
+   report("زر الدخول يعمل، لكن تهيئة وظيفة تسجيل الدخول لم تكتمل. أعد تحميل الصفحة وأرسل هذه الرسالة.");
+   return;
+  }
+  button.dataset.adminLoginRunning="1";
+  try{
+   Promise.resolve(window.__alhumairiAdminLogin()).catch(function(error){
+    report("تعذر تشغيل تسجيل الدخول: "+(error&&error.message?error.message:String(error)));
+   }).finally(function(){delete button.dataset.adminLoginRunning;});
+  }catch(error){
+   delete button.dataset.adminLoginRunning;
+   report("تعذر تشغيل تسجيل الدخول: "+(error&&error.message?error.message:String(error)));
+  }
+ },true);
  document.addEventListener("DOMContentLoaded",function(){
   setTimeout(function(){
    var login=document.getElementById("loginBtn");
@@ -1723,6 +1743,7 @@ async function deleteAnnouncement(id){
    button.disabled=false;button.textContent="دخول الحساب";
   }
  }
+ window.__alhumairiAdminLogin=login;
  function registrationData(){
   return {
    full_name:$("fullName").value.trim(),phone:$("phone").value.trim(),
