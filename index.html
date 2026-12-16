@@ -1665,19 +1665,48 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   if(error){console.warn("Profile metadata sync:",error.message);return;}
  }
  async function signup(){
+ const button=$("signupBtn");
+ if(!["candidate","facility","agency"].includes(selectedAccountType)){msg("اختر نوع الحساب قبل التسجيل.","error");return;}
  const email=$("email").value.trim(),password=$("password").value;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً.","error");return;}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){msg("أدخل بريداً إلكترونياً صحيحاً.","error");$("email").focus();return;}
  if(password.length<12){msg("اجعل كلمة المرور 12 حرفاً على الأقل لحماية حسابك.","error");$("password").focus();return;}
  if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){msg("استخدم في كلمة المرور حرفاً إنجليزياً كبيراً وحرفاً صغيراً ورقماً واحداً على الأقل.","error");$("password").focus();return;}
- if(/^(.)\1+$/.test(password)||/^(123456|123456789|password|qwerty)/i.test(password)){msg("اختر كلمة مرور أقوى وتجنب الكلمات أو الأنماط الشائعة.","error");$("password").focus();return;}
+ if(/^(.)\\1+$/.test(password)||/^(123456|123456789|password|qwerty)/i.test(password)){msg("اختر كلمة مرور أقوى وتجنب الكلمات أو الأنماط الشائعة.","error");$("password").focus();return;}
  let metadata={account_type:selectedAccountType,registration_profile_version:"v1"},name="",phone="";
- if(selectedAccountType==="candidate"){const f=registrationData();name=f.full_name;phone=f.phone;if(!name||!phone){msg("أدخل الاسم الكامل ورقم الهاتف.","error");return;}metadata={...metadata,...f};}
- else if(selectedAccountType==="facility"){name=$("facilityContact").value.trim();phone=$("facilityPhone").value.trim();if(!$("facilityName").value.trim()||!name||phone.replace(/\D/g,"").length<7){msg("أدخل اسم المنشأة والمسؤول ورقم هاتف صحيحاً.","error");return;}Object.assign(metadata,{full_name:name,phone,facility_name:$("facilityName").value.trim(),facility_type:$("facilityType").value,facility_contact:name,facility_country:$("facilityCountry").value.trim(),facility_city:$("facilityCity").value.trim(),facility_license:$("facilityLicense").value.trim(),facility_details:$("facilityDetails").value.trim()});}
- else{name=$("newOfficeContact").value.trim();phone=$("newOfficePhone").value.trim();if(!$("newOfficeName").value.trim()||!name||phone.replace(/\D/g,"").length<7){msg("أدخل اسم المكتب والمسؤول ورقم هاتف صحيحاً.","error");return;}Object.assign(metadata,{full_name:name,phone,office_name:$("newOfficeName").value.trim(),office_contact:name,office_country:$("newOfficeCountry").value.trim(),office_city:$("newOfficeCity").value.trim(),office_license:$("newOfficeLicense").value.trim(),office_regions:$("newOfficeRegions").value.trim(),office_experience:$("newOfficeExperience").value.trim()});}
- const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:metadata}});
- if(error){msg("تعذر إنشاء الحساب: "+error.message,"error");return;}
- if(data.session&&data.user){currentUser=data.user;if(selectedAccountType==="candidate"){const f=registrationData();const saved=await db.from("profiles").update(f).eq("id",data.user.id);if(saved.error){msg("تعذر حفظ الملف المهني: "+saved.error.message,"error");return;}if(pendingSignupPhoto)await uploadProfilePhoto(pendingSignupPhoto);}else await ensureAccountRequest(data.user);await refreshSession(data.session);show("authPanel",false);}
- const label={candidate:"الكادر الطبي",facility:"المنشأة الطبية",agency:"مكتب التوظيف"}[selectedAccountType];msg(data.session?"تم إنشاء الحساب وإرسال البيانات للمراجعة. الحساب بانتظار اعتماد الإدارة.":"تم إرسال طلب "+label+". أكّد بريدك ثم سجّل الدخول من القسم نفسه.","success");
+ if(selectedAccountType==="candidate"){
+  const f=registrationData();name=f.full_name;phone=f.phone;
+  if(!name||phone.replace(/\\D/g,"").length<7){msg("أدخل الاسم الكامل ورقم هاتف صحيحاً.","error");return;}
+  metadata={...metadata,...f};
+ }else if(selectedAccountType==="facility"){
+  name=$("facilityContact").value.trim();phone=$("facilityPhone").value.trim();
+  if(!$("facilityName").value.trim()||!name||phone.replace(/\\D/g,"").length<7){msg("أدخل اسم المنشأة والمسؤول ورقم هاتف صحيحاً.","error");return;}
+  Object.assign(metadata,{full_name:name,phone,facility_name:$("facilityName").value.trim(),facility_type:$("facilityType").value,facility_contact:name,facility_country:$("facilityCountry").value.trim(),facility_city:$("facilityCity").value.trim(),facility_license:$("facilityLicense").value.trim(),facility_details:$("facilityDetails").value.trim()});
+ }else{
+  name=$("newOfficeContact").value.trim();phone=$("newOfficePhone").value.trim();
+  if(!$("newOfficeName").value.trim()||!name||phone.replace(/\\D/g,"").length<7){msg("أدخل اسم المكتب والمسؤول ورقم هاتف صحيحاً.","error");return;}
+  Object.assign(metadata,{full_name:name,phone,office_name:$("newOfficeName").value.trim(),office_contact:name,office_country:$("newOfficeCountry").value.trim(),office_city:$("newOfficeCity").value.trim(),office_license:$("newOfficeLicense").value.trim(),office_regions:$("newOfficeRegions").value.trim(),office_experience:$("newOfficeExperience").value.trim()});
+ }
+ if(button){button.disabled=true;button.textContent="جارٍ إنشاء الحساب…";}
+ try{
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:metadata}});
+  if(error)throw error;
+  if(!data?.user)throw new Error("لم يصل تأكيد إنشاء الحساب. حاول مرة أخرى.");
+  if(data.session){
+   currentUser=data.user;
+   if(selectedAccountType==="candidate"){
+    const f=registrationData();
+    const saved=await db.from("profiles").update(f).eq("id",data.user.id);
+    if(saved.error)throw new Error("تم إنشاء الحساب، لكن تعذر حفظ الملف المهني: "+saved.error.message);
+    if(pendingSignupPhoto)await uploadProfilePhoto(pendingSignupPhoto);
+   }else await ensureAccountRequest(data.user);
+   await refreshSession(data.session);show("authPanel",false);
+  }
+  const label={candidate:"الكادر الطبي",facility:"المنشأة الطبية",agency:"مكتب التوظيف"}[selectedAccountType];
+  msg(data.session?"تم إنشاء الحساب وإرسال البيانات للمراجعة. الحساب بانتظار اعتماد الإدارة.":"تم إرسال طلب "+label+". أكّد بريدك ثم سجّل الدخول من القسم نفسه.","success");
+ }catch(error){
+  console.error("signup failed:",error);
+  msg("تعذر إكمال التسجيل: "+(error?.message||"تحقق من الاتصال والبيانات ثم حاول مجدداً."),"error");
+ }finally{if(button){button.disabled=false;button.textContent="إنشاء الحساب";}}
 }
 async function ensureAccountRequest(user=currentUser){
  if(!user)return;const m=user.user_metadata||{};
