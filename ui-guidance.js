@@ -77,7 +77,7 @@
   });
  }
  function annotateNotices(root=document){
-  root.querySelectorAll?.(".notice.error,.notice.success,[role='alert']").forEach(node=>{
+  root.querySelectorAll?.(".notice,.status,[role='alert']").forEach(node=>{
    if(node.classList.contains("error")||node.getAttribute("role")==="alert"){node.setAttribute("role","alert");node.setAttribute("aria-live","assertive");}
    else{node.setAttribute("role","status");node.setAttribute("aria-live","polite");}
   });
