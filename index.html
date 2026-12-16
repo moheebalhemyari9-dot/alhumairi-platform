@@ -2210,7 +2210,7 @@ async function adminInbox(){
     try{localStorage.removeItem("sb-ivjkcfeijykqnivyvhrp-auth-token");}catch(storageError){}
     console.warn("Supabase signOut fallback:",signOutError);
    }
-   currentUser=null;profile=null;isAdmin=false;isAgency=false;
+   currentUser=null;currentSession=null;profile=null;isAdmin=false;isAgency=false;
    $("authBtn").classList.remove("hidden");$("dashBtn").classList.add("hidden");
    $("logoutBtn").classList.add("hidden");
    show("candidatePanel",false);show("agencyPanel",false);show("facilityPanel",false);show("adminPanel",false);show("onboardingPanel",false);show("authPanel",false);
