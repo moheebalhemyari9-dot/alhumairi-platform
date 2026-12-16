@@ -143,3 +143,29 @@ drop trigger if exists sanitize_job_public_text_before_write on public.jobs;
 create trigger sanitize_job_public_text_before_write
 before insert or update on public.jobs
 for each row execute function public.sanitize_job_public_text();
+
+
+-- Apply the same contact redaction to public medical-equipment listings.
+create or replace function public.sanitize_marketplace_listing_public_text()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  new.title := public.redact_public_contact(new.title);
+  new.category := public.redact_public_contact(new.category);
+  new.item_condition := public.redact_public_contact(new.item_condition);
+  new.description := public.redact_public_contact(new.description);
+  new.country := public.redact_public_contact(new.country);
+  new.city := public.redact_public_contact(new.city);
+  return new;
+end;
+$function$;
+
+revoke all on function public.sanitize_marketplace_listing_public_text() from public, anon, authenticated;
+
+drop trigger if exists sanitize_marketplace_listing_public_text_before_write on public.marketplace_listings;
+create trigger sanitize_marketplace_listing_public_text_before_write
+before insert or update on public.marketplace_listings
+for each row execute function public.sanitize_marketplace_listing_public_text();
