@@ -1907,7 +1907,16 @@ async function deleteAnnouncement(id){
      // Shared admin REST helper refreshes expired sessions and applies request timeouts.
      const {data}=await adminRest("profiles?select=id,full_name,phone,role,account_status,created_at,professional_category,specialty,professional_rank,professional_certification,qualification,experience_years,country,city,nationality&role=eq.candidate&order=created_at.desc");
      const rows=Array.isArray(data)?data:[];
-     box.innerHTML=rows.length?'<div class="candidate-card-grid">'+rows.map(p=>'<article class="candidate-professional-card"><span class="job-chip">بطاقة كادر</span><h3>'+esc(p.full_name||"كادر مهني")+'</h3><div class="muted">'+esc(p.professional_category||"تصنيف غير محدد")+'</div><div class="job-meta" style="margin:12px 0"><span class="job-chip">'+esc(p.specialty||"التخصص غير محدد")+'</span>'+(p.professional_rank?'<span class="job-chip">'+esc(p.professional_rank)+'</span>':'')+(p.professional_certification?'<span class="job-chip">'+esc(p.professional_certification)+'</span>':'')+'<span class="job-chip job-experience">خبرة: '+esc(p.experience_years??"غير محددة")+' سنة</span></div><p class="muted">المؤهل: '+esc(p.qualification||"غير محدد")+"</p><p class=\"muted\">الموقع: "+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+"</p><p class=\"muted\">الجنسية: "+esc(p.nationality||"غير مدخلة")+"</p><details><summary>عرض التفاصيل الإدارية</summary><div class=\"job-detail-block\">الاسم: "+esc(p.full_name||"—")+"<br>رقم الهاتف: "+esc(p.phone||"غير مسجل")+"<br>تاريخ التسجيل: "+date(p.created_at)+"<br>حالة الحساب: "+esc(p.account_status||"—")+"</div></details><div class=\"row\" style=\"margin-top:12px\"><button data-user=\""+p.id+"\" data-state=\""+(p.account_status==="active"?"pending":"active")+"\">"+(p.account_status==="active"?"تعليق الحساب":"تفعيل الحساب")+"</button></div></article>').join("")+"</div>":"لا توجد حسابات مرشحين مسجلة حتى الآن.";
+      const cards=rows.map(p=>{
+       const tags=[
+        p.specialty||"التخصص غير محدد",
+        p.professional_rank,
+        p.professional_certification,
+        p.experience_years!==null&&p.experience_years!==undefined?"خبرة: "+p.experience_years+" سنة":null
+       ].filter(Boolean).map(value=>"<span class=\"job-chip\">"+esc(value)+"</span>").join("");
+       return "<article class=\"candidate-professional-card\"><span class=\"job-chip\">بطاقة كادر</span><h3>"+esc(p.full_name||"كادر مهني")+"</h3><div class=\"muted\">"+esc(p.professional_category||"تصنيف غير محدد")+"</div><div class=\"job-meta\" style=\"margin:12px 0\">"+tags+"</div><p class=\"muted\">المؤهل: "+esc(p.qualification||"غير محدد")+"</p><p class=\"muted\">الموقع: "+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+"</p><p class=\"muted\">الجنسية: "+esc(p.nationality||"غير مدخلة")+"</p><details><summary>عرض التفاصيل الإدارية</summary><div class=\"job-detail-block\">الاسم: "+esc(p.full_name||"—")+"<br>رقم الهاتف: "+esc(p.phone||"غير مسجل")+"<br>تاريخ التسجيل: "+date(p.created_at)+"<br>حالة الحساب: "+esc(p.account_status||"—")+"</div></details><div class=\"row\" style=\"margin-top:12px\"><button data-user=\""+p.id+"\" data-state=\""+(p.account_status==="active"?"pending":"active")+"\">"+(p.account_status==="active"?"تعليق الحساب":"تفعيل الحساب")+"</button></div></article>";
+      }).join("");
+      box.innerHTML=rows.length?"<div class=\"candidate-card-grid\">"+cards+"</div>":"لا توجد حسابات مرشحين مسجلة حتى الآن."
      box.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
        b.disabled=true;
        try{
