@@ -1182,10 +1182,25 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    $("retryJobsBtn").onclick=loadJobs;
   }
  }
+ let jobViewKeyCache="";
+ function getJobViewKey(){
+  if(jobViewKeyCache)return jobViewKeyCache;
+  try{
+   let key=localStorage.getItem("alhumairi-job-viewer-key")||"";
+   if(!/^[a-zA-Z0-9-]{16,100}$/.test(key)){
+    key=crypto.randomUUID?crypto.randomUUID():"job-viewer-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+    localStorage.setItem("alhumairi-job-viewer-key",key);
+   }
+   jobViewKeyCache=key;
+  }catch(error){
+   jobViewKeyCache="job-viewer-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+  }
+  return jobViewKeyCache;
+ }
  async function showJobDetails(job){
   if(!job)return;
   const view=$("jobDetailsModal"),content=$("jobDetailsContent");
-  const {data:viewCount,error:viewError}=await db.rpc("record_public_job_view",{p_job_id:job.id});
+  const {data:viewCount,error:viewError}=await db.rpc("record_public_job_view",{p_job_id:job.id,p_viewer_key:getJobViewKey()});
   if(!viewError){const counter=document.querySelector('[data-view-count="'+job.id+'"]');if(counter)counter.textContent="👁 "+(Number(viewCount)||0)+" "+jobText("views");}
   const published=job.published_at||job.created_at;
   const salary=(job.salary_min||job.salary_max)?(job.salary_min??"—")+" - "+(job.salary_max??"—")+" "+(job.currency||""):"يحدد بعد المقابلة";
