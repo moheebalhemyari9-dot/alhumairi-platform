@@ -1685,7 +1685,88 @@ async function ensureAccountRequest(user=currentUser){
  if(m.account_type==="agency"&&m.office_name){const q=await db.from("partner_office_requests").select("id").eq("user_id",user.id).maybeSingle();if(!q.error&&!q.data){const x=await db.from("partner_office_requests").insert({user_id:user.id,office_name:m.office_name,contact_person:m.office_contact||m.full_name||"—",phone:m.phone||"",email:user.email||"",country:m.office_country||null,city:m.office_city||null,license_number:m.office_license||null,service_regions:(m.office_regions||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:m.office_experience||null});if(x.error)console.warn("office request",x.error.message);}}
 }
 async function loadFacilityStatus(){const box=$("facilityVerificationStatus");if(!box||!currentUser)return;const {data,error}=await db.from("facility_registration_requests").select("facility_name,status").eq("user_id",currentUser.id).maybeSingle();if(error){box.textContent="تعذر تحميل الطلب: "+error.message;return;}box.textContent=data?(data.facility_name+" — "+({pending:"قيد المراجعة",approved:"معتمدة",rejected:"مرفوضة"}[data.status]||data.status)):"لم يتم العثور على طلب المنشأة.";const approved=!!(profile?.role==="facility"&&profile?.account_status==="active"&&data?.status==="approved");const paid=approved?await hasActivePaidPlan(currentUser.id):false;const jobAllowed=approved,staffAllowed=approved&&paid;const jobButton=$("submitFacilityJobRequest"),staffButton=$("submitFacilityStaffRequest");if(jobButton)jobButton.disabled=!jobAllowed;if(staffButton)staffButton.disabled=!staffAllowed;if(!approved){$("facilityJobRequestStatus").textContent="إرسال طلب الوظيفة يتاح بعد اعتماد المنشأة وتفعيل حسابها من الإدارة.";$("facilityStaffRequestStatus").textContent="طلب توفير الكادر يتاح بعد اعتماد المنشأة وتفعيل حسابها من الإدارة.";}else if(!paid){$("facilityStaffRequestStatus").textContent="الباقة المجانية لا تسمح بطلب كادر. اختر باقة مدفوعة وانتظر اعتماد الاشتراك من الإدارة.";}await loadFacilityStaffingHistory();}
-async function submitFacilityStaffingRequest(type){const isJob=type==="job",title=isJob?$("facilityJobTitle").value.trim():$("facilityStaffSpecialty").value.trim(),details=isJob?$("facilityJobDetails").value.trim():$("facilityStaffDetails").value.trim(),min=isJob?$("facilityJobMin").value:"",max=isJob?$("facilityJobMax").value:"",status=$(isJob?"facilityJobRequestStatus":"facilityStaffRequestStatus"),button=$(isJob?"submitFacilityJobRequest":"submitFacilityStaffRequest");if(!currentUser||profile?.role!=="facility"||profile?.account_status!=="active"){status.textContent="هذه الخدمة متاحة للمنشآت المعتمدة فقط.";return;}if(type==="staff"&&!(await hasActivePaidPlan(currentUser.id))){status.textContent="الباقة المجانية لا تسمح بطلب كادر. اختر باقة مدفوعة وانتظر اعتماد الاشتراك.";return;}if(!title||(!details&&isJob)){status.textContent=isJob?"أدخل المسمى والوصف الوظيفي.":"أدخل التخصص المطلوب.";return;}if(min&&max&&Number(min)>Number(max)){status.textContent="الحد الأدنى للراتب أكبر من الحد الأعلى.";return;}button.disabled=true;status.textContent="جارٍ إرسال الطلب إلى الإدارة…";const payload={facility_user_id:currentUser.id,request_type:type,title,professional_category:isJob?$("facilityJobCategory").value:$("facilityStaffCategory").value,required_professional_rank:isJob?($("facilityJobRank").value||null):($("facilityStaffRank").value||null),required_certification:isJob?($("facilityJobCertification").value||null):($("facilityStaffCertification").value||null),specialty:isJob?($("facilityJobSpecialty").value.trim()||null):title,sub_specialty:isJob?null:($("facilityStaffSubSpecialty").value.trim()||null),quantity:isJob?1:Math.max(1,Math.min(500,Number($("facilityStaffQuantity").value)||1)),experience_years:isJob?null:($("facilityStaffExperience").value?Number($("facilityStaffExperience").value):null),qualification:isJob?null:($("facilityStaffQualification").value.trim()||null),country:isJob?($("facilityJobCountry").value.trim()||null):($("facilityStaffCountry").value.trim()||null),city:isJob?($("facilityJobCity").value.trim()||null):($("facilityStaffCity").value.trim()||null),employment_type:isJob?$("facilityJobType").value:null,salary_min:isJob&&min?Number(min):null,salary_max:isJob&&max?Number(max):null,currency:isJob?$("facilityJobCurrency").value:null,housing_details:isJob?($("facilityJobHousing").value.trim()||null):null,food_details:isJob?($("facilityJobFood").value.trim()||null):null,commission_details:isJob?($("facilityJobCommission").value.trim()||null):null,working_hours:isJob?($("facilityJobHours").value.trim()||null):null,other_benefits:isJob?($("facilityJobBenefits").value.trim()||null):null,details:details||null};try{const {error}=await db.from("facility_staffing_requests").insert(payload);if(error)throw error;status.textContent=isJob?"تم استلام طلب الوظيفة لدى الإدارة المركزية، وهو قيد المراجعة.":"تم استلام طلب الكادر لدى الإدارة المركزية، وستبدأ المراجعة والمطابقة.";status.className="notice success";if(isJob)["facilityJobTitle","facilityJobCategory","facilityJobSpecialty","facilityJobRank","facilityJobCertification","facilityJobCity","facilityJobMin","facilityJobMax","facilityJobHousing","facilityJobFood","facilityJobCommission","facilityJobHours","facilityJobBenefits","facilityJobDetails"].forEach(id=>$(id).value="");else["facilityStaffSpecialty","facilityStaffSubSpecialty","facilityStaffRank","facilityStaffCertification","facilityStaffQualification","facilityStaffExperience","facilityStaffCity","facilityStaffDetails"].forEach(id=>$(id).value="");await loadFacilityStaffingHistory();}catch(e){status.textContent="تعذر إرسال الطلب: "+(e.message||"خطأ غير معروف");status.className="notice error";}finally{button.disabled=!(profile?.account_status==="active");}}
+async function submitFacilityStaffingRequest(type){
+ const isJob=type==="job";
+ const status=$(isJob?"facilityJobRequestStatus":"facilityStaffRequestStatus");
+ const button=$(isJob?"submitFacilityJobRequest":"submitFacilityStaffRequest");
+ if(!["job","staff"].includes(type)){status.textContent="نوع الطلب غير معروف.";status.className="notice error";return;}
+ if(!currentUser||profile?.role!=="facility"||profile?.account_status!=="active"){
+  status.textContent="هذه الخدمة متاحة للمنشآت المعتمدة والنشطة فقط.";status.className="notice error";return;
+ }
+ let paid=false;
+ try{
+  if(!isJob)paid=await hasActivePaidPlan(currentUser.id);
+ }catch(checkError){
+  status.textContent="تعذر التحقق من الاشتراك. تحقق من الاتصال ثم أعد المحاولة.";status.className="notice error";return;
+ }
+ if(!isJob&&!paid){
+  status.textContent="الباقة المجانية لا تسمح بطلب كادر. اختر باقة مدفوعة وانتظر اعتماد الاشتراك.";status.className="notice error";return;
+ }
+ const title=isJob?$("facilityJobTitle").value.trim():$("facilityStaffSpecialty").value.trim();
+ const details=isJob?$("facilityJobDetails").value.trim():$("facilityStaffDetails").value.trim();
+ const min=isJob?String($("facilityJobMin").value).trim():"";
+ const max=isJob?String($("facilityJobMax").value).trim():"";
+ if(!title|| (isJob&&!details)){
+  status.textContent=isJob?"أدخل المسمى والوصف الوظيفي.":"أدخل التخصص المطلوب.";
+  status.className="notice error";(isJob?$("facilityJobTitle"):$("facilityStaffSpecialty")).focus();return;
+ }
+ if(isJob){
+  if((min&&(!Number.isFinite(Number(min))||Number(min)<0))||(max&&(!Number.isFinite(Number(max))||Number(max)<0))){
+   status.textContent="أدخل راتباً صحيحاً موجباً أو صفراً.";status.className="notice error";return;
+  }
+  if(min&&max&&Number(min)>Number(max)){
+   status.textContent="الحد الأدنى للراتب أكبر من الحد الأعلى.";status.className="notice error";$("facilityJobMin").focus();return;
+  }
+ }else{
+  const quantity=Number($("facilityStaffQuantity").value||1);
+  const experience=$("facilityStaffExperience").value.trim();
+  if(!Number.isInteger(quantity)||quantity<1||quantity>500){
+   status.textContent="أدخل عدداً صحيحاً من 1 إلى 500.";status.className="notice error";$("facilityStaffQuantity").focus();return;
+  }
+  if(experience&&( !Number.isFinite(Number(experience))||Number(experience)<0||Number(experience)>80)){
+   status.textContent="سنوات الخبرة يجب أن تكون رقماً من 0 إلى 80.";status.className="notice error";$("facilityStaffExperience").focus();return;
+  }
+ }
+ if(button?.disabled){status.textContent="الطلب قيد الإرسال بالفعل. انتظر قليلاً.";return;}
+ if(button)button.disabled=true;
+ status.className="notice";status.textContent="جارٍ إرسال الطلب إلى الإدارة المركزية…";
+ const payload={
+  facility_user_id:currentUser.id,request_type:type,title,
+  professional_category:isJob?$("facilityJobCategory").value:$("facilityStaffCategory").value,
+  required_professional_rank:isJob?($("facilityJobRank").value||null):($("facilityStaffRank").value||null),
+  required_certification:isJob?($("facilityJobCertification").value||null):($("facilityStaffCertification").value||null),
+  specialty:isJob?($("facilityJobSpecialty").value.trim()||null):title,
+  sub_specialty:isJob?null:($("facilityStaffSubSpecialty").value.trim()||null),
+  quantity:isJob?1:Math.max(1,Math.min(500,Number($("facilityStaffQuantity").value)||1)),
+  experience_years:isJob?null:($("facilityStaffExperience").value?Number($("facilityStaffExperience").value):null),
+  qualification:isJob?null:($("facilityStaffQualification").value.trim()||null),
+  country:isJob?($("facilityJobCountry").value.trim()||null):($("facilityStaffCountry").value.trim()||null),
+  city:isJob?($("facilityJobCity").value.trim()||null):($("facilityStaffCity").value.trim()||null),
+  employment_type:isJob?$("facilityJobType").value:null,
+  salary_min:isJob&&min?Number(min):null,salary_max:isJob&&max?Number(max):null,
+  currency:isJob?$("facilityJobCurrency").value:null,
+  housing_details:isJob?($("facilityJobHousing").value.trim()||null):null,
+  food_details:isJob?($("facilityJobFood").value.trim()||null):null,
+  commission_details:isJob?($("facilityJobCommission").value.trim()||null):null,
+  working_hours:isJob?($("facilityJobHours").value.trim()||null):null,
+  other_benefits:isJob?($("facilityJobBenefits").value.trim()||null):null,
+  details:details||null
+ };
+ try{
+  const {error}=await db.from("facility_staffing_requests").insert(payload);
+  if(error)throw error;
+  status.textContent=isJob?"تم استلام طلب الوظيفة لدى الإدارة المركزية، وهو قيد المراجعة.":"تم استلام طلب الكادر لدى الإدارة المركزية، وستبدأ المراجعة والمطابقة.";
+  status.className="notice success";
+  const clearIds=isJob?["facilityJobTitle","facilityJobCategory","facilityJobSpecialty","facilityJobRank","facilityJobCertification","facilityJobCity","facilityJobMin","facilityJobMax","facilityJobHousing","facilityJobFood","facilityJobCommission","facilityJobHours","facilityJobBenefits","facilityJobDetails"]:["facilityStaffSpecialty","facilityStaffSubSpecialty","facilityStaffRank","facilityStaffCertification","facilityStaffQualification","facilityStaffExperience","facilityStaffCity","facilityStaffDetails"];
+  clearIds.forEach(id=>{const field=$(id);if(field)field.value="";});
+  await loadFacilityStaffingHistory();
+ }catch(error){
+  status.textContent="تعذر إرسال الطلب: "+(error?.message||"حدث خطأ غير معروف. تحقق من الاتصال ثم حاول مجدداً.");
+  status.className="notice error";
+ }finally{
+  if(button)button.disabled=!(profile?.role==="facility"&&profile?.account_status==="active"&&(isJob||paid));
+ }
+}
 async function loadFacilityStaffingHistory(){const box=$("facilityStaffingHistory");if(!box||!currentUser)return;box.textContent="جارٍ تحميل الطلبات…";const {data,error}=await db.from("facility_staffing_requests").select("id,request_type,title,specialty,quantity,status,created_at").eq("facility_user_id",currentUser.id).order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}const labels={pending:"قيد المراجعة",under_review:"تحت الدراسة",approved:"تمت الموافقة",rejected:"مرفوض",fulfilled:"تم توفير الاحتياج",cancelled:"ملغى"};box.innerHTML=data?.length?'<div style="overflow-x:auto"><table><tr><th>نوع الطلب</th><th>الاحتياج</th><th>العدد</th><th>الحالة</th><th>التاريخ</th></tr>'+data.map(x=>'<tr><td>'+(x.request_type==="job"?"إعلان وظيفة":"طلب كادر")+'</td><td>'+esc(x.title||x.specialty||"—")+'</td><td>'+esc(x.quantity||1)+'</td><td>'+esc(labels[x.status]||x.status)+'</td><td>'+date(x.created_at)+'</td></tr>').join("")+'</table></div>':"لم ترسل المنشأة طلبات حتى الآن.";}
 async function addJob(){
   const button=$("addJobBtn");
