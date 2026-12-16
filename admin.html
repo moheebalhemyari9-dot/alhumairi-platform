@@ -1635,7 +1635,7 @@ async function deleteAnnouncement(id){
   if(document.body.classList.contains("admin-route")){show("authPanel",!isAdmin);const adminPagePanel=$("adminPanel");if(adminPagePanel)adminPagePanel.classList.toggle("admin-authorized",isAdmin);}
   $("dashBtn").classList.toggle("hidden",!currentUser);
   show("candidatePanel",!!currentUser&&!isAdmin&&!isAgency); show("agencyPanel",isAgency); show("adminPanel",isAdmin);
-  if(isAdmin)loadAnnouncements();
+  if(isAdmin){loadAnnouncements();loadSubscriptionAdmin().catch(error=>{const box=$("subscriptionAdminNotice");if(box){box.textContent="تعذر تحميل قسم الاشتراكات: "+(error?.message||"خطأ غير معروف");box.className="notice error";box.classList.remove("hidden");}});}
   if(currentUser&&!isAdmin&&!isAgency){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";loadMyApps();}
   if(isAgency){loadAgencyStatus();loadAgencyJobHistory();loadPartnerMessages();} if(currentUser&&isAdmin){adminStats();adminJobs();adminContactDirectory();adminApps();adminUsers();adminFacilityRequests();adminPartnerRequests();adminFacilityStaffingRequests();}
  }
@@ -3059,8 +3059,9 @@ function initAdminTheme(){
    finally{b.disabled=false;}
   });
  }
- $("refreshSubscriptionAdmin")?.addEventListener("click",loadSubscriptionAdmin);
- $("subscriptionAdminCard")?.addEventListener("focusin",()=>{if(!$("subscriptionPlansAdmin").dataset.loaded){$("subscriptionPlansAdmin").dataset.loaded="1";loadSubscriptionAdmin();}});
+ const runSubscriptionAdmin=()=>loadSubscriptionAdmin().catch(error=>{const box=$("subscriptionAdminNotice");if(box){box.textContent="تعذر تحميل قسم الاشتراكات: "+(error?.message||"خطأ غير معروف");box.className="notice error";box.classList.remove("hidden");}});
+ $("refreshSubscriptionAdmin")?.addEventListener("click",runSubscriptionAdmin);
+ document.querySelectorAll('a[href="#adminSubscriptionCard"]').forEach(link=>link.addEventListener("click",()=>{setTimeout(runSubscriptionAdmin,0);}));
 
  initAdminLanguage();
 initAdminTheme();
