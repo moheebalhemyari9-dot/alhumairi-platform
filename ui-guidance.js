@@ -50,12 +50,13 @@
  };
  const fields=()=>[...document.querySelectorAll("input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea")].filter(el=>!el.dataset.ahBound);
  const visible=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);
+ const isRequired=el=>{if(el.required)return true;const a=el.previousElementSibling?.matches("label")?el.previousElementSibling.textContent:"";const b=el.parentElement?.querySelector(":scope > label")?.textContent||"";return (a+" "+b).includes("*");};
  function setupField(el){
   el.dataset.ahBound="1";const id=el.id||("ah-field-"+Math.random().toString(36).slice(2));if(!el.id)el.id=id;
   const hint=helpFor(el);if(hint){const node=document.createElement("small");node.className="ah-field-hint";node.textContent=hint;el.insertAdjacentElement("afterend",node);}
   const error=document.createElement("small");error.className="ah-field-error";error.hidden=true;error.id=id+"-guidance-error";el.insertAdjacentElement("afterend",error);
   const existing=el.getAttribute("aria-describedby");el.setAttribute("aria-describedby",[existing,error.id].filter(Boolean).join(" "));
-  const required=el.required||!!el.closest("div,.field,.card,section")?.querySelector("label[for='"+CSS.escape(id)+"']")?.textContent.includes("*");
+  const required=isRequired(el);
   function validate(show){let message="";
    if(required&&!String(el.value||"").trim())message=t("required");
    else if(el.type==="email"&&el.value&&!el.validity.valid)message=t("email");
@@ -71,7 +72,7 @@
   const btn=event.target.closest("button");if(!btn||btn.disabled)return;
   const text=(btn.innerText||btn.textContent||"").trim();if(!/(إنشاء|تسجيل|إرسال|حفظ|نشر|إضافة|اعتماد|شراء|submit|save|publish|approve|create|register|send)/i.test(text))return;
   const scope=btn.closest(".card,.panel,.signup-intro,section,article")||btn.parentElement;if(!scope)return;
-  const requiredFields=[...scope.querySelectorAll("input,select,textarea")].filter(el=>visible(el)&&(el.required||!!el.closest("div,.field,.card,section")?.querySelector("label[for='"+CSS.escape(el.id)+"']")?.textContent.includes("*")));
+  const requiredFields=[...scope.querySelectorAll("input,select,textarea")].filter(el=>visible(el)&&isRequired(el));
   const invalid=requiredFields.filter(el=>el._ahValidate&&!el._ahValidate());
   if(invalid.length){event.preventDefault();event.stopImmediatePropagation();invalid[0].focus();invalid[0].scrollIntoView({behavior:"smooth",block:"center"});}
  },true);
