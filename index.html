@@ -2154,14 +2154,26 @@ async function adminInbox(){
  }
  function chooseAccountType(type,register=true){
   if(!["candidate","facility","agency"].includes(type))return;
-  selectedAccountType=type;const names={candidate:"الكوادر الطبية",facility:"المنشآت الطبية",agency:"مكاتب التوظيف"};
+  selectedAccountType=type;
+  const names={candidate:"الكوادر الطبية",facility:"المنشآت الطبية",agency:"مكاتب التوظيف"};
   $("authHeading").textContent=(register?"إنشاء حساب — ":"تسجيل الدخول — ")+names[type];
   $("selectedAccountLabel").textContent="القسم المحدد: "+names[type]+". الحساب الواحد مخصص لقسم واحد فقط.";
-  $("signupFields").classList.add("hidden");$("otherSignupFields").classList.add("hidden");
-  $("confirmPasswordWrap").classList.toggle("hidden",!register);$("emailVerificationHelp").classList.add("hidden");
-  signupMode=register;$("showSignupBtn").classList.toggle("hidden",register);$("signupBtn").classList.toggle("hidden",!register);$("loginBtn").classList.toggle("hidden",register);
-  $("loginBtn").textContent="دخول "+names[type];$("showSignupBtn").textContent="إنشاء حساب "+names[type];
-  show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  // Show only the registration form that belongs to the selected account type.
+  $("signupFields").classList.toggle("hidden",!(register&&type==="candidate"));
+  $("otherSignupFields").classList.toggle("hidden",!(register&&type!=="candidate"));
+  $("facilitySignupFields").classList.toggle("hidden",!(register&&type==="facility"));
+  $("agencySignupFields").classList.toggle("hidden",!(register&&type==="agency"));
+  $("confirmPasswordWrap").classList.toggle("hidden",!register);
+  $("emailVerificationHelp").classList.add("hidden");
+  signupMode=register;
+  $("showSignupBtn").classList.toggle("hidden",register);
+  $("signupBtn").classList.toggle("hidden",!register);
+  $("loginBtn").classList.toggle("hidden",register);
+  $("loginBtn").textContent="دخول "+names[type];
+  $("showSignupBtn").textContent="إنشاء حساب "+names[type];
+  $("signupBtn").textContent="إنشاء حساب "+names[type];
+  show("authPanel");
+  $("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }
  function openCandidateSignup(){chooseAccountType("candidate",true);}
  $("heroRegisterBtn").onclick=()=>chooseAccountType("candidate",true);
