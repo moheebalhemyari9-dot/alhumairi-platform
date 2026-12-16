@@ -108,6 +108,7 @@ as $function$
   order by p.created_at desc;
 $function$;
 
+revoke execute on function public.list_public_candidates() from public;
 grant execute on function public.list_public_candidates() to anon, authenticated;
 
 -- Defense in depth: sanitize all public-facing text before a job is stored.
