@@ -865,8 +865,9 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div class="grid" style="margin-bottom:12px"><button type="button" class="secondary" data-account-type="candidate">الكوادر الطبية</button><button type="button" class="secondary" data-account-type="facility">المنشآت الطبية</button><button type="button" class="secondary" data-account-type="agency">مكاتب التوظيف</button></div><p id="selectedAccountLabel" class="notice">اختر القسم المطلوب.</p><div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
-  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="12 حرفاً على الأقل، مع حرف كبير وصغير ورقم"></div>
+  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" minlength="12" placeholder="12 حرفاً على الأقل، مع حرف كبير وصغير ورقم"></div><div id="confirmPasswordWrap" class="hidden"><label>أعد كتابة كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" placeholder="أعد إدخال كلمة المرور نفسها"></div>
  </div>
+ <div id="emailVerificationHelp" class="notice hidden" role="status"><strong>خطوات تأكيد البريد الإلكتروني:</strong><ol><li>افتح بريدك الإلكتروني.</li><li>ابحث عن رسالة تأكيد منصة الحميري، وافحص مجلد Spam إذا لم تجدها.</li><li>اضغط رابط تأكيد البريد الإلكتروني.</li><li>ارجع إلى المنصة واختر القسم نفسه.</li><li>سجّل الدخول بالبريد وكلمة المرور لإكمال بياناتك وصورتك الشخصية.</li></ol></div>
  <div id="signupFields" class="hidden">
   <div class="signup-intro">
    <span class="signup-step">إنشاء ملف مهني جديد</span>
@@ -911,6 +912,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div style="margin-top:10px"><button type="button" id="resendConfirmationBtn" class="secondary">إعادة إرسال رسالة تأكيد البريد</button></div>
  <p class="muted">إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ تراجع الإدارة الحساب وتفعّله بعد التحقق.</p>
 </section>
+<section id="onboardingPanel" class="card hidden" style="max-width:980px;margin:20px auto"><div class="section-title"><h2 id="onboardingTitle">إكمال بيانات الحساب</h2><span class="status">الخطوة الثانية</span></div><p class="muted">أكمل بياناتك والصورة الشخصية ثم أرسل الملف إلى إدارة الحميري للمراجعة.</p><div id="onboardingCandidateFields"></div><div id="onboardingOrganizationFields"></div><button type="button" id="saveOnboardingBtn">حفظ البيانات وإرسالها للمراجعة</button><p id="onboardingStatus" class="notice" role="status" aria-live="polite">أكمل الحقول المطلوبة ثم أرسل الملف.</p></section>
 <section id="candidateDirectorySection">
  <div class="section-title"><h2>بطاقات الكادر المسجل</h2><button class="secondary" id="refreshCandidateDirectory">تحديث الكادر</button></div>
  <p class="muted">تعرض هذه البطاقات المعلومات المهنية المعتمدة فقط. جميع الاتصالات والترشيحات تتم عبر إدارة الحميري، ولا تظهر بيانات الاتصال أو السير الذاتية هنا.</p>
@@ -1065,7 +1067,8 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  if(!window.supabase?.createClient){const d=document.getElementById("sessionDiagnostics");if(d){d.classList.remove("hidden");d.className="notice error";d.textContent="تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";}return;}
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- let currentUser = null, profile = null, isAdmin = false, isAgency = false, signupMode = false, pendingSignupPhoto = null, selectedAccountType="candidate";
+ let currentUser = null, profile = null, isAdmin = false, isAgency = false, isFacility = false, signupMode = false, pendingSignupPhoto = null, selectedAccountType="candidate";
+ const candidateHost=document.getElementById("onboardingCandidateFields"),organizationHost=document.getElementById("onboardingOrganizationFields");if(candidateHost)candidateHost.appendChild($("signupFields"));if(organizationHost)organizationHost.appendChild($("otherSignupFields"));
  let candidateNotificationChannel=null,candidateNotificationUserId=null;
  const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1348,10 +1351,10 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.remove("hidden");
   $("dashBtn").classList.toggle("hidden",!currentUser);
-  show("candidatePanel",!!currentUser&&!isAdmin&&profile?.role==="candidate"); show("agencyPanel",!!currentUser&&profile?.role==="agency"); show("facilityPanel",!!currentUser&&profile?.role==="facility"); show("adminPanel",isAdmin&&document.body.classList.contains("admin-route"));
+  const needsOnboarding=!!(currentUser&&profile&&!isAdmin&&profile.onboarding_completed===false);show("onboardingPanel",needsOnboarding);show("candidatePanel",!!currentUser&&!isAdmin&&!needsOnboarding&&profile?.role==="candidate");show("agencyPanel",!!currentUser&&!needsOnboarding&&profile?.role==="agency");show("facilityPanel",!!currentUser&&!needsOnboarding&&profile?.role==="facility");show("adminPanel",isAdmin&&document.body.classList.contains("admin-route"));if(needsOnboarding)showOnboardingForm(profile.role);if(currentUser&&!isAdmin)loadMemberNotifications();
   if(isAdmin)loadAnnouncements();
   if(profile?.role==="candidate"){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";connectCandidateNotifications();loadMyApps();}else{if(candidateNotificationChannel){db.removeChannel(candidateNotificationChannel);candidateNotificationChannel=null;}candidateNotificationUserId=null;}
-  if(profile?.role==="agency")loadAgencyStatus();if(isAgency){loadAgencyJobHistory();loadPartnerMessages();} if(profile?.role==="facility")loadFacilityStatus(); if(currentUser&&!isAdmin)ensureAccountRequest(currentUser); if(currentUser&&isAdmin&&document.body.classList.contains("admin-route")){adminStats();adminJobs();}
+  if(profile?.role==="agency")loadAgencyStatus();if(isAgency){loadAgencyJobHistory();loadPartnerMessages();} if(profile?.role==="facility")loadFacilityStatus(); if(currentUser&&!isAdmin&&profile?.onboarding_completed!==false)ensureAccountRequest(currentUser); if(currentUser&&isAdmin&&document.body.classList.contains("admin-route")){adminStats();adminJobs();}
   loadPlatformReviews();
  }
  function fillProfileForm(){
@@ -1634,6 +1637,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    await refreshSession(data.session);
    if(isAdmin&&!document.body.classList.contains("admin-route")){window.location.href="/admin.html";return;}
     if(profile?.role!=="admin"&&profile?.role!==selectedAccountType){await db.auth.signOut({scope:"local"});throw new Error("هذا الحساب مسجل في قسم آخر. اختر القسم الصحيح لتسجيل الدخول.");}
+   if(profile?.role!=="admin"&&profile?.onboarding_completed===false){show("authPanel",false);showOnboardingForm(profile.role);msg("تم تسجيل الدخول. أكمل بياناتك والصورة الشخصية ثم أرسلها للمراجعة.","success");return;}
    show("authPanel",false);
    if(pendingSignupPhoto&&currentUser&&!isAdmin)await uploadProfilePhoto(pendingSignupPhoto);
    msg(isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":"تم تسجيل الدخول بنجاح.","success");
@@ -1665,49 +1669,62 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   if(error){console.warn("Profile metadata sync:",error.message);return;}
  }
  async function signup(){
- const button=$("signupBtn");
- const signupMsg=(text,kind="notice")=>{lastNoticeAnchor=button;msg(text,kind);};
- if(!["candidate","facility","agency"].includes(selectedAccountType)){signupMsg("اختر نوع الحساب قبل التسجيل.","error");return;}
- const email=$("email").value.trim(),password=$("password").value;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){signupMsg("أدخل بريداً إلكترونياً صحيحاً.","error");$("email").focus();return;}
- if(password.length<12){signupMsg("اجعل كلمة المرور 12 حرفاً على الأقل لحماية حسابك.","error");$("password").focus();return;}
- if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){signupMsg("استخدم في كلمة المرور حرفاً إنجليزياً كبيراً وحرفاً صغيراً ورقماً واحداً على الأقل.","error");$("password").focus();return;}
- if(/^(.)\1+$/.test(password)||/^(123456|123456789|password|qwerty)/i.test(password)){signupMsg("اختر كلمة مرور أقوى وتجنب الكلمات أو الأنماط الشائعة.","error");$("password").focus();return;}
- let metadata={account_type:selectedAccountType,registration_profile_version:"v1"},name="",phone="";
- if(selectedAccountType==="candidate"){
-  const f=registrationData();name=f.full_name;phone=f.phone;
-  if(!name||phone.replace(/\D/g,"").length<7){signupMsg("أدخل الاسم الكامل ورقم هاتف صحيحاً.","error");return;}
-  metadata={...metadata,...f};
- }else if(selectedAccountType==="facility"){
-  name=$("facilityContact").value.trim();phone=$("facilityPhone").value.trim();
-  if(!$("facilityName").value.trim()||!name||phone.replace(/\D/g,"").length<7){signupMsg("أدخل اسم المنشأة والمسؤول ورقم هاتف صحيحاً.","error");return;}
-  Object.assign(metadata,{full_name:name,phone,facility_name:$("facilityName").value.trim(),facility_type:$("facilityType").value,facility_contact:name,facility_country:$("facilityCountry").value.trim(),facility_city:$("facilityCity").value.trim(),facility_license:$("facilityLicense").value.trim(),facility_details:$("facilityDetails").value.trim()});
- }else{
-  name=$("newOfficeContact").value.trim();phone=$("newOfficePhone").value.trim();
-  if(!$("newOfficeName").value.trim()||!name||phone.replace(/\D/g,"").length<7){signupMsg("أدخل اسم المكتب والمسؤول ورقم هاتف صحيحاً.","error");return;}
-  Object.assign(metadata,{full_name:name,phone,office_name:$("newOfficeName").value.trim(),office_contact:name,office_country:$("newOfficeCountry").value.trim(),office_city:$("newOfficeCity").value.trim(),office_license:$("newOfficeLicense").value.trim(),office_regions:$("newOfficeRegions").value.trim(),office_experience:$("newOfficeExperience").value.trim()});
- }
+ const button=$("signupBtn"),notify=(t,k="notice")=>{lastNoticeAnchor=button;msg(t,k);};
+ const email=$("email").value.trim(),password=$("password").value,confirmation=$("confirmPassword").value;
+ if(!["candidate","facility","agency"].includes(selectedAccountType)){notify("اختر نوع الحساب أولاً.","error");return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notify("أدخل بريداً إلكترونياً صحيحاً.","error");$("email").focus();return;}
+ if(password.length<12||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){notify("كلمة المرور يجب أن تكون 12 حرفاً على الأقل، وتحتوي حرفاً كبيراً وصغيراً ورقماً.","error");$("password").focus();return;}
+ if(password!==confirmation){notify("كلمتا المرور غير متطابقتين.","error");$("confirmPassword").focus();return;}
  if(button){button.disabled=true;button.textContent="جارٍ إنشاء الحساب…";}
  try{
-  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:metadata}});
-  if(error)throw error;
-  if(!data?.user)throw new Error("لم يصل تأكيد إنشاء الحساب. حاول مرة أخرى.");
-  if(data.session){
-   currentUser=data.user;
-   if(selectedAccountType==="candidate"){
-    const f=registrationData();
-    const saved=await db.from("profiles").update(f).eq("id",data.user.id);
-    if(saved.error)throw new Error("تم إنشاء الحساب، لكن تعذر حفظ الملف المهني: "+saved.error.message);
-    if(pendingSignupPhoto)await uploadProfilePhoto(pendingSignupPhoto);
-   }else await ensureAccountRequest(data.user);
-   await refreshSession(data.session);show("authPanel",false);
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app",data:{account_type:selectedAccountType,registration_profile_version:"v2"}}});
+  if(error)throw error;if(!data?.user)throw new Error("لم يصل تأكيد إنشاء الحساب.");
+  $("emailVerificationHelp").classList.remove("hidden");
+  notify(data.session?"تم إنشاء الحساب. أكمل بياناتك في الخطوة التالية.":"تم إنشاء الحساب. اتبع خطوات تأكيد البريد أعلاه، ثم سجّل الدخول لإكمال بياناتك.","success");
+  if(data.session){await refreshSession(data.session);if(profile?.onboarding_completed===false)showOnboardingForm(profile.role);}
+ }catch(e){notify("تعذر إنشاء الحساب: "+(e?.message||"تحقق من البيانات والاتصال."),"error");}
+ finally{if(button){button.disabled=false;button.textContent="إنشاء الحساب";}}
+}
+function showOnboardingForm(role){
+ if(!["candidate","facility","agency"].includes(role)||!currentUser)return;selectedAccountType=role;
+ const names={candidate:"إكمال الملف المهني للكادر",facility:"إكمال بيانات المنشأة الطبية",agency:"إكمال بيانات مكتب التوظيف"};$("onboardingTitle").textContent=names[role];
+ $("signupFields").classList.toggle("hidden",role!=="candidate");$("otherSignupFields").classList.toggle("hidden",role==="candidate");
+ $("facilitySignupFields").classList.toggle("hidden",role!=="facility");$("agencySignupFields").classList.toggle("hidden",role!=="agency");
+ show("onboardingPanel",true);show("authPanel",false);show("candidatePanel",false);show("facilityPanel",false);show("agencyPanel",false);$("onboardingPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadMemberNotifications(){
+ if(!currentUser||!profile)return;const host=$(profile.role==="candidate"?"candidatePanel":profile.role==="facility"?"facilityPanel":"agencyPanel");if(!host)return;
+ let card=host.querySelector("#memberNotificationsCard");if(!card){card=document.createElement("div");card.id="memberNotificationsCard";card.className="card";card.innerHTML="<h3>إشعارات حسابك</h3><div id='memberNotificationsList' class='muted'>جارٍ تحميل الإشعارات…</div>";host.insertBefore(card,host.children[1]||null);}
+ const list=card.querySelector("#memberNotificationsList"),result=await db.from("member_notifications").select("id,title,message,read_at,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(20);
+ if(result.error){list.textContent="تعذر تحميل الإشعارات حالياً.";return;}if(!result.data?.length){list.textContent="لا توجد إشعارات حالياً.";return;}list.replaceChildren();
+ result.data.forEach(n=>{const item=document.createElement("div");item.style.cssText="padding:10px 0;border-bottom:1px solid var(--line)";const h=document.createElement("strong");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.message;const small=document.createElement("small");small.textContent=new Date(n.created_at).toLocaleString("ar");item.append(h,p,small);if(!n.read_at){const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent="تحديد كمقروء";b.onclick=async()=>{const x=await db.from("member_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id).eq("user_id",currentUser.id);if(!x.error)b.remove();};item.appendChild(b);}list.appendChild(item);});
+}
+async function saveOnboarding(){
+ const button=$("saveOnboardingBtn"),status=$("onboardingStatus");if(!currentUser||!profile||profile.onboarding_completed!==false){status.textContent="تعذر التحقق من الحساب. سجّل الدخول مجدداً.";status.className="notice error";return;}
+ button.disabled=true;status.className="notice";status.textContent="جارٍ حفظ البيانات وإرسالها للإدارة…";
+ try{
+  if(selectedAccountType==="candidate"){
+   const f=registrationData();if(!f.full_name||!f.phone||f.phone.replace(/\D/g,"").length<7||!f.professional_category||!f.specialty||!f.qualification)throw new Error("أكمل الاسم والهاتف ونوع الكادر والتخصص والمؤهل.");
+   if(!pendingSignupPhoto)throw new Error("اختر الصورة الشخصية أو التقطها قبل إرسال الملف.");
+   const saved=await db.from("profiles").update({...f,onboarding_completed:true,account_status:"pending"}).eq("id",currentUser.id);if(saved.error)throw saved.error;profile={...profile,...f,onboarding_completed:true,account_status:"pending"};
+   await uploadProfilePhoto(pendingSignupPhoto);pendingSignupPhoto=null;
+   const inbox=await db.from("admin_inbox").insert({sender_user_id:currentUser.id,sender_type:"candidate",subject:"طلب اعتماد كادر جديد",message:"أكمل المستخدم ملفه المهني. الاسم: "+f.full_name+"، التخصص: "+f.specialty+"، المؤهل: "+f.qualification});if(inbox.error)throw inbox.error;
+  }else if(selectedAccountType==="facility"){
+   const name=$("facilityName").value.trim(),contact=$("facilityContact").value.trim(),phone=$("facilityPhone").value.trim();if(!name||!contact||phone.replace(/\D/g,"").length<7)throw new Error("أدخل اسم المنشأة والمسؤول ورقم هاتف صحيحاً.");
+   const prior=await db.from("facility_registration_requests").select("id").eq("user_id",currentUser.id).maybeSingle();if(prior.error)throw prior.error;if(prior.data)throw new Error("يوجد طلب منشأة سابق لهذا الحساب. تواصل مع الإدارة.");
+   const p=await db.from("profiles").update({full_name:contact,phone,country:$("facilityCountry").value.trim()||null,city:$("facilityCity").value.trim()||null,onboarding_completed:true,account_status:"pending"}).eq("id",currentUser.id);if(p.error)throw p.error;
+   const req=await db.from("facility_registration_requests").insert({user_id:currentUser.id,facility_name:name,facility_type:$("facilityType").value,contact_person:contact,phone,email:currentUser.email||"",country:$("facilityCountry").value.trim()||null,city:$("facilityCity").value.trim()||null,license_number:$("facilityLicense").value.trim()||null,details:$("facilityDetails").value.trim()||null});if(req.error)throw req.error;
+   const inbox=await db.from("admin_inbox").insert({sender_user_id:currentUser.id,sender_type:"facility",subject:"طلب تسجيل منشأة طبية",message:"طلب جديد من منشأة: "+name+"، المسؤول: "+contact+"، الهاتف: "+phone});if(inbox.error)throw inbox.error;profile={...profile,full_name:contact,phone,onboarding_completed:true,account_status:"pending"};
+  }else{
+   const name=$("newOfficeName").value.trim(),contact=$("newOfficeContact").value.trim(),phone=$("newOfficePhone").value.trim();if(!name||!contact||phone.replace(/\D/g,"").length<7)throw new Error("أدخل اسم المكتب والمسؤول ورقم هاتف صحيحاً.");
+   const prior=await db.from("partner_office_requests").select("id").eq("user_id",currentUser.id).maybeSingle();if(prior.error)throw prior.error;if(prior.data)throw new Error("يوجد طلب مكتب سابق لهذا الحساب. تواصل مع الإدارة.");
+   const p=await db.from("profiles").update({full_name:contact,phone,country:$("newOfficeCountry").value.trim()||null,city:$("newOfficeCity").value.trim()||null,onboarding_completed:true,account_status:"pending"}).eq("id",currentUser.id);if(p.error)throw p.error;
+   const req=await db.from("partner_office_requests").insert({user_id:currentUser.id,office_name:name,contact_person:contact,phone,email:currentUser.email||"",country:$("newOfficeCountry").value.trim()||null,city:$("newOfficeCity").value.trim()||null,license_number:$("newOfficeLicense").value.trim()||null,service_regions:$("newOfficeRegions").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),experience_summary:$("newOfficeExperience").value.trim()||null});if(req.error)throw req.error;
+   const inbox=await db.from("admin_inbox").insert({sender_user_id:currentUser.id,sender_type:"agency",subject:"طلب تسجيل مكتب توظيف",message:"طلب جديد من مكتب: "+name+"، المسؤول: "+contact+"، الهاتف: "+phone});if(inbox.error)throw inbox.error;profile={...profile,full_name:contact,phone,onboarding_completed:true,account_status:"pending"};
   }
-  const label={candidate:"الكادر الطبي",facility:"المنشأة الطبية",agency:"مكتب التوظيف"}[selectedAccountType];
-  signupMsg(data.session?"تم إنشاء الحساب وإرسال البيانات للمراجعة. الحساب بانتظار اعتماد الإدارة.":"تم إرسال طلب "+label+". أكّد بريدك ثم سجّل الدخول من القسم نفسه.","success");
- }catch(error){
-  console.error("signup failed:",error);
-  signupMsg("تعذر إكمال التسجيل: "+(error?.message||"تحقق من الاتصال والبيانات ثم حاول مجدداً."),"error");
- }finally{if(button){button.disabled=false;button.textContent="إنشاء الحساب";}}
+  show("onboardingPanel",false);await refreshSession(currentSession);status.className="notice success";status.textContent="تم حفظ بياناتك وإرسال طلبك إلى الإدارة. ستصلك رسالة داخل حسابك عند صدور القرار.";msg("تم إرسال ملفك بنجاح إلى إدارة الحميري للمراجعة.","success");
+ }catch(e){status.className="notice error";status.textContent="تعذر إرسال الملف: "+(e?.message||"حاول مرة أخرى.");}
+ finally{button.disabled=false;}
 }
 async function ensureAccountRequest(user=currentUser){
  if(!user)return;const m=user.user_metadata||{};
@@ -2137,17 +2154,11 @@ async function adminInbox(){
  }
  function chooseAccountType(type,register=true){
   if(!["candidate","facility","agency"].includes(type))return;
-  selectedAccountType=type;
-  const names={candidate:"الكوادر الطبية",facility:"المنشآت الطبية",agency:"مكاتب التوظيف"};
+  selectedAccountType=type;const names={candidate:"الكوادر الطبية",facility:"المنشآت الطبية",agency:"مكاتب التوظيف"};
   $("authHeading").textContent=(register?"إنشاء حساب — ":"تسجيل الدخول — ")+names[type];
   $("selectedAccountLabel").textContent="القسم المحدد: "+names[type]+". الحساب الواحد مخصص لقسم واحد فقط.";
-  $("signupFields").classList.toggle("hidden",type!=="candidate"||!register);
-  $("otherSignupFields").classList.toggle("hidden",type==="candidate"||!register);
-  $("facilitySignupFields").classList.toggle("hidden",type!=="facility"||!register);
-  $("agencySignupFields").classList.toggle("hidden",type!=="agency"||!register);
-  $("otherSignupFields").classList.toggle("hidden",type==="candidate"||!register);
-  $("facilitySignupFields").classList.toggle("hidden",type!=="facility"||!register);
-  $("agencySignupFields").classList.toggle("hidden",type!=="agency"||!register);
+  $("signupFields").classList.add("hidden");$("otherSignupFields").classList.add("hidden");
+  $("confirmPasswordWrap").classList.toggle("hidden",!register);$("emailVerificationHelp").classList.add("hidden");
   signupMode=register;$("showSignupBtn").classList.toggle("hidden",register);$("signupBtn").classList.toggle("hidden",!register);$("loginBtn").classList.toggle("hidden",register);
   $("loginBtn").textContent="دخول "+names[type];$("showSignupBtn").textContent="إنشاء حساب "+names[type];
   show("authPanel");$("authPanel").scrollIntoView({behavior:"smooth",block:"start"});
@@ -2176,6 +2187,7 @@ async function adminInbox(){
  $("galleryPhotoBtn").onclick=()=>$("galleryPhotoInput").click();
  $("cameraPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
  $("galleryPhotoInput").onchange=e=>uploadProfilePhoto(e.target.files?.[0]);
+ $("saveOnboardingBtn").onclick=saveOnboarding;
  $("signupCameraBtn").onclick=()=>$("signupCameraInput").click();
  $("signupGalleryBtn").onclick=()=>$("signupGalleryInput").click();
  $("signupCameraInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
