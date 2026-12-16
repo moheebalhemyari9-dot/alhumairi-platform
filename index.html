@@ -1068,9 +1068,9 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
  let currentUser = null, currentSession = null, profile = null, isAdmin = false, isAgency = false, isFacility = false, signupMode = false, pendingSignupPhoto = null, selectedAccountType="candidate";
+ const $ = id => document.getElementById(id);
  const candidateHost=document.getElementById("onboardingCandidateFields"),organizationHost=document.getElementById("onboardingOrganizationFields");if(candidateHost)candidateHost.appendChild($("signupFields"));if(organizationHost)organizationHost.appendChild($("otherSignupFields"));
  let candidateNotificationChannel=null,candidateNotificationUserId=null;
- const $ = id => document.getElementById(id);
  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  let lastNoticeAnchor=null;
  document.addEventListener("click",event=>{const el=event.target.closest("button,input,select,textarea");if(el)lastNoticeAnchor=el;},true);
