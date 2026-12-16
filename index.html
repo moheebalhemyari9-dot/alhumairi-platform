@@ -1706,8 +1706,8 @@ async function saveOnboarding(){
   if(selectedAccountType==="candidate"){
    const f=registrationData();if(!f.full_name||!f.phone||f.phone.replace(/\D/g,"").length<7||!f.professional_category||!f.specialty||!f.qualification)throw new Error("أكمل الاسم والهاتف ونوع الكادر والتخصص والمؤهل.");
    if(!pendingSignupPhoto)throw new Error("اختر الصورة الشخصية أو التقطها قبل إرسال الملف.");
+   await uploadProfilePhoto(pendingSignupPhoto);if(!profile?.profile_photo_path)throw new Error("تعذر حفظ الصورة الشخصية. أعد اختيار الصورة وحاول مرة أخرى.");pendingSignupPhoto=null;
    const saved=await db.from("profiles").update({...f,onboarding_completed:true,account_status:"pending"}).eq("id",currentUser.id);if(saved.error)throw saved.error;profile={...profile,...f,onboarding_completed:true,account_status:"pending"};
-   await uploadProfilePhoto(pendingSignupPhoto);pendingSignupPhoto=null;
    const inbox=await db.from("admin_inbox").insert({sender_user_id:currentUser.id,sender_type:"candidate",subject:"طلب اعتماد كادر جديد",message:"أكمل المستخدم ملفه المهني. الاسم: "+f.full_name+"، التخصص: "+f.specialty+"، المؤهل: "+f.qualification});if(inbox.error)throw inbox.error;
   }else if(selectedAccountType==="facility"){
    const name=$("facilityName").value.trim(),contact=$("facilityContact").value.trim(),phone=$("facilityPhone").value.trim();if(!name||!contact||phone.replace(/\D/g,"").length<7)throw new Error("أدخل اسم المنشأة والمسؤول ورقم هاتف صحيحاً.");
