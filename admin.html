@@ -4,6 +4,40 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102c5b">
 <title>بوابة الإدارة المركزية | منصة الحميري</title>
+<script id="admin-early-diagnostics">
+(function(){
+ function report(message){
+  function render(){
+   var box=document.getElementById("sessionDiagnostics");
+   if(!box)return;
+   box.className="notice error";
+   box.style.display="block";
+   box.textContent=message;
+   box.classList.remove("hidden");
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render,{once:true});
+  else render();
+ }
+ window.addEventListener("error",function(event){
+  if(event.target&&event.target.tagName==="SCRIPT")return;
+  if(event.message)report("تعذر تشغيل صفحة الإدارة: "+event.message);
+ },true);
+ window.addEventListener("unhandledrejection",function(event){
+  var reason=event.reason;
+  report("تعذر إكمال تهيئة صفحة الإدارة: "+(reason&&reason.message?reason.message:String(reason||"خطأ غير معروف")));
+ });
+ document.addEventListener("DOMContentLoaded",function(){
+  setTimeout(function(){
+   var login=document.getElementById("loginBtn");
+   if(!window.supabase||typeof window.supabase.createClient!=="function"){
+    report("لم يتم تحميل مكتبة تسجيل الدخول. جرّب اتصالاً آخر أو افتح الصفحة بعد قليل.");
+   }else if(!login||typeof login.onclick!=="function"){
+    report("توقفت تهيئة صفحة الإدارة قبل تشغيل زر الدخول. أعد تحميل الصفحة، وإذا استمر العطل أرسل صورة هذه الرسالة.");
+   }
+  },0);
+ });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2.49.4"></script>
 <style>
