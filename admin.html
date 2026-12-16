@@ -2972,7 +2972,6 @@ function initAdminTheme(){
    <div class="card" style="padding:14px;margin:10px 0;border:1px solid #d8b15c">
     <strong>${esc(p.name_ar)} — ${esc(p.target_role)} (${esc(p.tier)})</strong>
     <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px">
-     <label>شهري YER<input type="number" min="0" step="0.01" data-plan="${p.id}" data-field="monthly_price_yer" value="${p.monthly_price_yer??""}"></label>
      <label>سنوي صنعاء — الطبعة القديمة (YER)<input type="number" min="0" step="1" data-plan="${p.id}" data-field="yearly_price_yer_sanaa" value="${p.yearly_price_yer_sanaa??""}"></label>
      <label>سنوي عدن — الطبعة الجديدة (YER)<input type="number" min="0" step="1" data-plan="${p.id}" data-field="yearly_price_yer_aden" value="${p.yearly_price_yer_aden??""}"></label>
      <label>شهري USD<input type="number" min="0" step="0.01" data-plan="${p.id}" data-field="monthly_price_usd" value="${p.monthly_price_usd??""}"></label>
@@ -2993,7 +2992,7 @@ function initAdminTheme(){
     else if(f==="features")fields[f]=el.value.split("\n").map(x=>x.trim()).filter(Boolean);
     else fields[f]=el.value===""?null:Number(el.value);
    });
-   const numericFields=["monthly_price_yer","yearly_price_yer","monthly_price_usd","yearly_price_usd","monthly_price_yer_sanaa","monthly_price_yer_aden","yearly_price_yer_sanaa","yearly_price_yer_aden"];
+   const numericFields=["monthly_price_usd","yearly_price_usd","monthly_price_yer_sanaa","monthly_price_yer_aden","yearly_price_yer_sanaa","yearly_price_yer_aden"];
    for(const f of numericFields){if(fields[f]!==undefined&&fields[f]!==null&&(!Number.isFinite(fields[f])||fields[f]<0)){say("تأكد من أن أسعار الباقة أرقام صحيحة غير سالبة.",true);return;}}
    if(fields.marketplace_listing_limit!==undefined&&(!Number.isInteger(fields.marketplace_listing_limit)||fields.marketplace_listing_limit< -1)){say("حد إعلانات السوق يجب أن يكون -1 أو صفراً أو عدداً صحيحاً موجباً.",true);return;}
    btn.disabled=true;
