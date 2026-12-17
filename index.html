@@ -1361,12 +1361,12 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    diagnostic.classList.remove("hidden");
   }else{
    diagnostic.className="notice "+(isAdmin?"success":"notice");
-   diagnostic.textContent=isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":(isAgency?"تم التحقق من حساب المكتب.":"تم تسجيل الدخول بنجاح.");
+   diagnostic.textContent=isAdmin?"مرحباً بك في لوحة إدارة منصة الحميري.":(profile?.account_status!=="active"?"تم تسجيل الدخول، وحسابك بانتظار مراجعة الإدارة. لن تظهر خدمات الحساب حتى اعتماده.":(isAgency?"تم التحقق من حساب المكتب.":"تم تسجيل الدخول بنجاح."));
    diagnostic.classList.remove("hidden");
   }
   $("authBtn").classList.toggle("hidden",!!currentUser); $("logoutBtn").classList.remove("hidden");
   $("dashBtn").classList.toggle("hidden",!currentUser);
-  const needsOnboarding=!!(currentUser&&profile&&!isAdmin&&profile.onboarding_completed===false);show("onboardingPanel",needsOnboarding);show("candidatePanel",!!currentUser&&!isAdmin&&!needsOnboarding&&profile?.role==="candidate");show("agencyPanel",!!currentUser&&!needsOnboarding&&profile?.role==="agency");show("facilityPanel",!!currentUser&&!needsOnboarding&&profile?.role==="facility");show("adminPanel",isAdmin&&document.body.classList.contains("admin-route"));if(needsOnboarding)showOnboardingForm(profile.role);if(currentUser&&!isAdmin)loadMemberNotifications();
+  const needsOnboarding=!!(currentUser&&profile&&!isAdmin&&profile.onboarding_completed===false);show("onboardingPanel",needsOnboarding);const accountApproved=profile?.account_status==="active";show("candidatePanel",!!currentUser&&!isAdmin&&!needsOnboarding&&accountApproved&&profile?.role==="candidate");show("agencyPanel",!!currentUser&&!needsOnboarding&&accountApproved&&profile?.role==="agency");show("facilityPanel",!!currentUser&&!needsOnboarding&&accountApproved&&profile?.role==="facility");show("adminPanel",isAdmin&&document.body.classList.contains("admin-route"));if(needsOnboarding)showOnboardingForm(profile.role);if(currentUser&&!isAdmin)loadMemberNotifications();
   if(isAdmin)loadAnnouncements();
   if(profile?.role==="candidate"){$("candidateStatus").textContent=profile?.account_status==="active"?"الحساب مفعّل":"الحساب بانتظار مراجعة الإدارة";connectCandidateNotifications();loadMyApps();}else{if(candidateNotificationChannel){db.removeChannel(candidateNotificationChannel);candidateNotificationChannel=null;}candidateNotificationUserId=null;}
   if(profile?.role==="agency")loadAgencyStatus();if(isAgency){loadAgencyJobHistory();loadPartnerMessages();} if(profile?.role==="facility")loadFacilityStatus(); if(currentUser&&!isAdmin&&profile?.onboarding_completed!==false)ensureAccountRequest(currentUser); if(currentUser&&isAdmin&&document.body.classList.contains("admin-route")){adminStats();adminJobs();}
