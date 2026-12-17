@@ -1095,7 +1095,23 @@ body.admin-route.admin-night #adminPanel .admin-nav-details .admin-quick-nav{bor
 }
 @media(prefers-reduced-motion:reduce){body.admin-route #adminPanel .admin-nav-details *{transition:none!important}}
 </style>
-\n</head>
+\n<style id="admin-dashboard-pages">
+.admin-dashboard-menu{margin:16px 0 22px;padding:18px;border:1px solid #c9a34e;border-radius:18px;background:linear-gradient(145deg,#fff,#f5f7fb);box-shadow:0 8px 24px #102b5510}
+.admin-menu-intro h3{margin:0;color:#173d6d;font-size:21px}.admin-menu-intro p{margin:5px 0 16px;color:#4b5d75;font-size:14px}
+.admin-menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.admin-menu-card{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:7px;min-height:132px;padding:16px;border:1px solid #d6bd7d;border-radius:14px;background:linear-gradient(145deg,#fff,#f7f4ea);color:#18375e;white-space:normal}
+.admin-menu-card span{font-size:16px;font-weight:800;color:#173d6d}.admin-menu-card small{font-size:13px;line-height:1.8;font-weight:400;color:#4b5d75}.admin-menu-card b{margin-top:auto;color:#8b6828;font-size:13px}
+.admin-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border-radius:12px;background:#102c5b;color:#fff;border:1px solid #d8b15c}
+.admin-page-toolbar strong{color:#f3d58c}.admin-page-back{background:#d8b15c!important;color:#172b49!important}
+body.admin-night .admin-dashboard-menu,body.admin-route.admin-night .admin-dashboard-menu{background:linear-gradient(145deg,#101b2d,#142840)!important;color:#edf2fa;border-color:#806b3f}
+body.admin-night .admin-menu-intro h3,body.admin-route.admin-night .admin-menu-intro h3{color:#f0d58f!important}
+body.admin-night .admin-menu-intro p,body.admin-route.admin-night .admin-menu-intro p{color:#d0dbea!important}
+body.admin-night .admin-menu-card,body.admin-route.admin-night .admin-menu-card{background:linear-gradient(145deg,#172b45,#102138)!important;border-color:#806b3f!important;color:#f0d58f!important}
+body.admin-night .admin-menu-card span,body.admin-route.admin-night .admin-menu-card span{color:#f0d58f!important}
+body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu-card small{color:#d0dbea!important}
+@media(max-width:600px){.admin-dashboard-menu{padding:13px}.admin-menu-grid{grid-template-columns:1fr}.admin-menu-card{min-height:116px}}
+</style>
+</head>
 <body class="admin-route">
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
@@ -1201,12 +1217,27 @@ body.admin-route.admin-night #adminPanel .admin-nav-details .admin-quick-nav{bor
   <div id="adminCandidateCvs" class="muted">اضغط تحديث لعرض السير الذاتية التي رفعها الكادر.</div>
  </div>
  <div class="section-title"><h2>لوحة الإدارة المركزية</h2><div class="row" style="flex:0 0 auto;align-items:center;justify-content:flex-start"><button type="button" class="admin-theme-toggle" id="adminPanelThemeToggle" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">الوضع الليلي</span></button><span class="status">مدير نشط</span></div></div>
- <details class="admin-nav-details">
-  <summary><span>التنقل بين أقسام الإدارة</span><span class="admin-nav-hint">اضغط لعرض الاختصارات</span></summary>
-  <nav class="admin-quick-nav" aria-label="التنقل السريع في لوحة الإدارة">
-   <a href="#adminMarketplaceCard">السوق الطبي والعمولات</a><a href="#adminSubscriptionCard">الاشتراكات والباقات</a><a href="#adminAuditCard">سجل التدقيق</a><a href="#adminTickerCard">الشريط والإعلانات</a><a href="#adminCreateSection">إضافة وظيفة / جهة</a><a href="#adminStatsCard">الإحصائيات</a><a href="#adminJobsCard">إدارة الوظائف</a><a href="#adminApplicationsSection">الطلبات والحسابات</a><a href="#adminAddCandidateCard">إضافة كادر</a><a href="#adminCandidateEditorCard">تحرير الكادر</a><a href="#adminContactsCard">بيانات التواصل</a><a href="#adminRatingsCard">التقييم المهني</a><a href="#adminPartnersCard">حسابات الشركاء</a><a href="#adminReviewsCard">تقييمات المنصة</a><a href="#adminMatchingCard">المطابقة</a><a href="#adminReferralsCard">الترشيحات</a>
-  </nav>
- </details>
+ <section id="adminDashboardMenu" class="admin-dashboard-menu" aria-label="الرئيسية وأقسام الإدارة">
+  <div class="admin-menu-intro"><h3>مركز الإدارة</h3><p>اختر القسم المطلوب. ستفتح لك صفحة مستقلة بتعليماتها وأدواتها، ويمكنك العودة إلى هذه القائمة في أي وقت.</p></div>
+  <div class="admin-menu-grid">
+   <button type="button" class="admin-menu-card" data-admin-page="adminApplicationsSection"><span>مراجعة الطلبات والحسابات</span><small>راجع طلبات التقديم وحسابات الكوادر وقبولها أو رفضها.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminPartnersCard"><span>المنشآت ومكاتب التوظيف</span><small>راجع طلبات التسجيل وأدر حسابات الجهات والشركاء.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminJobsCard"><span>إدارة الوظائف</span><small>راجع الوظائف المنشورة وعدّل حالتها أو بياناتها.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminCreateSection"><span>إضافة وظيفة أو جهة</span><small>أضف إعلان وظيفة أو سجّل جهة جديدة للمراجعة.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminAddCandidateCard"><span>إضافة كادر</span><small>أنشئ ملفاً مهنياً للكادر من الإدارة المركزية.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminCandidateEditorCard"><span>إدارة ملفات الكوادر</span><small>حمّل الملفات المهنية وعدّل بياناتها المنشورة.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminContactsCard"><span>دليل بيانات التواصل</span><small>اعرض بيانات التواصل السرية المخصصة للإدارة فقط.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminRatingsCard"><span>التقييم المهني</span><small>قيّم الكوادر والمنشآت والمكاتب من الإدارة المركزية.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminReviewsCard"><span>تقييمات المنصة</span><small>راجع التقييمات العامة وعدّلها أو أخفها أو احذفها.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminTickerCard"><span>الإعلانات والشريط المتحرك</span><small>أضف الإعلانات وعدّل ألوان الشريط واتجاهه وسرعته.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminStatsCard"><span>إحصائيات المنصة</span><small>تابع مؤشرات المنصة وأعداد الحسابات والوظائف.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminMarketplaceCard"><span>السوق الطبي والعمولات</span><small>راجع المنتجات وطلبات الشراء ونسبة العمولة.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminSubscriptionCard"><span>الاشتراكات والمدفوعات</span><small>أدر الباقات وأسعار الصرف وراجع إيصالات الدفع.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminAuditCard"><span>سجل التدقيق</span><small>راجع سجل عمليات الإدارة والإحالات والمقابلات.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminMatchingCard"><span>المطابقة والترشيح</span><small>شغّل المطابقة وتابع الترشيحات المجهولة.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminReferralsCard"><span>متابعة الترشيحات</span><small>تابع مراحل الترشيح المجهول دون كشف بيانات المرشحين.</small><b>فتح القسم ←</b></button>
+  </div>
+ </section>
  <div class="card" id="adminAuditCard" style="margin:16px 0;border:1px solid #d8b15c">
   <div class="section-title"><h3>سجل تدقيق عمليات الإدارة</h3><button class="secondary" id="refreshAdminAudit">تحديث السجل</button></div>
   <p class="muted">يعرض آخر 100 عملية مسجلة على طلبات التقديم: نوع العملية، رقم السجل، الحالة المسجلة، ووقت التنفيذ. هذا السجل متاح للإدارة المركزية فقط.</p>
@@ -3192,4 +3223,49 @@ initAdminTheme();
 </script>
 
 <script src="/ui-guidance.js?v=20261217-3" defer></script>
+<script id="admin-dashboard-page-navigation">
+(function(){
+ const root=document.getElementById("adminPanel"),menu=document.getElementById("adminDashboardMenu");
+ if(!root||!menu)return;
+ const title=root.querySelector(":scope > .section-title");
+ const main=root.parentElement;
+ let current=null;
+ function showDashboard(){
+  current=null;
+  [...root.children].forEach(el=>{el.hidden=el!==title&&el!==menu;});
+  [...main.children].forEach(el=>{if(el!==root)el.hidden=true;});
+  title.hidden=false;menu.hidden=false;
+  menu.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function openPage(id){
+  const raw=document.getElementById(id);
+  if(!raw)return;
+  const target=raw.closest(".card,section")||raw;
+  current=target;
+  [...root.children].forEach(el=>{el.hidden=true;});
+  title.hidden=false;menu.hidden=true;
+  [...main.children].forEach(el=>{if(el!==root)el.hidden=el!==target;});
+  let node=target;
+  while(node&&node!==root){
+   const parent=node.parentElement;
+   if(!parent)break;
+   [...parent.children].forEach(sibling=>{if(sibling!==node)sibling.hidden=true;});
+   node=parent;
+  }
+  target.hidden=false;
+  let toolbar=target.querySelector(":scope > .admin-page-toolbar");
+  if(!toolbar){
+   toolbar=document.createElement("div");toolbar.className="admin-page-toolbar";
+   const label=document.createElement("strong");label.textContent=target.querySelector("h2,h3")?.textContent||"قسم الإدارة";
+   const back=document.createElement("button");back.type="button";back.className="admin-page-back";back.textContent="العودة إلى لوحة الإدارة";back.addEventListener("click",showDashboard);
+   toolbar.append(label,back);target.prepend(toolbar);
+  }
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ menu.querySelectorAll("[data-admin-page]").forEach(button=>button.addEventListener("click",()=>openPage(button.dataset.adminPage)));
+ const oldNav=document.querySelector(".admin-nav-details");if(oldNav)oldNav.remove();
+ const observer=new MutationObserver(()=>{if(!root.hidden&&root.querySelector(".adminDashboardMenu")===null){}});
+ showDashboard();
+})();
+</script>
 </body></html>
