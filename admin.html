@@ -3232,6 +3232,7 @@ initAdminTheme();
  let current=null;
  function showDashboard(){
   current=null;
+  root.hidden=false;
   [...root.children].forEach(el=>{el.hidden=el!==title&&el!==menu;});
   [...main.children].forEach(el=>{if(el!==root)el.hidden=true;});
   title.hidden=false;menu.hidden=false;
