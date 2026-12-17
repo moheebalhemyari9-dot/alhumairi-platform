@@ -963,7 +963,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   <div class="grid">
    <div><label>الاسم الكامل *</label><input id="fullName" autocomplete="name" placeholder="الاسم الرباعي"></div>
    <div><label>رقم الهاتف مع مفتاح الدولة *</label><input id="phone" type="tel" placeholder="+967..."></div>
-   <div><label>نوع الكادر *</label><select id="professionalCategory"><option value="medical">القطاع الطبي والصحي</option><option value="administrative">القطاع الإداري والمالي</option><option value="engineering">القطاع الهندسي والفني</option><option value="support">الخدمات المساندة</option><option value="other">مجال آخر</option></select></div>
+   <div><label>نوع الكادر *</label><select id="professionalCategory"><option value="medical">القطاع الطبي والصحي</option><option value="administrative">القطاع الإداري والموارد البشرية</option><option value="finance">القطاع المالي والمحاسبي</option><option value="engineering">القطاع الهندسي والفني</option><option value="technology">قطاع التقنية والبرمجيات</option><option value="business">قطاع الأعمال والإدارة التجارية</option><option value="sales_marketing">المبيعات والتسويق</option><option value="education">التعليم والتدريب</option><option value="legal">القانون والشؤون القانونية</option><option value="logistics">النقل واللوجستيات والإمداد</option><option value="support">الخدمات المساندة</option><option value="other">مجال آخر</option></select></div>
    <div><label>دولة الإقامة</label><input id="country" placeholder="اليمن"></div>
    <div><label>الجنسية</label><input id="nationality" autocomplete="country-name" placeholder="مثال: يمني، سعودي، مصري"></div>
    <div><label>المدينة</label><input id="city" placeholder="صنعاء"></div>
@@ -1010,7 +1010,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   <div class="grid">
    <div><label>الصورة الشخصية</label><div class="row" style="align-items:center"><img id="profilePhotoPreview" alt="الصورة الشخصية" src="" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);background:#edf1f7"><div><button type="button" id="cameraPhotoBtn">التقاط صورة بالكاميرا</button><button type="button" class="secondary" id="galleryPhotoBtn" style="margin-top:8px">اختيار من الملفات / المعرض</button></div></div><input id="cameraPhotoInput" class="hidden" type="file" accept="image/*" capture="user"><input id="galleryPhotoInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp"></div>
    <div><label>الاسم الكامل</label><input id="editFullName"></div><div><label>رقم الهاتف</label><input id="editPhone" type="tel"></div>
-   <div><label>نوع الكادر</label><select id="editCategory"><option value="medical">القطاع الطبي والصحي</option><option value="administrative">القطاع الإداري والمالي</option><option value="engineering">القطاع الهندسي والفني</option><option value="support">الخدمات المساندة</option><option value="other">أخرى</option></select></div>
+   <div><label>نوع الكادر</label><select id="editCategory"><option value="medical">القطاع الطبي والصحي</option><option value="administrative">القطاع الإداري والموارد البشرية</option><option value="finance">القطاع المالي والمحاسبي</option><option value="engineering">القطاع الهندسي والفني</option><option value="technology">قطاع التقنية والبرمجيات</option><option value="business">قطاع الأعمال والإدارة التجارية</option><option value="sales_marketing">المبيعات والتسويق</option><option value="education">التعليم والتدريب</option><option value="legal">القانون والشؤون القانونية</option><option value="logistics">النقل واللوجستيات والإمداد</option><option value="support">الخدمات المساندة</option><option value="other">أخرى</option></select></div>
    <div><label>دولة الإقامة</label><input id="editCountry"></div><div><label>الجنسية</label><input id="editNationality" autocomplete="country-name" placeholder="مثال: يمني، سعودي، مصري"></div><div><label>المدينة</label><input id="editCity"></div>
    <div><label>التخصص الطبي / الصحي</label><input id="editSpecialty" list="medicalSpecialties" placeholder="اختر أو اكتب التخصص"></div><div><label>الدرجة / المسمى المهني</label><select id="editProfessionalRank"><option value="">اختر الدرجة</option><option>استشاري</option><option>استشاري أول</option><option>أخصائي</option><option>أخصائي أول</option><option>طبيب نائب</option><option>طبيب مقيم</option><option>طبيب عام</option><option>طبيب امتياز</option><option>ممارس صحي</option><option>فني</option><option>تقني</option><option>ممرض / ممرضة</option><option>قابلة</option><option>صيدلي</option><option>أخصائي علاج طبيعي</option><option>أخرى</option></select></div><div><label>الشهادة التخصصية</label><select id="editProfessionalCertification"><option value="">اختر الشهادة</option><option>بورد عربي</option><option>بورد أمريكي</option><option>بورد بريطاني</option><option>بورد أوروبي</option><option>بورد دولي / آخر</option><option>زمالة</option><option>دكتوراه تخصصية</option><option>ماجستير تخصصي</option><option>دبلوم تخصصي</option><option>لا يوجد</option></select></div><div><label>التخصص الدقيق</label><input id="editSubSpecialty"></div>
    <div><label>المؤهل العلمي</label><input id="editQualification"></div><div><label>الجامعة / المعهد</label><input id="editUniversity"></div>
@@ -1172,7 +1172,22 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  document.addEventListener("change",event=>{const el=event.target.closest("input,select,textarea");if(el)lastNoticeAnchor=el;},true);
  document.addEventListener("submit",event=>{const el=event.submitter||event.target.querySelector('button[type="submit"],button:not([type])');if(el)lastNoticeAnchor=el;},true);
  function bindCandidateTaxonomy(){
-  const maps={medical:"medicalSpecialties",administrative:"administrativeSpecialties",engineering:"engineeringSpecialties",support:"supportSpecialties",other:""};
+  const sectorSpecialties={
+   finance:["المحاسبة","المراجعة والتدقيق","التحليل المالي","الخزينة","الضرائب","الرواتب","التكاليف","الموازنات","الامتثال المالي"],
+   technology:["تطوير البرمجيات","تطوير الويب","تطبيقات الهاتف","قواعد البيانات","تحليل البيانات","الذكاء الاصطناعي","الأمن السيبراني","الشبكات","الدعم الفني","الحوسبة السحابية","DevOps"],
+   business:["إدارة الأعمال","إدارة المشاريع","إدارة العمليات","إدارة الفروع","التخطيط الاستراتيجي","تطوير الأعمال","إدارة المشتريات"],
+   sales_marketing:["المبيعات","التسويق الرقمي","إدارة العلامات التجارية","إدارة حسابات العملاء","التجارة الإلكترونية","العلاقات العامة"],
+   education:["التدريس","الإدارة التعليمية","التدريب المهني","تصميم المناهج","الإرشاد الأكاديمي","التعليم الإلكتروني"],
+   legal:["المحاماة","الاستشارات القانونية","العقود","الامتثال","الشؤون القانونية","التحقيقات الإدارية"],
+   logistics:["إدارة المخازن","سلاسل الإمداد","المشتريات","النقل","التخليص الجمركي","إدارة الأسطول","التوزيع"]
+  };
+  Object.entries(sectorSpecialties).forEach(([key,items])=>{
+   const id=key+"Specialties";if($(id))return;
+   const list=document.createElement("datalist");list.id=id;
+   items.forEach(value=>{const option=document.createElement("option");option.value=value;list.appendChild(option);});
+   document.body.appendChild(list);
+  });
+  const maps={medical:"medicalSpecialties",administrative:"administrativeSpecialties",finance:"financeSpecialties",engineering:"engineeringSpecialties",technology:"technologySpecialties",business:"businessSpecialties",sales_marketing:"sales_marketingSpecialties",education:"educationSpecialties",legal:"legalSpecialties",logistics:"logisticsSpecialties",support:"supportSpecialties",other:""};
   [["professionalCategory","specialty"],["editCategory","editSpecialty"],["jobProfessionalCategory","jobSpecialty"]].forEach(([catId,specId])=>{
    const cat=$(catId),field=$(specId);if(!cat||!field)return;
    const apply=()=>{const list=maps[cat.value]||"";if(list)field.setAttribute("list",list);else field.removeAttribute("list");field.placeholder=list?"اختر أو اكتب التخصص المناسب للقسم":"اكتب المجال أو التخصص";};
@@ -1182,7 +1197,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  bindCandidateTaxonomy();
  
  function bindFacilityTaxonomy(){
-  const maps={medical:"medicalSpecialties",administrative:"administrativeSpecialties",engineering:"engineeringSpecialties",support:"supportSpecialties",other:""};
+  const maps={medical:"medicalSpecialties",administrative:"administrativeSpecialties",finance:"financeSpecialties",engineering:"engineeringSpecialties",technology:"technologySpecialties",business:"businessSpecialties",sales_marketing:"sales_marketingSpecialties",education:"educationSpecialties",legal:"legalSpecialties",logistics:"logisticsSpecialties",support:"supportSpecialties",other:""};
   [["facilityJobCategory","facilityJobSpecialty"],["facilityStaffCategory","facilityStaffSpecialty"]].forEach(([catId,specId])=>{
    const cat=$(catId),field=$(specId);if(!cat||!field)return;
    const apply=()=>{const list=maps[cat.value]||"";if(list)field.setAttribute("list",list);else field.removeAttribute("list");field.placeholder=list?"اختر أو اكتب التخصص المناسب للقسم":"اكتب التخصص المطلوب";};
