@@ -1699,7 +1699,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    await refreshSession(data.session);
    notify("تم إنشاء الحساب وتسجيل الدخول مباشرة. أكمل بياناتك لإرسالها إلى الإدارة للمراجعة.","success");
    if(profile?.onboarding_completed===false)showOnboardingForm(profile.role);
-   else if(profileError)notify("تم إنشاء الحساب، لكن تعذر تحميل نموذج إكمال البيانات الآن. أعد المحاولة بعد تحديث الصفحة.","error");
+   else if(!profile)notify("تم إنشاء الحساب، لكن تعذر تحميل بيانات الملف الآن. حدّث الصفحة ثم سجّل الدخول لإكمالها.","error");
   }else{
    $("emailVerificationHelp").classList.remove("hidden");
    notify("تم إنشاء الحساب. اتبع خطوات تأكيد البريد أعلاه، ثم سجّل الدخول لإكمال بياناتك.","success");
