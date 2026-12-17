@@ -3282,4 +3282,22 @@ initAdminTheme();
  showDashboard();
 })();
 </script>
+<style id="final-royal-admin-dashboard">
+/* Final royal administration dashboard polish: clear hierarchy and readable cards */
+body.admin-route #adminPanel .admin-dashboard-menu{padding:22px!important;border:1px solid #c9a34e!important;border-radius:22px!important;background:linear-gradient(145deg,#102b50,#173d68 70%,#1b426d)!important;box-shadow:0 18px 42px #071a3826!important}
+body.admin-route #adminPanel .admin-menu-intro{padding:18px 20px!important;margin:0 0 18px!important;border:1px solid #d8b15c!important;border-radius:16px!important;background:linear-gradient(120deg,#183c67,#102b50)!important}
+body.admin-route #adminPanel .admin-menu-intro h3{margin:0 0 6px!important;color:#f4d990!important;font-size:22px!important;font-weight:900!important}
+body.admin-route #adminPanel .admin-menu-intro p{margin:0!important;color:#edf3fb!important;font-size:15px!important;line-height:1.9!important}
+body.admin-route #adminPanel .admin-menu-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))!important;gap:13px!important}
+body.admin-route #adminPanel .admin-menu-card{position:relative!important;min-height:148px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:9px!important;padding:18px!important;text-align:right!important;white-space:normal!important;border:1px solid #d7b96e!important;border-radius:16px!important;background:linear-gradient(150deg,#1b3c62,#102844)!important;color:#fff!important;box-shadow:0 8px 20px #06152b40!important;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease!important}
+body.admin-route #adminPanel .admin-menu-card:hover{transform:translateY(-2px)!important;border-color:#f3d990!important;box-shadow:0 13px 25px #06152b66!important}
+body.admin-route #adminPanel .admin-menu-card span{color:#f3d990!important;font-size:16px!important;font-weight:900!important;line-height:1.7!important}
+body.admin-route #adminPanel .admin-menu-card small{color:#edf3fb!important;font-size:13px!important;line-height:1.9!important}
+body.admin-route #adminPanel .admin-menu-card b{margin-top:auto!important;color:#f4d990!important;font-size:13px!important}
+body.admin-route #adminPanel .admin-page-toolbar{background:linear-gradient(110deg,#0b1d38,#173d68)!important;border:1px solid #c9a34e!important;border-radius:14px!important}
+body.admin-route #adminPanel .admin-page-toolbar strong{color:#f4d990!important}
+body.admin-route #adminPanel .admin-page-back{background:linear-gradient(135deg,#f4dda0,#c79b48)!important;color:#142b4a!important;font-weight:900!important}
+body.admin-route #adminPanel .section-title{gap:12px;flex-wrap:wrap}
+@media(max-width:650px){body.admin-route #adminPanel .admin-dashboard-menu{padding:13px!important}body.admin-route #adminPanel .admin-menu-grid{grid-template-columns:1fr!important}body.admin-route #adminPanel .admin-menu-card{min-height:124px!important;padding:15px!important}body.admin-route #adminPanel .admin-menu-intro h3{font-size:19px!important}}
+</style>
 </body></html>
