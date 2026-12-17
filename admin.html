@@ -1225,7 +1225,7 @@ body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu
    <button type="button" class="admin-menu-card" data-admin-page="adminPartnersCard"><span>المنشآت ومكاتب التوظيف</span><small>راجع طلبات التسجيل وأدر حسابات الجهات والشركاء.</small><b>فتح القسم ←</b></button>
    <button type="button" class="admin-menu-card" data-admin-page="adminOrganizationsCard"><span>دليل الجهات والمؤسسات</span><small>راجع الجهات الطبية المسجلة واعتمادها قبل الترشيح.</small><b>فتح القسم ←</b></button>
    <button type="button" class="admin-menu-card" data-admin-page="adminPartnerRequestsCard"><span>طلبات مكاتب التوظيف</span><small>راجع طلبات انضمام المكاتب الشريكة واعتمد المناسب منها.</small><b>فتح القسم ←</b></button>
-   <button type="button" class="admin-menu-card" data-admin-page="adminFacilityRequestsCard"><span>طلبات المنشآت الطبية</span><small>راجع تسجيل المستشفيات والمراكز الطبية وقرارات القبول.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminFacilityRequestsCard"><span>طلبات المنشآت والمؤسسات</span><small>راجع تسجيل الجهات والمؤسسات بمختلف القطاعات وقرارات القبول.</small><b>فتح القسم ←</b></button>
    <button type="button" class="admin-menu-card" data-admin-page="adminFacilityStaffingCard"><span>احتياجات المنشآت من الكوادر</span><small>راجع طلبات التوظيف الواردة من المنشآت قبل نشرها.</small><b>فتح القسم ←</b></button>
    <button type="button" class="admin-menu-card" data-admin-page="adminPartnerJobsCard"><span>وظائف المكاتب الشريكة</span><small>راجع الوظائف المرسلة من المكاتب قبل اعتمادها.</small><b>فتح القسم ←</b></button>
    <button type="button" class="admin-menu-card" data-admin-page="adminPartnerMessagesCard"><span>مراسلات المكاتب</span><small>تابع الرسائل الواردة من مكاتب التوظيف الشريكة.</small><b>فتح القسم ←</b></button>
@@ -1312,7 +1312,7 @@ body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu
  </div>
   <div class="card" id="adminTestAccountsCard" style="margin-top:16px;border:1px solid #c9a34e">
    <div class="section-title"><h3>إنشاء حسابات الاختبار</h3><button id="createTestAccountsBtn" type="button">إنشاء الحسابات الثلاثة</button></div>
-   <p class="muted">إنشاء حساب كادر طبي ومنشأة طبية ومكتب توظيف لأغراض الفحص فقط. الحسابات تبقى بانتظار موافقة الإدارة، وتظهر بيانات الدخول المؤقتة بعد الإنشاء.</p>
+   <p class="muted">إنشاء حساب كادر طبي ومنشأة / مؤسسة ومكتب توظيف لأغراض الفحص فقط. الحسابات تبقى بانتظار موافقة الإدارة، وتظهر بيانات الدخول المؤقتة بعد الإنشاء.</p>
    <div id="testAccountsResult" class="notice hidden" aria-live="polite"></div>
   </div>
   <div class="grid" id="adminApplicationsSection" style="margin-top:16px">
@@ -1372,9 +1372,9 @@ body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu
   <div id="adminContactDirectory" class="muted">اضغط تحديث لعرض بيانات المسجلين.</div>
  </div>
  <div class="card royal-member-rating-admin" id="adminRatingsCard" style="margin-top:16px"><div class="section-title"><h3>التقييم المهني من الإدارة المركزية</h3><button class="secondary" id="adminMemberRatingsBtn">تحديث الكوادر والمكاتب والمنشآت</button></div><p class="muted">تقييم داخلي مهني تمنحه إدارة الحميري للحسابات المعتمدة. يمكن نشر درجة النجوم على بطاقة الكادر، ولا تُعرض الملاحظات الإدارية الخاصة للعامة.</p><div id="adminMemberRatings" class="muted">اضغط تحديث لعرض الأعضاء وتقييمهم.</div></div>
- <div class="card" id="adminPartnersCard" style="margin-top:16px;border:1px solid #d7b45f"><div class="section-title"><h3>إدارة حسابات المنشآت والمكاتب الشريكة</h3><button class="secondary" id="adminPartnerDirectoryBtn">تحديث دليل الحسابات</button></div><p class="muted">دليل إداري خاص يعرض بيانات المنشآت الطبية ومكاتب التوظيف المسجلة، وبيانات التواصل والجهة المرتبطة بالحساب. يمكن تفعيل الحساب أو تعليقه من هنا؛ ولا تظهر هذه البيانات لأي عضو آخر.</p><div id="adminPartnerDirectory" class="muted">اضغط تحديث لعرض حسابات المنشآت والمكاتب.</div></div>
+ <div class="card" id="adminPartnersCard" style="margin-top:16px;border:1px solid #d7b45f"><div class="section-title"><h3>إدارة حسابات المنشآت والمؤسسات ومكاتب التوظيف</h3><button class="secondary" id="adminPartnerDirectoryBtn">تحديث دليل الحسابات</button></div><p class="muted">دليل إداري خاص يعرض بيانات المنشآت والمؤسسات ومكاتب التوظيف المسجلة، وبيانات التواصل والجهة المرتبطة بالحساب. يمكن تفعيل الحساب أو تعليقه من هنا؛ ولا تظهر هذه البيانات لأي عضو آخر.</p><div id="adminPartnerDirectory" class="muted">اضغط تحديث لعرض حسابات المنشآت والمكاتب.</div></div>
  <div class="card" id="adminOrganizationsCard" style="margin-top:16px"><div class="section-title"><h3>إدارة الجهات والمؤسسات</h3><button class="secondary" id="adminOrganizationsBtn">تحديث الجهات</button></div><p class="muted">اعتماد الجهة شرط أساسي قبل إنشاء أي ترشيح مجهول لها.</p><div id="adminOrganizations" class="muted">اضغط تحديث لعرض الجهات المسجلة.</div></div>
- <div class="card" id="adminPartnerRequestsCard" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" id="adminFacilityRequestsCard" style="margin-top:16px"><div class="section-title"><h3>طلبات تسجيل المنشآت الطبية</h3><button class="secondary" id="adminFacilityRequestsBtn">تحديث الطلبات</button></div><p class="muted">لا يُفعّل حساب المنشأة إلا بعد مراجعة الإدارة المركزية واعتماده.</p><div id="adminFacilityRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" id="adminFacilityStaffingCard" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف واحتياجات الكوادر من المنشآت</h3><button class="secondary" id="adminFacilityStaffingBtn">تحديث الطلبات</button></div><p class="muted">جميع الطلبات تظهر للإدارة فقط، ولا تُنشر الوظائف أو تُكشف هويات المرشحين تلقائياً.</p><div id="adminFacilityStaffing" class="muted">اضغط تحديث لعرض الطلبات.</div></div>
+ <div class="card" id="adminPartnerRequestsCard" style="margin-top:16px"><div class="section-title"><h3>طلبات مكاتب التوظيف الشريكة</h3><button class="secondary" id="adminPartnerRequestsBtn">تحديث الطلبات</button></div><p class="muted">القبول ينشئ حساب شريك مبدئياً، وتبقى الجهة بانتظار التحقق قبل السماح بالترشيح.</p><div id="adminPartnerRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" id="adminFacilityRequestsCard" style="margin-top:16px"><div class="section-title"><h3>طلبات تسجيل المنشآت والمؤسسات</h3><button class="secondary" id="adminFacilityRequestsBtn">تحديث الطلبات</button></div><p class="muted">لا يُفعّل حساب المنشأة إلا بعد مراجعة الإدارة المركزية واعتماده.</p><div id="adminFacilityRequests" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" id="adminFacilityStaffingCard" style="margin-top:16px"><div class="section-title"><h3>طلبات الوظائف واحتياجات الكوادر من المنشآت</h3><button class="secondary" id="adminFacilityStaffingBtn">تحديث الطلبات</button></div><p class="muted">جميع الطلبات تظهر للإدارة فقط، ولا تُنشر الوظائف أو تُكشف هويات المرشحين تلقائياً.</p><div id="adminFacilityStaffing" class="muted">اضغط تحديث لعرض الطلبات.</div></div>
 <div class="card" id="adminReviewsCard" style="margin-top:16px"><div class="section-title"><h3>إدارة تقييمات المنصة</h3><button class="secondary" id="adminReviewsBtn">تحديث التقييمات</button></div><p class="muted">يمكن للإدارة تعديل نص التعليق وتقييم النجوم أو إخفاء التقييم أو حذفه نهائياً.</p><div id="adminReviews" class="muted">اضغط تحديث لعرض التقييمات.</div></div>
 <div class="card" id="adminPartnerJobsCard" style="margin-top:16px"><div class="section-title"><h3>مراجعة الوظائف الواردة من المكاتب الشريكة</h3><button class="secondary" id="adminPartnerJobsBtn">تحديث الطلبات</button></div><div id="adminPartnerJobs" class="muted">اضغط تحديث لعرض الطلبات.</div></div><div class="card" id="adminPartnerMessagesCard" style="margin-top:16px"><div class="section-title"><h3>مراسلات مكاتب التوظيف الشريكة</h3><button class="secondary" id="refreshAdminPartnerMessages">تحديث المراسلات</button></div><div id="adminPartnerMessages" class="muted">اضغط تحديث لعرض المراسلات.</div></div><div class="card" id="adminCandidateThreadsCard" style="margin-top:16px"><div class="section-title"><h3>محادثات المرشحين مع الإدارة</h3><button class="secondary" id="refreshCandidateAdminThreads">تحديث المحادثات</button></div><p class="muted">تواصل مركزي مع المرشحين. لا تظهر المحادثات للمؤسسات أو مكاتب التوظيف الشريكة.</p><div id="adminCandidateThreads" class="muted">اضغط تحديث لعرض المحادثات.</div></div><div class="card" id="adminInboxCard" style="margin-top:16px"><div class="section-title"><h3>رسائل الإدارة</h3><button class="secondary" id="adminInboxBtn">تحديث</button></div><div id="adminInbox" class="muted">اضغط تحديث.</div></div>
  <div class="card" id="adminMatchingCard" style="margin-top:16px">
@@ -1898,7 +1898,7 @@ async function deleteAnnouncement(id){
    const {data}=await adminRest("rpc/admin_list_registered_accounts",{method:"POST",body:{}});
    const rows=Array.isArray(data)?data:[];
    if(!rows.length){box.textContent="لا توجد حسابات مسجلة حتى الآن.";return;}
-   const roleNames={candidate:"كادر",agency:"مكتب توظيف",facility:"منشأة طبية"};
+   const roleNames={candidate:"كادر",agency:"مكتب توظيف",facility:"منشأة / مؤسسة"};
    box.innerHTML='<div class="candidate-card-grid">'+rows.map(p=>{
     const email=p.email||"",phone=p.phone||"";
     const emailLink=email?'<a href="mailto:'+encodeURIComponent(email)+'">'+esc(email)+'</a>':"غير مسجل";
@@ -1922,7 +1922,7 @@ async function deleteAnnouncement(id){
    const orgByOwner=new Map();
    orgs.forEach(o=>{if(o.owner_user_id&&!orgByOwner.has(o.owner_user_id))orgByOwner.set(o.owner_user_id,o);});
    if(!rows.length){box.textContent="لا توجد حسابات منشآت أو مكاتب مسجلة حتى الآن.";return;}
-   const names={facility:"منشأة طبية",agency:"مكتب توظيف شريك"};
+   const names={facility:"منشأة / مؤسسة",agency:"مكتب توظيف شريك"};
    box.innerHTML='<div class="candidate-card-grid">'+rows.map(p=>{
     const org=orgByOwner.get(p.user_id)||{};
     const active=p.account_status==="active";
@@ -2445,7 +2445,7 @@ async function adminMemberRatings(){
    adminRest("member_admin_assessments?select=profile_id,rating,admin_note,is_published")
   ]);
   const map=new Map((assessments.data||[]).map(x=>[x.profile_id,x]));
-  const names={candidate:"كادر",agency:"مكتب توظيف",facility:"منشأة طبية"};
+  const names={candidate:"كادر",agency:"مكتب توظيف",facility:"منشأة / مؤسسة"};
   const rows=members.data||[];
   if(!rows.length){box.textContent="لا توجد حسابات مسجلة في هذه الأقسام.";return;}
   box.innerHTML=rows.map(p=>{
@@ -2469,7 +2469,7 @@ async function adminReviews(){
  try{
   const {data}=await adminRest("platform_reviews?select=id,rating,comment,member_role,is_visible,admin_reply,created_at&order=created_at.desc");
   if(!data?.length){box.textContent="لا توجد تقييمات حتى الآن.";return;}
-  const roles={candidate:"كادر طبي",facility:"منشأة طبية",agency:"مكتب توظيف"};
+  const roles={candidate:"كادر طبي",facility:"منشأة / مؤسسة",agency:"مكتب توظيف"};
   box.innerHTML=data.map(r=>'<article class="card" style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(roles[r.member_role]||"عضو")+' — '+date(r.created_at)+'</b><span>'+("★".repeat(r.rating))+("☆".repeat(5-r.rating))+'</span></div><label>التقييم</label><select data-review-rating="'+r.id+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===r.rating?"selected":"")+'>'+n+' من 5</option>').join("")+'</select><label>نص التعليق</label><textarea data-review-comment="'+r.id+'" rows="3" maxlength="1200">'+esc(r.comment)+'</textarea><label>رد الإدارة (اختياري)</label><input data-review-reply="'+r.id+'" value="'+esc(r.admin_reply||"")+'" maxlength="1000"><div class="row" style="margin-top:8px"><button data-review-save="'+r.id+'">حفظ التعديل</button><button class="secondary" data-review-visibility="'+r.id+'" data-visible="'+(!r.is_visible)+'">'+(r.is_visible?"إخفاء":"إظهار")+'</button><button class="danger" data-review-delete="'+r.id+'">حذف نهائي</button></div></article>').join("");
   box.querySelectorAll("[data-review-save]").forEach(b=>b.onclick=()=>savePlatformReview(b.dataset.reviewSave));
   box.querySelectorAll("[data-review-visibility]").forEach(b=>b.onclick=()=>setReviewVisibility(b.dataset.reviewVisibility,b.dataset.visible==="true"));
