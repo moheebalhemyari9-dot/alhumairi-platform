@@ -385,6 +385,14 @@ body[data-theme="dark"] .royal-job-card .job-benefits-row span b{color:#f0d48f}
 .seo-guide{max-width:1150px;margin:24px auto;padding:26px 22px;background:linear-gradient(145deg,#fff,#f3f6fb);border:1px solid #e2e8f1;border-radius:18px}
 .seo-guide-inner{max-width:1050px;margin:auto}.seo-guide h2{color:#102c5b;margin:8px 0 12px;font-size:23px}.seo-guide p{color:#53647b;line-height:1.9}.seo-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin:18px 0 24px}.seo-guide-grid article{background:#fff;border:1px solid #e3e9f1;border-radius:13px;padding:15px}.seo-guide-grid h3{margin:0;color:#174a91;font-size:17px}.seo-faq-title{margin-top:22px!important}.seo-faq-list{display:grid;gap:9px}.seo-faq-list details{background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:13px 16px}.seo-faq-list summary{font-weight:bold;color:#173b6c;cursor:pointer}.seo-faq-list details p{margin:8px 0 0}
 
+
+/* Clear, universal account actions on the public home page */
+.home-primary-action,.home-login-action{min-height:50px!important;padding:12px 22px!important;border-radius:13px!important;font-weight:900!important;font-size:16px!important;box-shadow:0 8px 22px #020d2033!important}
+.home-primary-action{background:linear-gradient(135deg,#f8e4a8,#d5aa50)!important;color:#102746!important;border:1px solid #f5dc9a!important}
+.home-login-action{background:#fff!important;color:#12345d!important;border:2px solid #e3c36f!important}
+.royal-hero .hero-actions{gap:11px}
+@media(max-width:650px){.royal-hero .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.royal-hero .hero-actions>*{min-width:0;width:100%;font-size:14px!important;padding:10px 8px!important}.royal-hero .hero-actions #heroJobsBtn{grid-column:1/-1}}
+
 </style>
 <style id="royal-clock-ticker-fix">
 .clock-card{background:radial-gradient(circle at 50% 0%,#173d69 0%,#0a2344 48%,#06162e 100%);border:1px solid #d9b96f;box-shadow:inset 0 1px #ffffff25,0 18px 38px #020d20a8}
@@ -741,7 +749,7 @@ body[data-theme="dark"] .reading-settings-dialog select{background:#0b1526;color
 </div></header>
 <main>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
- <div class="hero-copy"><span class="royal-kicker">منصة الحميري الدولية</span><h2>بوابتك المهنية نحو مستقبل أكثر تميزاً</h2><p>فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية. نربط الكفاءات بالفرص مع الحفاظ على الخصوصية ومرور الطلبات عبر إدارة المنصة.</p><div class="hero-actions"><button id="heroJobsBtn">استكشف الوظائف</button><a class="specialties-home-btn" href="/specialties.html"><span aria-hidden="true">✥</span> جميع التخصصات</a><a class="specialties-home-btn" href="/marketplace.html">⚕ تصفح السوق الطبي</a><button class="secondary" id="heroRegisterBtn">ابدأ التسجيل</button></div><div class="hero-trust"><span>خصوصية محفوظة</span><span>إدارة مركزية</span><span>فرص اليمن والخليج</span></div></div>
+ <div class="hero-copy"><span class="royal-kicker">منصة الحميري الدولية</span><h2>بوابتك المهنية نحو مستقبل أكثر تميزاً</h2><p>فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية. نربط الكفاءات بالفرص مع الحفاظ على الخصوصية ومرور الطلبات عبر إدارة المنصة.</p><div class="hero-actions"><button id="heroJobsBtn">استكشف الوظائف</button><button type="button" id="heroCreateAccountBtn" class="home-primary-action">إنشاء حساب جديد</button><button type="button" id="heroLoginBtn" class="home-login-action">تسجيل الدخول</button><a class="specialties-home-btn" href="/specialties.html"><span aria-hidden="true">✥</span> جميع التخصصات</a><a class="specialties-home-btn" href="/marketplace.html">⚕ تصفح السوق الطبي</a><button class="secondary hidden" id="heroRegisterBtn">ابدأ التسجيل</button></div><div class="hero-trust"><span>خصوصية محفوظة</span><span>إدارة مركزية</span><span>فرص اليمن والخليج</span></div></div>
  <aside class="clock-card" aria-label="الساعة والتاريخ في صنعاء">
   <div class="clock-card-heading"><span class="clock-live-dot"></span><span>التوقيت المحلي</span></div>
   <div class="clock-bezel"><div class="analog-clock"><div class="clock-minute-track"></div><div class="clock-inner-ring"></div><span class="clock-number n12">12</span><span class="clock-number n1">1</span><span class="clock-number n2">2</span><span class="clock-number n3">3</span><span class="clock-number n4">4</span><span class="clock-number n5">5</span><span class="clock-number n6">6</span><span class="clock-number n7">7</span><span class="clock-number n8">8</span><span class="clock-number n9">9</span><span class="clock-number n10">10</span><span class="clock-number n11">11</span><div class="clock-brand">AL HUMAIRI</div><div class="clock-emblem">ح</div><i class="clock-hand hour-hand" id="clockHour"></i><i class="clock-hand minute-hand" id="clockMinute"></i><i class="clock-hand second-hand" id="clockSecond"></i><b class="clock-pin"></b></div></div>
@@ -2199,6 +2207,9 @@ async function adminInbox(){
  }
  function openCandidateSignup(){chooseAccountType("candidate",true);}
  $("heroRegisterBtn").onclick=()=>chooseAccountType("candidate",true);
+ $("heroCreateAccountBtn").onclick=()=>{const target=document.querySelector(".home-services");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});};
+ $("heroLoginBtn").onclick=()=>{chooseAccountType("candidate",false);};
+
  $("candidateRegisterNav").onclick=()=>chooseAccountType("candidate",true);
  document.querySelectorAll("[data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,false)));
  document.querySelectorAll("[data-home-action]").forEach(button=>{
