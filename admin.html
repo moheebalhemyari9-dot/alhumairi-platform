@@ -1270,10 +1270,15 @@ body.admin-route.admin-night #adminPanel .admin-nav-details .admin-quick-nav{bor
   <p class="muted">الشاغر = منشور، تحت الحجز = reserved، مشغول = occupied، مغلق = closed. يمكن تعديل الحالة أو حذف الإعلان من هنا.</p>
   <div id="adminJobs" class="muted">اضغط تحديث لعرض جميع الوظائف.</div>
  </div>
- <div class="grid" id="adminApplicationsSection" style="margin-top:16px">
-  <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
-  <div class="card"><div class="section-title"><h3>حسابات المرشحين</h3><div class="row"><button class="secondary" id="adminUsersBtn">تحديث</button><button id="createTestAccountsBtn" type="button">إنشاء حسابات الاختبار الثلاثة</button></div></div><p class="muted">إنشاء كادر طبي ومنشأة طبية ومكتب توظيف تجريبي، وتبقى جميعها بانتظار موافقة الإدارة.</p><div id="testAccountsResult" class="notice hidden" aria-live="polite"></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
- </div>
+  <div class="card" id="adminTestAccountsCard" style="margin-top:16px;border:1px solid #c9a34e">
+   <div class="section-title"><h3>إنشاء حسابات الاختبار</h3><button id="createTestAccountsBtn" type="button">إنشاء الحسابات الثلاثة</button></div>
+   <p class="muted">إنشاء حساب كادر طبي ومنشأة طبية ومكتب توظيف لأغراض الفحص فقط. الحسابات تبقى بانتظار موافقة الإدارة، وتظهر بيانات الدخول المؤقتة بعد الإنشاء.</p>
+   <div id="testAccountsResult" class="notice hidden" aria-live="polite"></div>
+  </div>
+  <div class="grid" id="adminApplicationsSection" style="margin-top:16px">
+   <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
+   <div class="card"><div class="section-title"><h3>حسابات الكوادر</h3><button class="secondary" id="adminUsersBtn">تحديث الحسابات</button></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
+  </div>
  <div class="card" id="adminAddCandidateCard" style="margin-top:16px;border:1px solid #d7b45f">
   <div class="section-title"><h3>إضافة كادر طبي أو إداري</h3><span class="muted">إنشاء حساب وملف مهني من الإدارة</span></div>
   <p class="muted">سيُنشأ حساب للكادر بحالة مفعّلة، وتظهر بطاقته العامة بالبيانات المهنية فقط. بيانات التواصل تبقى للإدارة المركزية.</p>
