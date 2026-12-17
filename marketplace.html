@@ -147,7 +147,7 @@ async function requestBuy(id){
 }
 $("submitListing").onclick=async()=>{
  const note=$("sellerNotice"),btn=$("submitListing"),files=[...$("photos").files];
- if(!user||!profile||profile.account_status!=="active"||!["facility","employer","agency"].includes(profile.role)){note.textContent="يلزم حساب منشأة أو مكتب توظيف معتمد.";return;}
+ if(!user||!profile||profile.account_status!=="active"||!["candidate","facility","employer","agency"].includes(profile.role)){note.textContent="يلزم حساب كادر أو منشأة أو مكتب توظيف معتمد.";return;}
  if($("title").value.trim().length<4||$("description").value.trim().length<10||Number($("price").value)<=0){note.textContent="أكمل اسم المنتج والوصف والسعر بشكل صحيح.";return;}
  const contactText=[$("title").value,$("description").value,$("city").value].join(" ");
  const contactPattern=/([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/|www\.|wa\.me\/|t\.me\/|instagram\.com|facebook\.com|واتساب|whatsapp|للتواصل|رقم الهاتف|رقم الجوال|اتصل بنا|راسلني)/i;
