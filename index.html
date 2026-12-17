@@ -2776,7 +2776,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   const m=selectedPaymentMethod;
   const details=m.method_type==="wallet"
    ? '<strong>رقم الجوال:</strong> '+esc(m.mobile_number||"غير متوفر")
-   : '<strong>البنك/المنطقة:</strong> '+esc(m.bank_name||"")+'<br><strong>رقم الحساب:</strong> '+esc(m.account_number||"")+(m.primary_account?'<br><strong>الحساب الأساسي:</strong> '+esc(m.primary_account):"")+(m.branch_name?'<br><strong>الفرع:</strong> '+esc(m.branch_name):"");
+   : '<strong>البنك:</strong> '+esc(m.bank_name||"")+'<br><strong>رقم الحساب:</strong> '+esc(m.account_number||"")+(m.primary_account?'<br><strong>الحساب الأساسي:</strong> '+esc(m.primary_account):"")+(m.branch_name?'<br><strong>الفرع:</strong> '+esc(m.branch_name):"");
   el.innerHTML='<label for="memberPaymentMethodSelect"><strong>اختر وسيلة التحويل:</strong></label><select id="memberPaymentMethodSelect" style="width:100%;margin:8px 0;padding:10px;border-radius:8px">'+options+'</select><strong>المستفيد:</strong> '+esc(m.beneficiary_name)+'<br>'+details+'<br><strong>التعليمات:</strong><br>'+esc(m.instructions||"حوّل المبلغ المحدد ثم أرفق صورة الإيصال.")+'<p class="muted">تنبيه: يتم التحويل مباشرة إلى حساب أو محفظة المستفيد الموضحة أعلاه، وليس إلى رصيد داخل المنصة. لا تحوّل قبل التأكد من اسم المستفيد والبيانات.</p>';
   $("memberPaymentMethodSelect").onchange=e=>{selectedPaymentMethod=methods.find(x=>x.id===e.target.value)||null;renderPaymentInstructions();};
  }
