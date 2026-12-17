@@ -3241,7 +3241,7 @@ initAdminTheme();
  function openPage(id){
   const raw=document.getElementById(id);
   if(!raw)return;
-  const target=raw.closest(".card,section")||raw;
+  const target=raw.closest(".card")||raw;
   current=target;
   [...root.children].forEach(el=>{el.hidden=true;});
   title.hidden=false;menu.hidden=true;
@@ -3265,7 +3265,6 @@ initAdminTheme();
  }
  menu.querySelectorAll("[data-admin-page]").forEach(button=>button.addEventListener("click",()=>openPage(button.dataset.adminPage)));
  const oldNav=document.querySelector(".admin-nav-details");if(oldNav)oldNav.remove();
- const observer=new MutationObserver(()=>{if(!root.hidden&&root.querySelector(".adminDashboardMenu")===null){}});
  showDashboard();
 })();
 </script>
