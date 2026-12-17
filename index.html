@@ -393,7 +393,22 @@ body[data-theme="dark"] .royal-job-card .job-benefits-row span b{color:#f0d48f}
 .royal-hero .hero-actions{gap:11px}
 @media(max-width:650px){.royal-hero .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.royal-hero .hero-actions>*{min-width:0;width:100%;font-size:14px!important;padding:10px 8px!important}.royal-hero .hero-actions #heroJobsBtn{grid-column:1/-1}}
 
-</style>
+id="royal-plan-price-options">
+#memberSubscriptions{background:linear-gradient(145deg,#102746,#173b62 62%,#0b1b31)!important;color:#f5f0e4!important;border:1px solid #d8b45f!important;border-radius:22px!important;box-shadow:0 18px 48px #07182e55!important}
+#memberSubscriptions h2,#memberSubscriptions h3{color:#f5d98f!important}
+#memberSubscriptions .muted{color:#dbe5f2!important}
+#memberSubscriptions .plan-price-options{display:flex;flex-wrap:wrap;gap:12px;padding:16px;margin:18px 0;border:1px solid #cda74f;border-radius:16px;background:linear-gradient(120deg,#17385f,#0c2039)}
+#memberSubscriptions .plan-price-options label{display:flex;flex:1;min-width:160px;flex-direction:column;gap:7px;color:#f5d98f;font-weight:800}
+#memberSubscriptions .plan-price-options select{width:100%;min-height:46px;border:1px solid #d6b45f;border-radius:11px;padding:10px;background:#f8f4e9;color:#142d4c;font-weight:800}
+#memberSubscriptions #memberPlansList>article{position:relative;background:linear-gradient(155deg,#f8f3e6,#e8dfca)!important;color:#17304e!important;border:1px solid #d4b05b!important;border-radius:18px!important;box-shadow:0 12px 28px #06172e44!important;overflow:hidden}
+#memberSubscriptions #memberPlansList>article h3{color:#17304e!important;font-size:21px!important;font-weight:900!important}
+#memberSubscriptions #memberPlansList>article p,#memberSubscriptions #memberPlansList>article li{color:#354b64!important;line-height:1.9}
+#memberSubscriptions .plan-price-current{display:block;margin:14px 0;padding:14px;border:1px solid #c8a04a;border-radius:13px;background:linear-gradient(120deg,#17385f,#0d2440);color:#ffe5a1;font-size:23px;font-weight:900;text-align:center}
+#memberSubscriptions #memberPlansList button{width:100%;min-height:46px;margin-top:12px;border:1px solid #b98d35;border-radius:12px;background:linear-gradient(135deg,#f6dfa1,#c99b45);color:#132b49;font-weight:900}
+#memberSubscriptions #memberPaymentForm{background:#122d4d!important;color:#f4f0e5!important;border:1px solid #d3ae5b!important;border-radius:16px}
+#memberSubscriptions #memberPaymentForm label{color:#f2d78e}
+@media(max-width:600px){#memberSubscriptions{padding:15px!important}#memberSubscriptions .plan-price-options{display:grid;grid-template-columns:1fr}#memberSubscriptions .plan-price-options label{min-width:0}}
+</style></style>
 <style id="royal-clock-ticker-fix">
 .clock-card{background:radial-gradient(circle at 50% 0%,#173d69 0%,#0a2344 48%,#06162e 100%);border:1px solid #d9b96f;box-shadow:inset 0 1px #ffffff25,0 18px 38px #020d20a8}
 .clock-card-heading{color:#f2d991;font-weight:800;letter-spacing:.6px}
@@ -1049,6 +1064,18 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <p class="muted">اختر الباقة المناسبة. الباقة المجانية متاحة دائماً، ولا توجد فترة تجريبية. الاشتراكات المدفوعة تُفعّل بعد مراجعة الإدارة لإيصال التحويل.</p>
  <p id="memberExchangeRateNote" class="muted" aria-live="polite">أسعار الريال اليمني تقديرية، وتُحدّثها الإدارة حسب سعر الصرف في صنعاء وعدن.</p>
  <div id="memberCurrentSubscription" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ التحقق من اشتراكك…</div>
+ <div class="plan-price-options" aria-label="خيارات عرض السعر">
+  <label>مدة الاشتراك
+   <select id="memberPlanCycleChoice"><option value="monthly">شهري</option><option value="yearly">سنوي — شهران مجاناً</option></select>
+  </label>
+  <label>العملة
+   <select id="memberPlanCurrencyChoice"><option value="USD">الدولار الأمريكي</option><option value="YER">الريال اليمني</option></select>
+  </label>
+  <label id="memberPlanMarketWrap" style="display:none">السوق
+   <select id="memberPlanMarketChoice"><option value="sanaa">صنعاء</option><option value="aden">عدن</option></select>
+  </label>
+ </div>
+ <p id="memberPlanPriceHint" class="muted" aria-live="polite">اختر مدة الاشتراك والعملة لعرض السعر المناسب.</p>
  <div id="memberPlansList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">جارٍ تحميل الباقات…</div>
  <div id="memberPaymentForm" class="card" style="display:none;margin-top:18px;padding:16px">
   <h3>إرسال إيصال التحويل</h3><p id="memberSelectedPlan"></p><div id="memberPaymentInstructions" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ تحميل وسائل الدفع…</div>
@@ -2737,10 +2764,32 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   plans=data||[];
   const {data:ps,error:paymentMethodsError}=await db.from("subscription_payment_methods").select("id,method_type,display_name,currency,beneficiary_name,bank_name,account_number,primary_account,branch_name,mobile_number,instructions").eq("is_enabled",true).order("sort_order");
   if(paymentMethodsError){paymentMethodsByCurrency={};}else{paymentMethodsByCurrency=(ps||[]).reduce((acc,m)=>{(acc[m.currency]??=[]).push(m);return acc;},{});}
-  list.innerHTML=plans.map(p=>`<article class="card" style="padding:17px;border:1px solid #d7ad54">
-   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p>${p.tier==="free"?"":`<div class="muted" style="line-height:1.9"><strong>شهري: ${showPrice(p.monthly_price_usd,"USD")}</strong><br>سنوي (شهران مجاناً): ${showPrice(p.yearly_price_usd,"USD")}<br>شهري صنعاء: ${showPrice(p.monthly_price_yer_sanaa,"YER")} — سنوي: ${showPrice(p.yearly_price_yer_sanaa,"YER")}<br>شهري عدن: ${showPrice(p.monthly_price_yer_aden,"YER")} — سنوي: ${showPrice(p.yearly_price_yer_aden,"YER")}</div>`}<ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
-   ${p.tier==="free"?'<strong>مجاناً دائماً</strong><button type="button" data-free-plan="'+p.id+'">تفعيل الباقة المجانية</button>':'<button type="button" data-plan="'+p.id+'">اختيار الباقة</button>'}
+  function displayPlanPrice(p){
+   if(p.tier==="free")return "مجاناً دائماً";
+   const cycle=$("memberPlanCycleChoice").value,currency=$("memberPlanCurrencyChoice").value,market=$("memberPlanMarketChoice").value;
+   let v;if(currency==="USD")v=cycle==="yearly"?p.yearly_price_usd:p.monthly_price_usd;
+   else if(cycle==="yearly")v=market==="aden"?p.yearly_price_yer_aden:p.yearly_price_yer_sanaa;
+   else v=market==="aden"?p.monthly_price_yer_aden:p.monthly_price_yer_sanaa;
+   return v==null?"السعر غير متاح":Number(v).toLocaleString("en-US")+" "+currency;
+  }
+  function refreshPlanPriceChoices(){
+   const currency=$("memberPlanCurrencyChoice").value,cycle=$("memberPlanCycleChoice").value;
+   $("memberPlanMarketWrap").style.display=currency==="YER"?"flex":"none";
+   $("memberPlanPriceHint").textContent=cycle==="yearly"?"السعر سنوي — يشمل شهرين مجاناً.":"السعر شهري.";
+   if(currency==="YER")$("memberPlanPriceHint").textContent+=" أسعار الريال حسب السوق المختار: صنعاء أو عدن.";
+   $("memberPayCurrency").value=currency;$("memberPayCycle").value=cycle;
+   $("memberPayCity").value=$("memberPlanMarketChoice").value;
+   list.querySelectorAll("[data-plan-price]").forEach(el=>{const p=plans.find(x=>x.id===el.dataset.planPrice);if(p)el.textContent=displayPlanPrice(p);});
+   if(selected)refreshAmount();
+  }
+  list.innerHTML=plans.map(p=>`<article class="card" style="padding:17px">
+   <h3>${esc(p.name_ar)}</h3><p>${esc(p.description||"")}</p>
+   <strong class="plan-price-current" data-plan-price="${p.id}">${displayPlanPrice(p)}</strong>
+   ${p.tier==="yearly"?"":""}<ul>${(p.features||[]).map(f=>"<li>"+esc(f)+"</li>").join("")}</ul>
+   ${p.tier==="free"?'<strong>مجاناً دائماً</strong><button type="button" data-free-plan="'+p.id+'">تفعيل الباقة المجانية</button>':'<button type="button" data-plan="'+p.id+'">اختيار هذه الباقة</button>'}
   </article>`).join("")||"لا توجد باقات منشورة لهذا القسم حالياً.";
+  ["memberPlanCycleChoice","memberPlanCurrencyChoice","memberPlanMarketChoice"].forEach(id=>$(id).onchange=refreshPlanPriceChoices);
+  refreshPlanPriceChoices();
   list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ تفعيل الباقة…";const {data,error}=await db.rpc("activate_my_free_subscription");if(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+error.message;b.disabled=false;b.textContent="إعادة المحاولة";return;}$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك بنجاح.";b.textContent="الباقة المجانية مفعّلة";$("memberCurrentSubscription").textContent="اشتراكك الحالي: الباقة المجانية — نشط.";});
   list.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selected=plans.find(p=>p.id===b.dataset.plan);$("memberSelectedPlan").textContent="الباقة المختارة: "+selected.name_ar;form.style.display="block";refreshAmount();renderPaymentInstructions();form.scrollIntoView({behavior:"smooth",block:"center"});});
  }
