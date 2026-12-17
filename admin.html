@@ -2375,7 +2375,7 @@ async function reviewFacilityRequest(id,status){
   const req=data?.[0];if(!req)throw new Error("لم يتم العثور على الطلب.");
   if(req.status!=="pending")throw new Error("تمت مراجعة هذا الطلب مسبقاً ولا يمكن تكرار القرار.");
   if(status==="approved"){
-   const facilityType=["hospital","medical_center","clinic"].includes(req.facility_type)?req.facility_type:"other";
+   const facilityType=(req.facility_type||"other").trim()||"other";
    const existing=await adminRest("organizations?select=id&owner_user_id=eq."+encodeURIComponent(req.user_id)+"&organization_type=in.(hospital,medical_center,clinic,other)");
    if(existing.data?.length){
     await adminRest("organizations?id=eq."+encodeURIComponent(existing.data[0].id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{name:req.facility_name,organization_type:facilityType,country:req.country||null,city:req.city||null}});
