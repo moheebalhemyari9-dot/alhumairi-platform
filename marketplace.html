@@ -114,7 +114,7 @@ const marketText=s=>(marketDictionary[marketLang.value]||{})[s]||s;
 async function init(){
  const {data:{user:u}}=await db.auth.getUser();user=u;
  if(user){const {data:p}=await db.from("profiles").select("role,account_status").eq("id",user.id).maybeSingle();profile=p;
-  if(p?.account_status==="active"&&["facility","employer","agency"].includes(p.role)){$("sellerPanel").classList.remove("hidden");$("myListingsPanel").classList.remove("hidden");await loadMyListings();}
+  if(p?.account_status==="active"&&["candidate","facility","employer","agency"].includes(p.role)){$("sellerPanel").classList.remove("hidden");$("myListingsPanel").classList.remove("hidden");await loadMyListings();}
   await loadOrders();
  }else $("myOrders").textContent="سجّل الدخول أولاً لمتابعة طلبات الشراء والبيع.";
  const {data:rate}=await db.rpc("get_marketplace_commission_rate");
