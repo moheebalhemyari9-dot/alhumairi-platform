@@ -4,7 +4,7 @@ export default async function handler(req, res) {
 
   try {
     const endpoint = new URL(supabaseUrl + "/rest/v1/jobs");
-    endpoint.searchParams.set("select", "id,title,status,published_at,updated_at,expires_at");
+    endpoint.searchParams.set("select", "id,title,specialty,status,published_at,updated_at,expires_at");
     endpoint.searchParams.set("status", "eq.published");
     endpoint.searchParams.set("order", "published_at.desc");
 
