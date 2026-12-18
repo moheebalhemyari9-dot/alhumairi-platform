@@ -955,7 +955,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div id="signupFields" class="hidden">
   <div class="signup-intro">
    <span class="signup-step">إنشاء ملف مهني جديد</span>
-   <h3>تسجيل الكادر الطبي والإداري</h3>
+   <h3>تسجيل الباحث عن العمل</h3>
    <p>أدخل بياناتك بدقة حتى تتمكن إدارة الحميري من مراجعة ملفك ومطابقة مؤهلاتك مع فرص العمل المناسبة.</p>
    <div class="signup-guidance"><span>١. البيانات الشخصية</span><span>٢. المؤهلات والخبرة</span><span>٣. الصورة الشخصية</span></div>
    <p class="signup-privacy">🔒 بياناتك ووسائل الاتصال محفوظة لدى إدارة المنصة، ولا تُعرض مباشرة على جهات التوظيف.</p>
@@ -2289,7 +2289,7 @@ async function adminInbox(){
  function chooseAccountType(type,register=true){
   if(!["candidate","facility","agency"].includes(type))return;
   selectedAccountType=type;
-  const names={candidate:"الكوادر الطبية",facility:"المنشآت والمؤسسات",agency:"مكاتب التوظيف"};
+  const names={candidate:"الباحثين عن العمل",facility:"المنشآت والمؤسسات",agency:"مكاتب التوظيف"};
   $("authHeading").textContent=(register?"إنشاء حساب — ":"تسجيل الدخول — ")+names[type];
   $("selectedAccountLabel").textContent="القسم المحدد: "+names[type]+". الحساب الواحد مخصص لقسم واحد فقط.";
   // Show only the registration form that belongs to the selected account type.
