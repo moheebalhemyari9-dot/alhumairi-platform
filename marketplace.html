@@ -17,6 +17,82 @@ button.secondary,a.secondary{background:var(--soft);color:var(--ink);border-colo
 .toolbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 7px 24px #12243a0b}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar select,.toolbar input,.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}.toolbar select{width:auto;min-width:160px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}.item{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}.item img{width:100%;height:180px;object-fit:cover;background:var(--soft)}.item-body{padding:14px}.item h3{margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.price{font-weight:900;color:var(--gold);font-size:20px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-weight:800}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.notice{padding:10px;border-radius:9px;background:var(--soft);margin:10px 0}.hidden{display:none!important}.order{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.tag{display:inline-block;padding:2px 9px;border-radius:30px;background:var(--soft);font-size:12px}
 footer{text-align:center;padding:28px;color:var(--muted)}@media(max-width:600px){.toolbar>*{width:100%}.toolbar select{width:100%}}
+
+/* Royal Al-Humairi marketplace visual refresh — presentation only */
+:root{
+ --bg:#f3f6fb;--panel:#fff;--ink:#142944;--muted:#66758a;
+ --gold:#b78a36;--line:#d9e1eb;--blue:#102d50;--soft:#edf3fa;
+ --royal-shadow:0 14px 38px rgba(13,36,64,.09);
+}
+body.dark{
+ --bg:#080f1c;--panel:#111d30;--ink:#f4e6c5;--muted:#bdc8d8;
+ --gold:#e2bd70;--line:#34445c;--blue:#0b1c32;--soft:#19283d;
+ --royal-shadow:0 16px 40px rgba(0,0,0,.28);
+}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(191,151,73,.10),transparent 38%),var(--bg);color:var(--ink)}
+header{position:relative;isolation:isolate;overflow:hidden;padding:20px 4%;background:linear-gradient(112deg,#07182d 0%,#102f53 54%,#173e67 100%);border-bottom:3px solid #c49a4b;box-shadow:0 8px 28px rgba(5,20,38,.18)}
+header:after{content:"";position:absolute;inset:auto -5% -42px -5%;height:70px;border-top:1px solid rgba(224,190,119,.35);border-radius:50%;z-index:-1}
+.brand{font-size:clamp(18px,2.5vw,23px);letter-spacing:.1px;color:#f7e9c7;text-shadow:0 2px 12px #0005}
+.brand small{margin-top:2px;color:#dfc58f;letter-spacing:.2px}
+.top{min-height:48px}
+.wrap{max-width:1160px;margin:30px auto;padding:0 18px}
+.hero{position:relative;overflow:hidden;padding:clamp(25px,4vw,42px);margin-bottom:22px;border:1px solid #c49a4b;border-radius:22px;background:linear-gradient(120deg,#091d35 0%,#12365d 60%,#1b4772 100%);box-shadow:0 16px 38px rgba(9,29,53,.18),inset 0 1px 0 #ffffff22}
+.hero:before{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(222,187,111,.23);border-radius:50%;inset:-115px 7% auto auto;box-shadow:0 0 0 18px rgba(222,187,111,.035),0 0 0 38px rgba(222,187,111,.025)}
+.hero:after{content:"";position:absolute;width:110px;height:110px;border:1px solid rgba(222,187,111,.22);border-radius:50%;left:7%;bottom:-75px}
+.hero h1{position:relative;font-size:clamp(27px,4.2vw,39px);font-weight:900;color:#f7e8c4;margin-bottom:8px}
+.hero p{position:relative;max-width:760px;line-height:2;color:#e0e8f1;font-size:14px}
+.toolbar,.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(15px,2.5vw,24px);margin:18px 0;box-shadow:var(--royal-shadow)}
+.toolbar{border-top:3px solid var(--gold);gap:12px}
+.panel h2,.wrap section>h2{font-size:clamp(19px,2.6vw,23px);font-weight:900;color:var(--ink);margin:0 0 8px}
+#sellerPanel,#myListingsPanel,#adminReviewPanel{border-top:3px solid var(--gold);background:linear-gradient(145deg,var(--panel),var(--panel) 70%,rgba(183,138,54,.045))}
+#sellerPanel>h2:before{content:"✦";color:var(--gold);font-size:17px;margin-left:9px}
+#listingQuota,.notice{border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));border-radius:12px;background:linear-gradient(110deg,var(--soft),var(--panel));padding:12px 15px;color:var(--ink);line-height:1.9}
+.field{gap:7px;margin:9px 0 13px}
+.field label{font-size:14px;font-weight:800;color:var(--ink)}
+.toolbar input,.toolbar select,.field input,.field textarea,.field select{min-height:47px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);box-shadow:inset 0 1px 2px rgba(10,30,55,.025);transition:border-color .18s,box-shadow .18s,background .18s}
+.field textarea{min-height:120px;resize:vertical}
+.toolbar input:focus,.toolbar select:focus,.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--gold);background:var(--panel);box-shadow:0 0 0 3px rgba(183,138,54,.15)}
+.field input[type=file]{padding:9px;min-height:47px}
+button,a.btn{border:1px solid #d1ad65;border-radius:11px;padding:11px 18px;background:linear-gradient(135deg,#f4e5bd 0%,#d9b66f 48%,#b98b3b 100%);color:#102743;font-weight:900;box-shadow:0 5px 14px rgba(129,91,29,.16),inset 0 1px 0 #fff9;transition:transform .16s,box-shadow .16s,filter .16s}
+button:hover,a.btn:hover{filter:brightness(1.035);transform:translateY(-1px);box-shadow:0 8px 18px rgba(129,91,29,.2)}
+button:active,a.btn:active{transform:translateY(0)}
+button.secondary,a.secondary{background:linear-gradient(145deg,var(--soft),var(--panel));color:var(--ink);border-color:var(--line);box-shadow:none}
+#submitListing{min-width:190px;margin-top:4px}
+#sellerNotice{display:inline-block;margin:8px 12px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.item{border:1px solid var(--line);border-radius:17px;box-shadow:var(--royal-shadow);transition:transform .18s,box-shadow .18s}
+.item:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(13,36,64,.13)}
+.item img{height:190px}
+.item-body{padding:16px}
+.item h3{font-size:17px;font-weight:900}
+.price{color:var(--gold);text-shadow:0 1px 0 rgba(0,0,0,.04)}
+.order{border:1px solid var(--line);border-right:3px solid var(--gold);border-radius:13px;background:var(--panel);padding:15px}
+.tag{border:1px solid var(--line);color:var(--muted);padding:3px 10px}
+#adminReviewPanel{border-top-color:#b78a36}
+footer{margin-top:36px;border-top:1px solid var(--line);background:var(--panel);padding:25px 16px;color:var(--muted)}
+@media(max-width:700px){
+ .wrap{margin:18px auto;padding:0 12px}
+ header{padding:14px 13px}
+ .top{align-items:flex-start;gap:12px}
+ .top>div:last-child{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+ .top>div:last-child>*{width:100%;text-align:center}
+ .brand{font-size:18px}
+ .hero{padding:23px 18px;border-radius:17px}
+ .hero p{font-size:13px}
+ .toolbar>*{width:100%;min-width:0!important}
+ .toolbar select{width:100%}
+ .panel{padding:15px;border-radius:15px}
+ .formgrid{grid-template-columns:1fr;gap:2px}
+ .field{margin:7px 0 10px}
+ .field input,.field select,.field textarea{font-size:14px}
+ #submitListing{width:100%}
+ .grid{grid-template-columns:1fr;gap:13px}
+ .item img{height:205px}
+}
+@media(min-width:701px){
+ .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:7px}
+}
+
 </style></head>
 <body>
 <header><div class="top"><div class="brand">السوق الطبي — منصة الحميري<small>أجهزة ومستلزمات طبية جديدة ومستعملة</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn secondary" id="marketLogin" href="/#authPanel">دخول الحساب</a><select id="marketLanguage" aria-label="اختر لغة المنصة" style="padding:9px;border-radius:9px;border:1px solid #c9a44c"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select><a class="btn secondary" id="marketHome" href="/">الرئيسية</a> <button id="theme">☾ الوضع الليلي</button></div></div></header>
