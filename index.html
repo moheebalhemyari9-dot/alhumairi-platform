@@ -408,6 +408,21 @@ id="royal-plan-price-options">
 #memberSubscriptions #memberPaymentForm{background:#122d4d!important;color:#f4f0e5!important;border:1px solid #d3ae5b!important;border-radius:16px}
 #memberSubscriptions #memberPaymentForm label{color:#f2d78e}
 @media(max-width:600px){#memberSubscriptions{padding:15px!important}#memberSubscriptions .plan-price-options{display:grid;grid-template-columns:1fr}#memberSubscriptions .plan-price-options label{min-width:0}}
+
+/* Royal registration cards — unified premium identity */
+.home-services{position:relative;isolation:isolate}
+.home-services .home-section-heading .section-eyebrow{display:inline-block;padding:6px 15px;border:1px solid #d8b15c;border-radius:30px;background:#fff8e8;color:#8b6828;font-weight:800}
+.home-services .services-grid{gap:18px}
+.home-services .service-card{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:285px;padding:22px 20px 20px;border:1px solid #d8b15c;border-radius:22px;background:linear-gradient(155deg,#102b54 0%,#0a1d3d 58%,#173b69 100%);color:#fff;box-shadow:0 15px 34px #0b1f4330,inset 0 0 0 1px #ffffff18}
+.home-services .service-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#b98a35,#f5df9b,#b98a35)}
+.home-services .service-card:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #d8b15c30;border-radius:50%;inset:auto -65px -100px auto;pointer-events:none}
+.home-services .service-card .service-icon{width:58px;height:58px;display:grid;place-items:center;border:1px solid #e5c779;border-radius:17px;background:linear-gradient(145deg,#f5dfa2,#c7973c);color:#102747;font-size:27px;box-shadow:0 6px 15px #0003}
+.home-services .service-card h3{margin:14px 0 8px;color:#f4d88e;font-size:19px;line-height:1.6}
+.home-services .service-card p{flex:1;margin:0 0 17px;color:#edf2fa;font-size:13px;line-height:1.9}
+.home-services .service-card .service-link{width:100%;margin-top:auto;border:1px solid #f4d98d;border-radius:12px;background:linear-gradient(135deg,#f5dfa2,#d3a64e);color:#142b4d;font-weight:900;box-shadow:0 5px 14px #0002}
+.home-services .service-card .service-link:hover{filter:brightness(1.06);transform:translateY(-1px)}
+@media(max-width:650px){.home-services .services-grid{grid-template-columns:1fr}.home-services .service-card{min-height:0;padding:19px}.home-services .service-card h3{font-size:18px}}
+
 </style></style>
 <style id="royal-clock-ticker-fix">
 .clock-card{background:radial-gradient(circle at 50% 0%,#173d69 0%,#0a2344 48%,#06162e 100%);border:1px solid #d9b96f;box-shadow:inset 0 1px #ffffff25,0 18px 38px #020d20a8}
@@ -902,9 +917,9 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
 <section class="home-services" aria-labelledby="servicesTitle">
  <div class="home-section-heading"><span class="section-eyebrow">خدمات المنصة</span><h2 id="servicesTitle">حلول توظيف متكاملة تحت إدارة واحدة</h2><p>مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.</p></div>
  <div class="services-grid">
-  <article class="service-card"><div class="service-icon">✚</div><h3>قسم الباحثين عن العمل</h3><p>لجميع الباحثين عن فرص عمل: الباحثون عن العمل والهندسية وسائر التخصصات والمهن. اختر تخصصك ومؤهلاتك داخل نموذج التسجيل.</p><button class="service-link" type="button" data-account-type="candidate">دخول / إنشاء حساب باحث عن عمل ←</button></article>
-  <article class="service-card"><div class="service-icon">▣</div><h3>قسم المنشآت والمؤسسات</h3><p>للمنشآت والمؤسسات والشركات والمصانع والمراكز من مختلف القطاعات لتسجيل الجهة وإرسال احتياجات التوظيف.</p><button class="service-link" type="button" data-account-type="facility">دخول / تسجيل منشأة ←</button></article>
-  <article class="service-card"><div class="service-icon">⌕</div><h3>قسم مكاتب التوظيف</h3><p>للمكاتب الراغبة في الشراكة وإرسال الوظائف بعد اعتماد الإدارة.</p><button class="service-link" type="button" data-account-type="agency">دخول / تسجيل مكتب ←</button></article>
+  <article class="service-card"><div class="service-icon">✚</div><h3>بطاقة الكادر الطبي والإداري والمهندسين</h3><p>لجميع الباحثين عن العمل في الطب والصحة والإدارة والهندسة والمالية والتقنية والتعليم والقانون والمبيعات وسائر المهن. اختر القطاع والتخصص والمؤهل داخل نموذج التسجيل.</p><button class="service-link" type="button" data-account-type="candidate">دخول / إنشاء حساب الكادر ←</button></article>
+  <article class="service-card"><div class="service-icon">▣</div><h3>بطاقة المنشآت والمؤسسات</h3><p>للمستشفيات والمراكز والعيادات والمختبرات والصيدليات، وكذلك الشركات والمصانع والمؤسسات والجهات الهندسية والتعليمية والتجارية والخدمية، لتسجيل الجهة وإرسال احتياجاتها.</p><button class="service-link" type="button" data-account-type="facility">دخول / تسجيل منشأة أو مؤسسة ←</button></article>
+  <article class="service-card"><div class="service-icon">⌕</div><h3>بطاقة مكاتب التوظيف</h3><p>لمكاتب التوظيف والاستقدام والموارد البشرية الراغبة في الانضمام كشريك معتمد، والعمل وفق ضوابط وإشراف إدارة الحميري.</p><button class="service-link" type="button" data-account-type="agency">دخول / تسجيل مكتب توظيف ←</button></article>
  </div>
 </section>
 <section class="home-process" aria-labelledby="processTitle">
@@ -2473,9 +2488,9 @@ async function adminInbox(){
   const reviewIntro=document.querySelector("#reviewsSection>p");
   const reviewFormTitle=document.querySelector("#reviewForm h3");
   if(en){
-   const sh=["Medical Professionals","Organizations & Institutions","Recruitment Agencies"];
-   const sd=["Professional accounts for doctors, nurses, technicians and administrators.","For organizations, companies, factories and institutions across sectors to register and submit staffing needs.","For agencies seeking partnership and submitting vacancies for approval."];
-   const sb=["Candidate Sign in / Register →","Facility Sign in / Register →","Agency Sign in / Register →"];
+   const sh=["Medical, Administrative & Engineering Professionals","Organizations & Institutions","Recruitment Agencies"];
+   const sd=["For all job seekers across healthcare, administration, engineering, finance, technology, education, law, sales and other professions.","For hospitals, clinics, laboratories, pharmacies, companies, factories, engineering, educational, commercial and service institutions.","For recruitment, staffing and human-resources agencies seeking approved partnership under Al-Humairi supervision."];
+   const sb=["Professional Sign in / Register →","Organization Sign in / Register →","Recruitment Office Sign in / Register →"];
    serviceHeadings.forEach((n,i)=>n.textContent=sh[i]||n.textContent);serviceDescriptions.forEach((n,i)=>n.textContent=sd[i]||n.textContent);serviceButtons.forEach((n,i)=>n.textContent=sb[i]||n.textContent);
    const eyebrow=document.querySelector(".home-section-heading .section-eyebrow");if(eyebrow)eyebrow.textContent="Platform Services";
    const serviceIntro=document.querySelector(".home-section-heading>p");if(serviceIntro)serviceIntro.textContent="Clear pathways for professionals, healthcare facilities and partner agencies.";
@@ -2488,9 +2503,9 @@ async function adminInbox(){
    if(reviewIntro)reviewIntro.textContent="Feedback from professionals, healthcare facilities and partner agencies. Published reviews are visible to everyone and moderated by the central administration.";
    if(reviewFormTitle)reviewFormTitle.textContent="Share Your Review";
   }else{
-   const sh=["قسم الكوادر الطبية","قسم المنشآت والمؤسسات","قسم مكاتب التوظيف"];
-   const sd=["حساب مهني خاص بالأطباء والممرضين والفنيين والإداريين.","للمنشآت والمؤسسات والشركات والمصانع والمراكز من مختلف القطاعات لتسجيل الجهة وإرسال احتياجات التوظيف.","للمكاتب الراغبة في الشراكة وإرسال الوظائف بعد اعتماد الإدارة."];
-   const sb=["دخول / إنشاء حساب الكادر ←","دخول / تسجيل منشأة ←","دخول / تسجيل مكتب ←"];
+   const sh=["بطاقة الكادر الطبي والإداري والمهندسين","بطاقة المنشآت والمؤسسات","بطاقة مكاتب التوظيف"];
+   const sd=["لجميع الباحثين عن العمل في الطب والصحة والإدارة والهندسة والمالية والتقنية والتعليم والقانون والمبيعات وسائر المهن.","للمستشفيات والمراكز والعيادات والمختبرات والصيدليات، وكذلك الشركات والمصانع والمؤسسات والجهات الهندسية والتعليمية والتجارية والخدمية، لتسجيل الجهة وإرسال احتياجاتها.","لمكاتب التوظيف والاستقدام والموارد البشرية الراغبة في الانضمام كشريك معتمد، والعمل وفق ضوابط وإشراف إدارة الحميري."];
+   const sb=["دخول / إنشاء حساب الكادر ←","دخول / تسجيل منشأة أو مؤسسة ←","دخول / تسجيل مكتب توظيف ←"];
    serviceHeadings.forEach((n,i)=>n.textContent=sh[i]||n.textContent);serviceDescriptions.forEach((n,i)=>n.textContent=sd[i]||n.textContent);serviceButtons.forEach((n,i)=>n.textContent=sb[i]||n.textContent);
    const eyebrow=document.querySelector(".home-section-heading .section-eyebrow");if(eyebrow)eyebrow.textContent="خدمات المنصة";
    const serviceIntro=document.querySelector(".home-section-heading>p");if(serviceIntro)serviceIntro.textContent="مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.";
