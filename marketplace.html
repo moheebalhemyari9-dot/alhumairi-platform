@@ -134,7 +134,7 @@ async function init(){
   if(isAdmin||canSell){
    $("sellerPanel").classList.remove("hidden");$("myListingsPanel").classList.remove("hidden");
    $("marketLogin").textContent=isAdmin?"حساب الإدارة":"حسابي";
-   $("marketLogin").href=isAdmin?"/admin":"/#dashBtn";
+   $("marketLogin").href="/";
    await loadMyListings();
    if(isAdmin){$("adminReviewPanel").classList.remove("hidden");await loadAdminListings();}
    access.classList.add("hidden");
