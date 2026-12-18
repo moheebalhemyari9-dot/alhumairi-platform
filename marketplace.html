@@ -265,7 +265,7 @@ function render(){
  const rows=all.filter(x=>(x.title+" "+x.description+" "+(x.city||"")).toLowerCase().includes(term));
  $("listings").innerHTML=rows.map(x=>{
   const path=x.image_paths?.[0],img=path?marketplaceImageUrl(path):"";
-  return '<article class="item">'+(img?'<img src="'+esc(img)+'" alt="'+esc(x.title)+'">':'<div style="height:120px;display:grid;place-items:center;background:var(--soft);font-size:42px">⚕</div>')+
+  return '<article class="item">'+(img?'<img src="'+esc(img)+'" alt="'+esc(x.title)+'" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div style=&quot;height:180px;display:grid;place-items:center;background:var(--soft);font-size:42px&quot;>⚕</div>\'">':'<div style="height:180px;display:grid;place-items:center;background:var(--soft);font-size:42px">⚕</div>')+
   '<div class="item-body"><span class="tag">'+esc(cats[x.category]||x.category)+'</span> <span class="tag">'+esc({new:"جديد",used:"مستعمل",refurbished:"مجدد"}[x.item_condition]||"")+'</span><h3>'+esc(x.title)+'</h3><div class="price">'+money(x.price,x.currency)+'</div><p class="muted">'+esc([x.city,x.country].filter(Boolean).join("، "))+'</p><p>'+esc(x.description.slice(0,160))+'</p><button data-buy="'+x.id+'">طلب شراء عبر الإدارة</button></div></article>';
  }).join("")||'<p class="muted">لا توجد منتجات مطابقة حالياً.</p>';
  $("listings").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>requestBuy(b.dataset.buy));
