@@ -1643,10 +1643,21 @@ async function deleteAnnouncement(id){
   if(currentUser){
    if(document.body.classList.contains("admin-route")){
     if(!session?.access_token)throw new Error("لم يتم استلام رمز جلسة الدخول. سجّل الدخول مجدداً.");
-    const profileRequest=db.from("profiles").select("id,role,account_status").eq("id",currentUser.id).maybeSingle();
-    const profileResult=await withTimeout(profileRequest,45000,"تأخر اتصال قاعدة البيانات أثناء قراءة صلاحية المدير بعد 45 ثانية.");
-    if(profileResult.error)throw new Error("تعذر قراءة صلاحية المدير: "+profileResult.error.message);
-    profile=profileResult.data||null;
+    // Read the admin profile through the authenticated REST endpoint directly.
+    // This avoids waiting on a Supabase JS auth lock immediately after password sign-in.
+    const profileUrl=SUPABASE_URL+"/rest/v1/profiles?select=id%2Crole%2Caccount_status&id=eq."+encodeURIComponent(currentUser.id);
+    const profileController=new AbortController();
+    let profileResponse;
+    try{
+     profileResponse=await withTimeout(fetch(profileUrl,{method:"GET",headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token,Accept:"application/json"},cache:"no-store",signal:profileController.signal}),20000,"تعذر الاتصال بجدول صلاحيات المدير خلال 20 ثانية.");
+    }catch(profileFetchError){profileController.abort();throw profileFetchError;}
+    if(!profileResponse.ok){
+     const responseText=await profileResponse.text();
+     let responseBody=null;try{responseBody=JSON.parse(responseText);}catch(e){}
+     throw new Error("تعذر قراءة صلاحية المدير (HTTP "+profileResponse.status+"): "+(responseBody?.message||responseBody?.details||responseText||"خطأ غير معروف"));
+    }
+    const profileRows=await profileResponse.json();
+    profile=Array.isArray(profileRows)?(profileRows[0]||null):null;
     profileError=null;
     if(!profile)throw new Error("تم تسجيل الدخول، لكن لا يوجد سجل ملف شخصي مرتبط بهذا الحساب.");
    }else{
