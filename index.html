@@ -873,31 +873,6 @@ body[data-theme="dark"] .clock-settings-preview{background:#17243a;color:#f2dfad
  </div>
 </section>
 <section class="ticker-shell" aria-label="إعلانات المنصة"><span class="ticker-label">آخر الإعلانات</span><div class="ticker-viewport"><div id="tickerTrack" class="ticker-track"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div></div></section>
-<section id="jobsSection" class="jobs-showcase" aria-labelledby="publishedJobsTitle">
- <div class="jobs-showcase-top">
-  <div class="jobs-showcase-copy">
-   <span class="jobs-showcase-eyebrow"><span class="jobs-live-dot"></span> فرص مهنية معتمدة</span>
-   <h2 id="publishedJobsTitle">الوظائف المنشورة الآن</h2>
-   <p>اكتشف الفرص المتاحة في اليمن والخليج، وافتح تفاصيل الوظيفة لمعرفة الشروط والمزايا وطريقة التقديم.</p>
-  </div>
-  <div class="jobs-header-actions"><a class="jobs-all-specialties" href="/specialties.html"><span aria-hidden="true">✥</span><span>تصفح جميع التخصصات</span><span aria-hidden="true">←</span></a><button id="refreshJobs" class="jobs-refresh-btn" type="button" title="تحديث الوظائف" aria-label="تحديث الوظائف">↻</button></div>
- </div>
- <div class="jobs-category-tiles" aria-label="تصفح الوظائف حسب المجال">
-  <a href="/jobs/doctors"><span class="jobs-tile-icon" aria-hidden="true">⚕</span><span>طبي وصحي</span></a>
-  <a href="/jobs/administrative"><span class="jobs-tile-icon" aria-hidden="true">▤</span><span>إداري ومالي</span></a>
-  <a href="/jobs/civil-engineering"><span class="jobs-tile-icon" aria-hidden="true">⚙</span><span>هندسي وفني</span></a>
-  <a href="/specialties.html"><span class="jobs-tile-icon" aria-hidden="true">✥</span><span>كل التخصصات</span></a>
- </div>
- <div class="jobs-search-panel">
-  <label for="jobSearchInput"><span aria-hidden="true">⌕</span> ابحث عن الوظيفة المناسبة</label>
-  <input id="jobSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="اكتب المسمى الوظيفي أو التخصص أو المدينة أو الدولة…" aria-controls="jobsList">
-  <select id="jobCategoryFilter" aria-label="تصفية الوظائف حسب المجال"><option value="">كل المجالات</option><option value="medical">طبي وصحي</option><option value="administrative">إداري وموارد بشرية</option><option value="finance">مالي ومحاسبي</option><option value="engineering">هندسي وفني</option><option value="technology">تقني وبرمجيات</option><option value="business">إدارة وأعمال</option><option value="sales_marketing">مبيعات وتسويق</option><option value="education">تعليم وتدريب</option><option value="legal">قانوني</option><option value="logistics">نقل ولوجستيات</option><option value="support">خدمات مساندة</option><option value="other">مجالات أخرى</option></select><div id="jobSearchStatus" class="directory-search-status" aria-live="polite">تصفح الوظائف المنشورة أو اكتب كلمة للبحث</div>
- </div>
- <div id="jobsList" class="job-grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
- <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>التقديم والتواصل يتمان عبر الإدارة المركزية لمنصة الحميري، ولا تظهر بيانات المنشآت أو مسؤوليها.</span></div>
- <div id="jobDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle"><div class="job-modal-panel"><button type="button" class="secondary job-modal-close" id="closeJobDetails">إغلاق ✕</button><div id="jobDetailsContent"></div></div></div>
-</section>
-
 <style id="homepage-auction-showcase">
 #auctionSection.jobs-showcase{display:block!important;visibility:visible!important;position:relative;margin:34px 0 38px!important;padding:clamp(18px,3vw,30px);border:2px solid #d8b15c;border-radius:25px;background:radial-gradient(circle at 95% 5%,#fff4d6 0,transparent 34%),linear-gradient(145deg,#fff 0%,#f8fafd 66%,#f5edda 100%);box-shadow:0 18px 44px rgba(10,34,69,.13);scroll-margin-top:22px}
 #auctionSection:before{content:"";position:absolute;inset:0 0 auto;height:5px;border-radius:25px 25px 0 0;background:linear-gradient(90deg,#9b742e,#f0d68f,#b78d3d)}
@@ -929,6 +904,33 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div id="homeAuctionItems" class="job-grid" aria-live="polite"><div class="auction-empty"><div><strong>اكتشف الأجهزة والمستلزمات الطبية</strong><p>تظهر أحدث الإعلانات هنا بعد اعتمادها من إدارة منصة الحميري.</p></div><a class="auction-main-link" href="/marketplace.html">تصفح المزاد الطبي ←</a></div></div>
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>جميع الإعلانات تخضع لموافقة الإدارة. لا تظهر بيانات البائعين، وطلبات الشراء تمر عبر إدارة الحميري.</span></div>
 </section>
+
+ <section id="jobsSection" class="jobs-showcase" aria-labelledby="publishedJobsTitle">
+ <div class="jobs-showcase-top">
+  <div class="jobs-showcase-copy">
+   <span class="jobs-showcase-eyebrow"><span class="jobs-live-dot"></span> فرص مهنية معتمدة</span>
+   <h2 id="publishedJobsTitle">الوظائف المنشورة الآن</h2>
+   <p>اكتشف الفرص المتاحة في اليمن والخليج، وافتح تفاصيل الوظيفة لمعرفة الشروط والمزايا وطريقة التقديم.</p>
+  </div>
+  <div class="jobs-header-actions"><a class="jobs-all-specialties" href="/specialties.html"><span aria-hidden="true">✥</span><span>تصفح جميع التخصصات</span><span aria-hidden="true">←</span></a><button id="refreshJobs" class="jobs-refresh-btn" type="button" title="تحديث الوظائف" aria-label="تحديث الوظائف">↻</button></div>
+ </div>
+ <div class="jobs-category-tiles" aria-label="تصفح الوظائف حسب المجال">
+  <a href="/jobs/doctors"><span class="jobs-tile-icon" aria-hidden="true">⚕</span><span>طبي وصحي</span></a>
+  <a href="/jobs/administrative"><span class="jobs-tile-icon" aria-hidden="true">▤</span><span>إداري ومالي</span></a>
+  <a href="/jobs/civil-engineering"><span class="jobs-tile-icon" aria-hidden="true">⚙</span><span>هندسي وفني</span></a>
+  <a href="/specialties.html"><span class="jobs-tile-icon" aria-hidden="true">✥</span><span>كل التخصصات</span></a>
+ </div>
+ <div class="jobs-search-panel">
+  <label for="jobSearchInput"><span aria-hidden="true">⌕</span> ابحث عن الوظيفة المناسبة</label>
+  <input id="jobSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="اكتب المسمى الوظيفي أو التخصص أو المدينة أو الدولة…" aria-controls="jobsList">
+  <select id="jobCategoryFilter" aria-label="تصفية الوظائف حسب المجال"><option value="">كل المجالات</option><option value="medical">طبي وصحي</option><option value="administrative">إداري وموارد بشرية</option><option value="finance">مالي ومحاسبي</option><option value="engineering">هندسي وفني</option><option value="technology">تقني وبرمجيات</option><option value="business">إدارة وأعمال</option><option value="sales_marketing">مبيعات وتسويق</option><option value="education">تعليم وتدريب</option><option value="legal">قانوني</option><option value="logistics">نقل ولوجستيات</option><option value="support">خدمات مساندة</option><option value="other">مجالات أخرى</option></select><div id="jobSearchStatus" class="directory-search-status" aria-live="polite">تصفح الوظائف المنشورة أو اكتب كلمة للبحث</div>
+ </div>
+ <div id="jobsList" class="job-grid"><div class="card muted">جارٍ تحميل الوظائف…</div></div>
+ <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>التقديم والتواصل يتمان عبر الإدارة المركزية لمنصة الحميري، ولا تظهر بيانات المنشآت أو مسؤوليها.</span></div>
+ <div id="jobDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle"><div class="job-modal-panel"><button type="button" class="secondary job-modal-close" id="closeJobDetails">إغلاق ✕</button><div id="jobDetailsContent"></div></div></div>
+</section>
+
+
 
 <section class="home-services" aria-labelledby="servicesTitle">
  <div class="home-section-heading"><span class="section-eyebrow">خدمات المنصة</span><h2 id="servicesTitle">حلول توظيف متكاملة تحت إدارة واحدة</h2><p>مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.</p></div>
