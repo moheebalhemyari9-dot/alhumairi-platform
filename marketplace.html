@@ -93,6 +93,13 @@ footer{margin-top:36px;border-top:1px solid var(--line);background:var(--panel);
  .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:7px}
 }
 
+#marketProductDetail{position:fixed;inset:0;z-index:9999;background:rgba(5,16,32,.78);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#marketProductDetail.open{display:flex}
+#marketProductDetail .detail-card{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#17283e);border:1px solid var(--gold,#c9a44c);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.35);padding:18px}
+#marketProductDetail .detail-main-image{display:block;width:100%;max-height:62vh;object-fit:contain;background:var(--soft,#eef2f8);border-radius:14px;margin:12px 0}
+#marketProductDetail .detail-thumbs{display:flex;gap:9px;flex-wrap:wrap}
+#marketProductDetail .detail-thumbs img{width:76px;height:76px;object-fit:cover;border-radius:9px;border:2px solid var(--line);cursor:pointer}
+#marketProductDetail .detail-close{float:left;background:var(--gold,#c9a44c);color:#172238;border:0;border-radius:9px;padding:9px 14px;font-weight:800}
 </style></head>
 <body>
 <header><div class="top"><div class="brand">السوق الطبي — منصة الحميري<small>أجهزة ومستلزمات طبية جديدة ومستعملة</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn secondary" id="marketLogin" href="/#authPanel">دخول الحساب</a><select id="marketLanguage" aria-label="اختر لغة المنصة" style="padding:9px;border-radius:9px;border:1px solid #c9a44c"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select><a class="btn secondary" id="marketHome" href="/">الرئيسية</a> <button id="theme">☾ الوضع الليلي</button></div></div></header>
@@ -118,7 +125,8 @@ footer{margin-top:36px;border-top:1px solid var(--line);background:var(--panel);
 <section id="adminReviewPanel" class="panel hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>مراجعة إعلانات السوق — الإدارة المركزية</h2><button type="button" class="secondary" id="refreshAdminListings">تحديث الوارد</button></div><p class="muted">تظهر هنا إعلانات الكوادر والمنشآت ومكاتب التوظيف. لن يظهر أي إعلان للزوار قبل موافقتك.</p><div id="adminListingsQueue">جارٍ تحميل الإعلانات الواردة…</div></section>
 <section><h2>المنتجات المعروضة</h2><div id="listings" class="grid"><p class="muted">جارٍ تحميل المنتجات…</p></div></section>
 <section class="panel"><h2>طلباتي في السوق</h2><p class="muted">تظهر هنا طلبات الشراء التي قدمتها والطلبات الواردة لإعلاناتك. التواصل وتنسيق التسليم من خلال إدارة الحميري.</p><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" class="secondary" id="reloadOrders">تحديث الطلبات</button></div><div id="myOrders">سجّل الدخول لعرض الطلبات.</div></section>
-</div><footer>منصة الحميري — الوساطة والتنسيق عبر الإدارة المركزية فقط.</footer>
+</div><div id="marketProductDetail" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="detail-card"><button type="button" class="detail-close" id="closeMarketProductDetail">إغلاق ✕</button><div id="marketProductDetailContent"></div></div></div>
+<footer>منصة الحميري — الوساطة والتنسيق عبر الإدارة المركزية فقط.</footer>
 <script>
 (()=>{
 const SUPABASE_URL="https://ivjkcfeijykqnivyvhrp.supabase.co";
@@ -266,10 +274,29 @@ function render(){
  $("listings").innerHTML=rows.map(x=>{
   const path=x.image_paths?.[0],img=path?marketplaceImageUrl(path):"";
   return '<article class="item">'+(img?'<img src="'+esc(img)+'" alt="'+esc(x.title)+'" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div style=&quot;height:180px;display:grid;place-items:center;background:var(--soft);font-size:42px&quot;>⚕</div>\'">':'<div style="height:180px;display:grid;place-items:center;background:var(--soft);font-size:42px">⚕</div>')+
-  '<div class="item-body"><span class="tag">'+esc(cats[x.category]||x.category)+'</span> <span class="tag">'+esc({new:"جديد",used:"مستعمل",refurbished:"مجدد"}[x.item_condition]||"")+'</span><h3>'+esc(x.title)+'</h3><div class="price">'+money(x.price,x.currency)+'</div><p class="muted">'+esc([x.city,x.country].filter(Boolean).join("، "))+'</p><p>'+esc(x.description.slice(0,160))+'</p><button data-buy="'+x.id+'">طلب شراء عبر الإدارة</button></div></article>';
+  '<div class="item-body"><span class="tag">'+esc(cats[x.category]||x.category)+'</span> <span class="tag">'+esc({new:"جديد",used:"مستعمل",refurbished:"مجدد"}[x.item_condition]||"")+'</span><h3>'+esc(x.title)+'</h3><div class="price">'+money(x.price,x.currency)+'</div><p class="muted">'+esc([x.city,x.country].filter(Boolean).join("، "))+'</p><p>'+esc(x.description.slice(0,160))+'</p><button type="button" class="secondary" data-detail="'+x.id+'">عرض تفاصيل الإعلان والصور</button> <button data-buy="'+x.id+'">طلب شراء عبر الإدارة</button></div></article>';
  }).join("")||'<p class="muted">لا توجد منتجات مطابقة حالياً.</p>';
+ $("listings").querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>showProductDetail(b.dataset.detail));
  $("listings").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>requestBuy(b.dataset.buy));
 }
+function showProductDetail(id){
+ const x=all.find(item=>item.id===id);if(!x)return;
+ const paths=Array.isArray(x.image_paths)?x.image_paths:[];
+ const urls=paths.map(marketplaceImageUrl);
+ const main=urls[0]||"";
+ const box=$("marketProductDetailContent");
+ box.innerHTML='<h2>'+esc(x.title)+'</h2>'+
+ (main?'<img id="marketProductMainImage" class="detail-main-image" src="'+esc(main)+'" alt="'+esc(x.title)+'" loading="eager" decoding="async">':'<div class="notice">لا توجد صورة مرفقة بهذا الإعلان.</div>')+
+ (urls.length>1?'<div class="detail-thumbs">'+urls.map((u,i)=>'<img src="'+esc(u)+'" alt="صورة '+(i+1)+'" data-detail-image="'+i+'">').join("")+'</div>':"")+
+ '<div class="price">'+money(x.price,x.currency)+'</div><p class="muted">'+esc(cats[x.category]||x.category)+' · '+esc({new:"جديد",used:"مستعمل",refurbished:"مجدد"}[x.item_condition]||"")+'</p>'+
+ '<p>'+esc(x.description)+'</p><p class="muted">'+esc([x.city,x.country].filter(Boolean).join("، "))+'</p>'+
+ '<button type="button" id="detailBuyButton">طلب شراء عبر الإدارة</button>';
+ box.querySelectorAll("[data-detail-image]").forEach(t=>t.onclick=()=>{const m=$("marketProductMainImage");if(m)m.src=urls[Number(t.dataset.detailImage)];});
+ $("detailBuyButton").onclick=()=>requestBuy(id);
+ $("marketProductDetail").classList.add("open");
+}
+$("closeMarketProductDetail").onclick=()=>$("marketProductDetail").classList.remove("open");
+$("marketProductDetail").onclick=e=>{if(e.target.id==="marketProductDetail")$("marketProductDetail").classList.remove("open");};
 async function requestBuy(id){
  if(!user){alert(marketText("يرجى تسجيل الدخول أولاً لإرسال طلب الشراء."));return;}
  if(!confirm(marketText("سيتم إرسال طلبك إلى إدارة الحميري للتنسيق مع البائع. هل تريد المتابعة؟")))return;
