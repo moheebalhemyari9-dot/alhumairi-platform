@@ -3323,4 +3323,37 @@ body.admin-route #adminPanel .admin-page-back{background:linear-gradient(135deg,
 body.admin-route #adminPanel .section-title{gap:12px;flex-wrap:wrap}
 @media(max-width:650px){body.admin-route #adminPanel .admin-dashboard-menu{padding:13px!important}body.admin-route #adminPanel .admin-menu-grid{grid-template-columns:1fr!important}body.admin-route #adminPanel .admin-menu-card{min-height:124px!important;padding:15px!important}body.admin-route #adminPanel .admin-menu-intro h3{font-size:19px!important}}
 </style>
+
+<style id="admin-dashboard-high-contrast-fix">
+/* High-contrast royal cards: readable in both day and night themes */
+body.admin-route #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card,
+body.admin-route.admin-night #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card,
+body.admin-route.admin-night.admin-night #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card{
+  background:linear-gradient(145deg,#173d68 0%,#0b2142 100%) !important;
+  background-color:#102b50 !important;
+  border:1px solid #d8b15c !important;
+  color:#ffffff !important;
+  box-shadow:0 8px 22px rgba(3,15,34,.28) !important;
+}
+body.admin-route #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card span,
+body.admin-route.admin-night #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card span{
+  color:#ffe3a0 !important;
+  text-shadow:none !important;
+}
+body.admin-route #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card small,
+body.admin-route.admin-night #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card small{
+  color:#f4f7fc !important;
+  opacity:1 !important;
+}
+body.admin-route #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card b,
+body.admin-route.admin-night #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card b{
+  color:#ffdf8a !important;
+  opacity:1 !important;
+}
+body.admin-route #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card:hover,
+body.admin-route.admin-night #adminPanel .admin-dashboard-menu .admin-menu-grid > .admin-menu-card:hover{
+  background:linear-gradient(145deg,#204b7c 0%,#102b50 100%) !important;
+  border-color:#ffe3a0 !important;
+}
+</style>
 </body></html>
