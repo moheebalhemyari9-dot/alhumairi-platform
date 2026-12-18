@@ -832,7 +832,23 @@ body[data-theme="dark"] .clock-settings-preview{background:#17243a;color:#f2dfad
 @media(max-width:420px){.clock-settings-grid{grid-template-columns:1fr}}
 </style>
 <style>.sector-check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0 14px}.sector-check-grid label{display:flex;align-items:center;gap:6px;font-size:13px;margin:0;padding:7px;border-radius:8px;background:#eef3fa;color:var(--ink)}.sector-check-grid input{width:auto;margin:0;accent-color:var(--gold)}</style>
-</head>
+<style id="royal-registration-cards">
+.home-services{position:relative;overflow:hidden;border:1px solid #d9b45e;border-top:5px solid #d9b45e;border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f7f8fc 70%,#f8f0dc 100%);box-shadow:0 18px 42px #0a234019;padding:28px 22px;margin:26px auto}
+.home-services .home-section-heading h2{color:#10284e;font-size:clamp(22px,3vw,30px)}
+.home-services .section-eyebrow{display:inline-block;background:#fff6df;color:#806022;border:1px solid #ead49c;border-radius:30px;padding:6px 14px;font-weight:800}
+.services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.service-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0;padding:22px 18px 18px;border:1px solid #dfc47e;border-top:4px solid #d8b15c;border-radius:20px;background:linear-gradient(160deg,#fff 0%,#fbfcff 62%,#f8f1e2 100%);box-shadow:0 12px 28px #10284e12;transition:transform .2s ease,box-shadow .2s ease}
+.service-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px #10284e20}
+.service-card h3{margin:0;color:#10284e;font-size:19px;line-height:1.6}
+.service-card p{margin:0;color:#4e5d73;line-height:1.9;font-size:14px;flex:1}
+.service-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#173c70,#091d3d);border:2px solid #d8b15c;color:#f5d98e;font-size:28px;box-shadow:0 7px 16px #071a3826}
+.service-sectors{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 4px}
+.service-sectors span{font-size:11px;font-weight:800;color:#27466e;background:#edf2f8;border:1px solid #dce5f0;border-radius:30px;padding:5px 9px}
+.service-link{margin-top:auto;min-height:48px;border:1px solid #f0d58f;border-radius:12px;background:linear-gradient(120deg,#f4d88f,#d4a84e);color:#10284e;font-weight:900;box-shadow:0 7px 16px #9b742b22}
+@media(max-width:850px){.services-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.home-services{padding:20px 13px;border-radius:18px}.services-grid{grid-template-columns:1fr}.service-card{padding:18px}.service-card h3{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.service-card{transition:none}.service-card:hover{transform:none}}
+</style></head>
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
@@ -917,9 +933,9 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
 <section class="home-services" aria-labelledby="servicesTitle">
  <div class="home-section-heading"><span class="section-eyebrow">خدمات المنصة</span><h2 id="servicesTitle">حلول توظيف متكاملة تحت إدارة واحدة</h2><p>مسارات واضحة للكفاءات والمنشآت ومكاتب التوظيف الشريكة.</p></div>
  <div class="services-grid">
-  <article class="service-card"><div class="service-icon">✚</div><h3>بطاقة الكادر الطبي والإداري والمهندسين</h3><p>لجميع الباحثين عن العمل في الطب والصحة والإدارة والهندسة والمالية والتقنية والتعليم والقانون والمبيعات وسائر المهن. اختر القطاع والتخصص والمؤهل داخل نموذج التسجيل.</p><button class="service-link" type="button" data-account-type="candidate">دخول / إنشاء حساب الكادر ←</button></article>
-  <article class="service-card"><div class="service-icon">▣</div><h3>بطاقة المنشآت والمؤسسات</h3><p>للمستشفيات والمراكز والعيادات والمختبرات والصيدليات، وكذلك الشركات والمصانع والمؤسسات والجهات الهندسية والتعليمية والتجارية والخدمية، لتسجيل الجهة وإرسال احتياجاتها.</p><button class="service-link" type="button" data-account-type="facility">دخول / تسجيل منشأة أو مؤسسة ←</button></article>
-  <article class="service-card"><div class="service-icon">⌕</div><h3>بطاقة مكاتب التوظيف</h3><p>لمكاتب التوظيف والاستقدام والموارد البشرية الراغبة في الانضمام كشريك معتمد، والعمل وفق ضوابط وإشراف إدارة الحميري.</p><button class="service-link" type="button" data-account-type="agency">دخول / تسجيل مكتب توظيف ←</button></article>
+  <article class="service-card"><div class="service-icon">✚</div><h3>بطاقة الكادر الطبي والإداري والهندسي</h3><p>لجميع الباحثين عن العمل في الطب والصحة والتمريض والصيدلة والإدارة والموارد البشرية والمحاسبة والهندسة وتقنية المعلومات والتعليم والقانون والمبيعات والتسويق واللوجستيات والخدمات المساندة وغيرها من المهن.</p><div class="service-sectors"><span>طبي وصحي</span><span>إداري ومالي</span><span>هندسي وفني</span><span>تقني وتعليمي</span><span>قانوني وتجاري</span><span>مهن أخرى</span></div><button class="service-link" type="button" data-account-type="candidate">دخول / إنشاء حساب الباحث عن العمل ←</button></article>
+  <article class="service-card"><div class="service-icon">▣</div><h3>بطاقة المنشآت والمؤسسات</h3><p>للمستشفيات والمراكز الطبية والعيادات والمختبرات والصيدليات وشركات الأدوية والأجهزة الطبية، وكذلك الشركات والمؤسسات الإدارية والمالية والهندسية والتقنية والتعليمية والصناعية والتجارية والخدمية والجمعيات.</p><div class="service-sectors"><span>منشآت طبية</span><span>شركات ومؤسسات</span><span>جهات هندسية</span><span>تقنية وتعليمية</span><span>صناعية وتجارية</span><span>خدمات ومنظمات</span></div><button class="service-link" type="button" data-account-type="facility">دخول / تسجيل منشأة أو مؤسسة ←</button></article>
+  <article class="service-card"><div class="service-icon">⌕</div><h3>بطاقة مكاتب التوظيف</h3><p>لمكاتب التوظيف والاستقدام والموارد البشرية وشركات التوظيف المحلية والدولية، مع تحديد القطاعات التي يغطيها المكتب ومناطق عمله وخبراته، والعمل كشريك معتمد تحت إشراف إدارة الحميري.</p><div class="service-sectors"><span>طبي وصحي</span><span>إداري ومالي</span><span>هندسي وتقني</span><span>تعليمي وقانوني</span><span>تجاري وتسويقي</span><span>لوجستي ومساند</span></div><button class="service-link" type="button" data-account-type="agency">دخول / تسجيل مكتب توظيف ←</button></article>
  </div>
 </section>
 <section class="home-process" aria-labelledby="processTitle">
