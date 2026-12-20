@@ -1315,7 +1315,7 @@ body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu
    <p class="muted">إنشاء حساب كادر طبي ومنشأة / مؤسسة ومكتب توظيف لأغراض الفحص فقط. الحسابات تبقى بانتظار موافقة الإدارة، وتظهر بيانات الدخول المؤقتة بعد الإنشاء.</p>
    <div id="testAccountsResult" class="notice hidden" aria-live="polite"></div>
   </div>
-  <div class="grid" id="adminApplicationsSection" style="margin-top:16px">
+  <div class="grid admin-applications-stacked" id="adminApplicationsSection" style="margin-top:16px">
    <div class="card"><div class="section-title"><h3>طلبات التقديم</h3><button class="secondary" id="adminAppsBtn">تحديث</button></div><div id="adminApps" class="muted">اضغط تحديث.</div></div>
    <div class="card"><div class="section-title"><h3>حسابات الكوادر</h3><button class="secondary" id="adminUsersBtn">تحديث الحسابات</button></div><div id="adminUsers" class="muted">اضغط تحديث.</div></div>
   </div>
@@ -3491,6 +3491,58 @@ body.admin-route.admin-night #adminPanel .notice,body.admin-route.admin-dark #ad
 body.admin-route.admin-night #adminPanel .notice.error,body.admin-route.admin-dark #adminPanel .notice.error,body.admin-route[data-theme="dark"] #adminPanel .notice.error{background:#512d38!important;color:#ffe4e4!important}
 body.admin-route.admin-night #adminPanel .notice.success,body.admin-route.admin-dark #adminPanel .notice.success,body.admin-route[data-theme="dark"] #adminPanel .notice.success{background:#164735!important;color:#d9ffeb!important}
 @media(max-width:700px){body.admin-route #adminPanel .admin-candidates-table td details>summary{white-space:normal;text-align:center}body.admin-route #adminPanel .admin-candidates-table td button{min-width:112px;line-height:1.5}}
+</style>
+
+
+<style id="admin-stacked-tables-and-final-contrast-20261220">
+/* طلبات التقديم وحسابات الكوادر: قسم كامل العرض، جدول بعد جدول */
+body.admin-route #adminPanel #adminApplicationsSection.admin-applications-stacked{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch!important;
+}
+body.admin-route #adminPanel #adminApplicationsSection.admin-applications-stacked>.card{width:100%!important;min-width:0!important;max-width:none!important;grid-column:1/-1!important}
+body.admin-route #adminPanel #adminApps,body.admin-route #adminPanel #adminUsers{width:100%;min-width:0}
+body.admin-route #adminPanel #adminApps table,body.admin-route #adminPanel #adminUsers table{width:100%;border-collapse:collapse}
+body.admin-route #adminPanel #adminApps th,body.admin-route #adminPanel #adminApps td,
+body.admin-route #adminPanel #adminUsers th,body.admin-route #adminPanel #adminUsers td{padding:12px 10px;vertical-align:top;line-height:1.7}
+body.admin-route #adminPanel #adminApps>div,body.admin-route #adminPanel #adminUsers>div{max-width:100%}
+/* الوضع الشمسي: خلفية فاتحة تقابلها كتابة داكنة */
+body.admin-route[data-theme="light"] #adminPanel table th{background:#173b63!important;color:#fff0c2!important;border-color:#b8c8d9!important}
+body.admin-route[data-theme="light"] #adminPanel table td{background:#fff!important;color:#24364d!important;border-color:#d5dfeb!important;opacity:1!important}
+body.admin-route[data-theme="light"] #adminPanel table td .muted,
+body.admin-route[data-theme="light"] #adminPanel table td small{color:#52647b!important;opacity:1!important}
+body.admin-route[data-theme="light"] #adminPanel input:not([type=checkbox]):not([type=file]):not([type=color]),
+body.admin-route[data-theme="light"] #adminPanel textarea,body.admin-route[data-theme="light"] #adminPanel select{
+ background:#fff!important;color:#26384f!important;border-color:#aebed0!important
+}
+body.admin-route[data-theme="light"] #adminPanel input::placeholder,
+body.admin-route[data-theme="light"] #adminPanel textarea::placeholder{color:#66758a!important;opacity:1!important}
+body.admin-route[data-theme="light"] #adminPanel td details>summary{background:#eaf1f8!important;color:#173b63!important;border:1px solid #b8c9dc!important}
+body.admin-route[data-theme="light"] #adminPanel .job-detail-block{background:#f1f5fa!important;color:#26384f!important;border:1px solid #cbd7e5!important}
+body.admin-route[data-theme="light"] #adminPanel .notice{background:#edf4fb!important;color:#244665!important;border-color:#cbd9e8!important}
+body.admin-route[data-theme="light"] #adminPanel .status{background:#fff3d6!important;color:#684b13!important;border-color:#d9bd78!important}
+/* الوضع القمري: لا خلايا بيضاء أو نصوص باهتة */
+body.admin-route[data-theme="dark"] #adminPanel table th{background:#081629!important;color:#ffe6a2!important;border-color:#596d85!important}
+body.admin-route[data-theme="dark"] #adminPanel table td{background:#14263d!important;color:#f2f5fa!important;border-color:#40536c!important;opacity:1!important}
+body.admin-route[data-theme="dark"] #adminPanel table td .muted,
+body.admin-route[data-theme="dark"] #adminPanel table td small{color:#d1dbea!important;opacity:1!important}
+body.admin-route[data-theme="dark"] #adminPanel input:not([type=checkbox]):not([type=file]):not([type=color]),
+body.admin-route[data-theme="dark"] #adminPanel textarea,body.admin-route[data-theme="dark"] #adminPanel select{
+ background:#091629!important;color:#f2f5fa!important;border-color:#657b96!important
+}
+body.admin-route[data-theme="dark"] #adminPanel input::placeholder,
+body.admin-route[data-theme="dark"] #adminPanel textarea::placeholder{color:#b4c1d2!important;opacity:1!important}
+body.admin-route[data-theme="dark"] #adminPanel td details>summary{background:#263b55!important;color:#ffe6a2!important;border:1px solid #8b7548!important}
+body.admin-route[data-theme="dark"] #adminPanel .job-detail-block{background:#091629!important;color:#f2f5fa!important;border:1px solid #657b96!important}
+body.admin-route[data-theme="dark"] #adminPanel .notice{background:#1b3049!important;color:#f0f4fa!important;border-color:#526b88!important}
+body.admin-route[data-theme="dark"] #adminPanel .notice.error{background:#512d38!important;color:#ffe4e4!important}
+body.admin-route[data-theme="dark"] #adminPanel .notice.success{background:#164735!important;color:#d9ffeb!important}
+body.admin-route[data-theme="dark"] #adminPanel .status{background:#3a321f!important;color:#ffe6a6!important;border-color:#8b7548!important}
+@media(max-width:760px){
+ body.admin-route #adminPanel #adminApplicationsSection{grid-template-columns:minmax(0,1fr)!important}
+ body.admin-route #adminPanel #adminApps,body.admin-route #adminPanel #adminUsers{overflow-x:auto}
+ body.admin-route #adminPanel #adminApps table{min-width:760px}
+ body.admin-route #adminPanel #adminUsers table{min-width:900px}
+}
 </style>
 
 </body></html>
