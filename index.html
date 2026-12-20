@@ -1391,17 +1391,40 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  }
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
  function setTickerLanguageMotion(track,seconds){
-  if(!track||track.dataset.direction==="static")return;
+  if(!track)return;
   const direction=track.dataset.direction||"left";
+  track.style.color="var(--ticker-text,#f5e5bd)";
+  track.style.opacity="1";
+  track.style.visibility="visible";
   track.style.animation="none";
-  void track.offsetWidth;
-  track.style.transform="translate3d(0,0,0)";
-  track.style.color="var(--ticker-text,#f5e5bd)";track.style.opacity="1";track.style.visibility="visible";
-  /* left = enter from the left and travel to the right; right = reverse */
-  track.style.animationDuration=seconds+"s";
-  track.style.animationTimingFunction="linear";
-  track.style.animationIterationCount="infinite";
-  track.style.animationName=direction==="left"?"tickerRight":"tickerLeft";
+  if(track._tickerAnimation){track._tickerAnimation.cancel();track._tickerAnimation=null;}
+  if(direction==="static"){
+   track.style.transform="none";
+   track.style.width="100%";
+   return;
+  }
+  const group=track.querySelector(".ticker-group");
+  if(!group)return;
+  track.style.width="max-content";
+  track.style.flex="0 0 max-content";
+  track.style.flexWrap="nowrap";
+  const distance=Math.ceil(group.getBoundingClientRect().width);
+  if(!distance)return;
+  const duration=Math.max(8,Math.min(120,Number(seconds)||32))*1000;
+  const from=direction==="left"?-distance:0;
+  const to=direction==="left"?0:-distance;
+  track.style.transform="translate3d("+from+"px,0,0)";
+  if(typeof track.animate==="function"){
+   track._tickerAnimation=track.animate(
+    [{transform:"translate3d("+from+"px,0,0)"},{transform:"translate3d("+to+"px,0,0)"}],
+    {duration,easing:"linear",iterations:Infinity,fill:"both"}
+   );
+  }else{
+   track.style.animationName=direction==="left"?"tickerRight":"tickerLeft";
+   track.style.animationDuration=(duration/1000)+"s";
+   track.style.animationTimingFunction="linear";
+   track.style.animationIterationCount="infinite";
+  }
  }
  function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
@@ -1435,7 +1458,15 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   ]);
   if(settingsResult.data)await applyTickerSettings(settingsResult.data,isAdmin);
   else if(settingsResult.error)console.warn("ticker settings:",settingsResult.error.message);
-  if(announcementResult.error){track.innerHTML="<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>";if(isAdmin)$("announcementAdminList").textContent="تعذر تحميل الإعلانات: "+announcementResult.error.message;return;}
+  if(announcementResult.error){
+   track.innerHTML='<div class="ticker-group"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div><div class="ticker-group" aria-hidden="true"><span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span></div>';
+   track.dataset.language="ar";
+   if(!track.dataset.direction)track.dataset.direction="left";
+   const fallbackSeconds=Math.max(8,Math.min(120,Number(String(track.style.getPropertyValue("--ticker-speed")).replace("s",""))||32));
+   setTickerLanguageMotion(track,fallbackSeconds);
+   if(isAdmin)$("announcementAdminList").textContent="تعذر تحميل الإعلانات: "+announcementResult.error.message;
+   return;
+  }
   const rows=announcementResult.data||[],active=rows.filter(x=>x.is_active);
   const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
   track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
@@ -3173,6 +3204,16 @@ body[data-theme="dark"] .seo-faq-list details *{text-shadow:none}
 @keyframes tickerHumairiLTR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes tickerHumairiRTL{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media(prefers-reduced-motion:reduce){#tickerTrack[data-direction="left"],#tickerTrack[data-direction="right"]{animation-duration:var(--ticker-speed,32s)!important}}
+</style>
+<style id="ticker-waapi-stability">
+/* The ticker uses one measured Web Animation; legacy CSS keyframes are disabled. */
+.ticker-shell{display:flex;visibility:visible}
+.ticker-viewport{display:block;overflow:hidden;flex:1 1 auto;min-width:0}
+#tickerTrack.ticker-track{display:flex!important;align-items:center;flex-wrap:nowrap!important;gap:0!important;width:max-content!important;min-width:max-content!important;max-width:none!important;white-space:nowrap!important;animation:none!important;will-change:transform}
+#tickerTrack .ticker-group{display:flex!important;align-items:center;flex:0 0 max-content!important;flex-wrap:nowrap!important;gap:60px;min-width:max-content;width:max-content;max-width:none;white-space:nowrap;padding-inline-end:60px}
+#tickerTrack .ticker-group>span{display:inline-block!important;flex:0 0 auto!important;width:max-content!important;max-width:none!important;overflow:visible!important;white-space:pre!important;direction:rtl!important;unicode-bidi:plaintext;text-align:right!important}
+#tickerTrack[data-direction="static"]{animation:none!important;transform:none!important;width:100%!important;min-width:0!important;max-width:100%!important;white-space:normal!important;justify-content:center!important;flex-wrap:wrap!important}
+#tickerTrack[data-direction="static"] .ticker-group{width:100%;min-width:0;max-width:100%;justify-content:center;flex-wrap:wrap;gap:10px;padding:0}
 </style>
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
