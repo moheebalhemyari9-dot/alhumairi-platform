@@ -4,7 +4,7 @@
   "status": "preview",
   "baseline_commit": "3941dc568644fb764e1e65f50600c7287e83da3c",
   "baseline_deployment": "dpl_2khrGQk1R6AsEZKB7gqjdKMp4pMN",
-  "deployment_status": "PREVIEW_PENDING",
+  "deployment_status": "PREVIEW_READY",
   "created_at": "2026-12-18",
   "note": "إصلاح حركة شريط الإعلانات لقياس عرض النص بعد اكتمال العرض والخطوط، وإعادة حسابه عند تغير الحجم، ومنع قص النص أو اختفائه أثناء التكرار.",
   "changes": [
@@ -28,8 +28,10 @@
     "إصلاح حركة الشريط المتحرك لتتحرك مجموعة النص المكررة بمقدار نصف عرض المسار، مع منع انكماش مجموعات النص حتى يظهر الإعلان كاملاً",
     "إعادة قياس مجموعة الإعلان بعد اكتمال تخطيط الصفحة وتحميل الخطوط، وإعادة ضبط الحركة عند تغير العرض لتفادي اختفاء أو قص النص الطويل"
   ],
-  "source_commit": "pending",
+  "source_commit": "efa4927e18bc0492bf572bea5e2b935d6de877f6",
   "updated_at": "2026-12-21",
   "production_baseline_commit": "d5f3886603586d9a2442b8f0623aaa894ec7a3d9",
-  "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn"
+  "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn",
+  "preview_deployment": "dpl_BsFybmobP2bkBSPZCFWs2RKGfABs",
+  "preview_url": "https://alhumairi-platform-fsc7bb9e8-moheebalhemyari9-6555.vercel.app/"
 }
