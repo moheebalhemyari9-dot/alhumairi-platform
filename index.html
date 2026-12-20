@@ -848,7 +848,19 @@ body[data-theme="dark"] .clock-settings-preview{background:#17243a;color:#f2dfad
 @media(max-width:850px){.services-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.home-services{padding:20px 13px;border-radius:18px}.services-grid{grid-template-columns:1fr}.service-card{padding:18px}.service-card h3{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.service-card{transition:none}.service-card:hover{transform:none}}
-</style></head>
+</style>
+<style id="ticker-complete-message-motion-20261221">
+/* Keep both duplicated message groups equal to the visible window or their full text width. */
+#tickerTrack.ticker-track{display:flex!important;width:max-content!important;max-width:none!important;direction:ltr!important;will-change:transform}
+#tickerTrack .ticker-group{display:flex!important;flex:0 0 auto!important;min-width:var(--ticker-viewport-width,1px);width:max-content;box-sizing:border-box;white-space:nowrap}
+#tickerTrack .ticker-group>span{display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important}
+#tickerTrack.ticker-track[data-direction="left"]{animation-name:tickerRight!important}
+#tickerTrack.ticker-track[data-direction="right"]{animation-name:tickerLeft!important}
+#tickerTrack.ticker-track[data-direction="static"]{animation:none!important;transform:none!important;width:100%!important}
+@keyframes tickerLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--ticker-shift,100%) * -1),0,0)}}
+@keyframes tickerRight{from{transform:translate3d(calc(var(--ticker-shift,100%) * -1),0,0)}to{transform:translate3d(0,0,0)}}
+</style>
+</head>
 <body>
 <header><div class="top">
  <div class="brand"><div class="seal">ح</div><div><h1>منصة الحميري الدولية للتوظيف الطبي والإداري</h1><div class="sub">فرص مهنية موثوقة في اليمن والخليج</div></div></div>
@@ -1390,17 +1402,30 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   return {id:true,is_enabled:$("tickerEnabled").checked,label:$("tickerLabel").value.trim()||"رسائل الحميري",background_color:$("tickerBg").value,text_color:$("tickerTextColor").value,label_background_color:$("tickerLabelBg").value,label_text_color:$("tickerLabelText").value,border_color:$("tickerBorder").value,speed_seconds:Math.max(8,Math.min(120,Number($("tickerSpeed").value)||32)),direction:["left","right","static"].includes($("tickerDirection").value)?$("tickerDirection").value:"left"};
  }
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
+ function syncTickerTrackWidth(track){
+  if(!track)return;
+  const viewport=track.closest(".ticker-viewport");
+  const viewportWidth=Math.max(1,Math.round(viewport?.clientWidth||track.parentElement?.clientWidth||320));
+  track.style.setProperty("--ticker-viewport-width",viewportWidth+"px");
+  const groups=[...track.querySelectorAll(".ticker-group")];
+  groups.forEach(group=>{group.style.minWidth=viewportWidth+"px";});
+  const firstWidth=groups[0]?Math.ceil(groups[0].getBoundingClientRect().width):0;
+  const shift=Math.max(viewportWidth,firstWidth);
+  track.style.setProperty("--ticker-shift",shift+"px");
+ }
  function setTickerLanguageMotion(track,seconds){
-  if(!track||track.dataset.direction==="static")return;
+  if(!track)return;
   const direction=track.dataset.direction||"left";
+  if(direction==="static"){track.style.animation="none";track.style.transform="none";return;}
   track.style.animation="none";
+  track.style.removeProperty("transform");
+  syncTickerTrackWidth(track);
   void track.offsetWidth;
-  track.style.transform="translate3d(0,0,0)";
   track.style.color="var(--ticker-text,#f5e5bd)";track.style.opacity="1";track.style.visibility="visible";
-  /* left = enter from the left and travel to the right; right = reverse */
   track.style.animationDuration=seconds+"s";
   track.style.animationTimingFunction="linear";
   track.style.animationIterationCount="infinite";
+  /* The animation travels exactly one duplicated message group per cycle. */
   track.style.animationName=direction==="left"?"tickerRight":"tickerLeft";
  }
  function applyTickerSettings(settings,fillForm=false){
@@ -2449,6 +2474,7 @@ async function adminInbox(){
    }).join("");
   }catch(error){console.error("loadHomeAuction:",error);box.innerHTML='<div class="card muted">تعذر تحميل منتجات المزاد حالياً. يمكنك الدخول إلى صفحة المزاد للاطلاع عليها.</div>';}
  }
+ window.addEventListener("resize",()=>{const track=$("tickerTrack");if(!track||track.dataset.direction==="static")return;const seconds=Math.max(8,Math.min(120,Number(String(track.style.getPropertyValue("--ticker-speed")).replace("s",""))||32));setTickerLanguageMotion(track,seconds);});
  updateRoyalClock();setInterval(updateRoyalClock,50);loadAnnouncements();loadHomeAuction().catch(error=>console.error("loadHomeAuction:",error));
  loadJobs().catch(error=>console.error("loadJobs:",error));
  loadPublicCandidates().catch(error=>console.error("loadPublicCandidates:",error));
