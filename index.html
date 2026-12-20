@@ -722,6 +722,8 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
 #tickerTrack.ticker-track[data-direction="static"]{animation:none!important}
 @keyframes tickerRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes tickerLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+#tickerTrack .ticker-group{width:max-content!important;min-width:max-content!important;flex:0 0 max-content!important}
+#tickerTrack .ticker-group>span{flex:0 0 auto!important;white-space:nowrap!important}
 </style>
 <style id="royal-trust-values">
 .trust-values{position:relative;isolation:isolate;overflow:hidden;margin:24px 0 28px;padding:27px 22px 30px;border:1px solid #dfc78f;border-radius:22px;background:radial-gradient(circle at 50% 0,#fff9e9 0,transparent 55%),linear-gradient(145deg,#fff,#f3f6fb);box-shadow:0 12px 30px #102b5510}
@@ -1403,7 +1405,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   const groups=Array.from(track.children).filter(node=>node.classList?.contains("ticker-group"));
   const firstGroup=groups[0],secondGroup=groups[1];
   if(!firstGroup||!secondGroup)return;
-  let distance=0,offset=direction==="right"?-1:0,lastTime=0;
+  let distance=0,offset=direction==="left"?-1:0,lastTime=0;
   const durationMs=Math.max(8,Math.min(120,Number(seconds)||32))*1000;
   const measure=()=>{
    const firstWidth=Math.max(firstGroup.getBoundingClientRect().width,firstGroup.scrollWidth,firstGroup.offsetWidth);
@@ -1412,7 +1414,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    const nextDistance=Math.max(firstWidth,secondWidth);
    if(Math.abs(nextDistance-distance)>1){
     distance=nextDistance;
-    offset=direction==="right"?-distance:Math.min(0,offset);
+    offset=direction==="left"?-distance:Math.min(0,offset);
     lastTime=0;
    }
    track.style.setProperty("--ticker-distance",Math.ceil(distance)+"px");
@@ -1432,9 +1434,9 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
     if(lastTime){
      const delta=Math.min(64,Math.max(0,time-lastTime));
      const pixelsPerMs=distance/durationMs;
-     offset+=(direction==="left"?-1:1)*delta*pixelsPerMs;
-     if(direction==="left"&&offset<=-distance)offset+=distance;
-     if(direction==="right"&&offset>=0)offset-=distance;
+     offset+=(direction==="left"?1:-1)*delta*pixelsPerMs;
+     if(direction==="left"&&offset>=0)offset-=distance;
+     if(direction==="right"&&offset<=-distance)offset+=distance;
      track.style.setProperty("transform","translate3d("+offset+"px,0,0)","important");
     }
     lastTime=time;
