@@ -3164,7 +3164,7 @@ body[data-theme="dark"] .seo-faq-list details *{text-shadow:none}
 
 <style id="ticker-only-ltr-fulltext-fix">
 /* Release 2026.12.21-08: force the configured direction and move one complete duplicated group. */
-#tickerTrack{direction:ltr!important;gap:0!important;width:max-content!important;white-space:nowrap!important}
+#tickerTrack{direction:ltr!important;display:flex!important;flex:0 0 max-content!important;flex-shrink:0!important;width:max-content!important;min-width:max-content!important;max-width:none!important;gap:0!important;white-space:nowrap!important}
 #tickerTrack .ticker-group{direction:ltr!important;display:flex!important;align-items:center!important;flex:0 0 max-content!important;width:max-content!important;min-width:max-content!important;white-space:nowrap!important}
 #tickerTrack .ticker-group>span{display:inline-block!important;flex:0 0 auto!important;white-space:nowrap!important;direction:rtl!important;unicode-bidi:plaintext;text-align:right!important}
 #tickerTrack[data-direction="left"]{animation:tickerHumairiLTR var(--ticker-speed,32s) linear infinite!important}
