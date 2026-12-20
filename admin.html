@@ -1957,32 +1957,40 @@ async function deleteAnnouncement(id){
  }
   async function adminUsers(){
    const box=$("adminUsers"),button=$("adminUsersBtn");
-   box.textContent="جارٍ تحميل حسابات المرشحين…";
+   box.textContent="جارٍ تحميل حسابات الكوادر في الجدول…";
    if(button)button.disabled=true;
    try{
-     // Shared admin REST helper refreshes expired sessions and applies request timeouts.
-     const {data}=await adminRest("profiles?select=id,full_name,phone,role,account_status,created_at,professional_category,specialty,professional_rank,professional_certification,qualification,experience_years,country,city,nationality&role=eq.candidate&order=created_at.desc");
+     const {data,error}=await adminRest("profiles?select=id,full_name,phone,role,account_status,created_at,professional_category,specialty,professional_rank,professional_certification,qualification,experience_years,country,city,nationality&role=eq.candidate&order=created_at.desc");
+     if(error)throw error;
      const rows=Array.isArray(data)?data:[];
-      const cards=rows.map(p=>{
-       const tags=[
-        p.specialty||"التخصص غير محدد",
-        p.professional_rank,
-        p.professional_certification,
-        p.experience_years!==null&&p.experience_years!==undefined?"خبرة: "+p.experience_years+" سنة":null
-       ].filter(Boolean).map(value=>"<span class=\"job-chip\">"+esc(value)+"</span>").join("");
-       return "<article class=\"candidate-professional-card\"><span class=\"job-chip\">بطاقة كادر</span><h3>"+esc(p.full_name||"كادر مهني")+"</h3><div class=\"muted\">"+esc(p.professional_category||"تصنيف غير محدد")+"</div><div class=\"job-meta\" style=\"margin:12px 0\">"+tags+"</div><p class=\"muted\">المؤهل: "+esc(p.qualification||"غير محدد")+"</p><p class=\"muted\">الموقع: "+esc([p.city,p.country].filter(Boolean).join("، ")||"غير محدد")+"</p><p class=\"muted\">الجنسية: "+esc(p.nationality||"غير مدخلة")+"</p><details><summary>عرض التفاصيل الإدارية</summary><div class=\"job-detail-block\">الاسم: "+esc(p.full_name||"—")+"<br>رقم الهاتف: "+esc(p.phone||"غير مسجل")+"<br>تاريخ التسجيل: "+date(p.created_at)+"<br>حالة الحساب: "+esc(p.account_status||"—")+"</div></details><div class=\"row\" style=\"margin-top:12px\"><button data-user=\""+p.id+"\" data-state=\""+(p.account_status==="active"?"pending":"active")+"\">"+(p.account_status==="active"?"تعليق الحساب":"تفعيل الحساب")+"</button></div></article>";
-      }).join("");
-      box.innerHTML=rows.length?"<div class=\"candidate-card-grid\">"+cards+"</div>":"لا توجد حسابات مرشحين مسجلة حتى الآن."
+     if(!rows.length){box.textContent="لا توجد حسابات كادر مسجلة حتى الآن.";return;}
+     const statusLabel=s=>s==="active"?"مفعّل":s==="pending"?"بانتظار التفعيل":s||"غير محدد";
+     box.innerHTML='<div class="row" style="gap:10px;align-items:center;margin:10px 0"><input id="adminCandidateSearch" type="search" placeholder="ابحث بالاسم أو التخصص أو المدينة" aria-label="البحث في حسابات الكوادر" style="flex:1;min-width:190px"><select id="adminCandidateStatusFilter" aria-label="تصفية حسب حالة الحساب" style="max-width:190px"><option value="">كل الحالات</option><option value="pending">بانتظار التفعيل</option><option value="active">مفعّل</option></select><span class="status" id="adminCandidateCount">'+rows.length+' كادر</span></div><div style="overflow-x:auto"><table class="admin-candidates-table" style="width:100%;min-width:900px;border-collapse:collapse"><thead><tr><th>م</th><th>اسم الكادر</th><th>التصنيف والتخصص</th><th>المؤهل والخبرة</th><th>الموقع</th><th>تاريخ التسجيل</th><th>الحالة</th><th>التفاصيل والإجراء</th></tr></thead><tbody>'+rows.map((p,i)=>{
+       const specialty=[p.specialty,p.professional_rank,p.professional_certification].filter(Boolean).join(" · ")||"غير محدد";
+       const education=[p.qualification,p.experience_years!==null&&p.experience_years!==undefined?"الخبرة "+p.experience_years+" سنة":""].filter(Boolean).join(" · ")||"غير محدد";
+       const location=[p.city,p.country].filter(Boolean).join("، ")||"غير محدد";
+       const next=p.account_status==="active"?"pending":"active";
+       return '<tr data-candidate-row="'+p.id+'" data-search="'+esc([p.full_name,p.professional_category,p.specialty,p.qualification,p.city,p.country].filter(Boolean).join(" ").toLocaleLowerCase("ar"))+'" data-status="'+esc(p.account_status||"")+'"><td>'+(i+1)+'</td><td><strong>'+esc(p.full_name||"كادر مهني")+'</strong><div class="muted" style="font-size:12px">'+esc(p.nationality||"")+'</div></td><td>'+esc(p.professional_category||"غير محدد")+'<div class="muted">'+esc(specialty)+'</div></td><td>'+esc(education)+'</td><td>'+esc(location)+'</td><td>'+esc(date(p.created_at))+'</td><td><span class="status">'+esc(statusLabel(p.account_status))+'</span></td><td><details><summary>عرض التفاصيل</summary><div class="job-detail-block">الاسم: '+esc(p.full_name||"—")+'<br>الهاتف (للإدارة فقط): '+esc(p.phone||"غير مسجل")+'<br>التصنيف: '+esc(p.professional_category||"—")+'<br>التخصص: '+esc(p.specialty||"—")+'<br>المؤهل: '+esc(p.qualification||"—")+'<br>تاريخ التسجيل: '+esc(date(p.created_at))+'</div></details><button type="button" data-user="'+p.id+'" data-state="'+next+'" style="margin-top:8px">'+(next==="active"?"تفعيل الحساب":"تعليق الحساب")+'</button></td></tr>';
+     }).join("")+'</tbody></table></div><p class="muted">هذا الجدول خاص بالإدارة المركزية. بيانات التواصل لا تظهر إلا بعد فتح تفاصيل السجل للمدير المخوّل. التفعيل يغيّر صلاحية الحساب فقط ولا يحذف بياناته.</p>';
+     const applyFilter=()=>{
+       const q=($("adminCandidateSearch")?.value||"").trim().toLocaleLowerCase("ar"),st=$("adminCandidateStatusFilter")?.value||"";
+       let visible=0;box.querySelectorAll("[data-candidate-row]").forEach(tr=>{const show=(!q||tr.dataset.search.includes(q))&&(!st||tr.dataset.status===st);tr.hidden=!show;if(show)visible++;});
+       const count=$("adminCandidateCount");if(count)count.textContent=visible+" من "+rows.length+" كادر";
+     };
+     $("adminCandidateSearch").addEventListener("input",applyFilter);
+     $("adminCandidateStatusFilter").addEventListener("change",applyFilter);
      box.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{
+       if(!confirm(b.dataset.state==="active"?"تأكيد تفعيل حساب هذا الكادر؟":"تأكيد تعليق حساب هذا الكادر؟"))return;
        b.disabled=true;
        try{
-         await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:b.dataset.user,new_role:"candidate",new_status:b.dataset.state}});
-         msg("تم تحديث حالة حساب المرشح.","success");
+         const {error:e}=await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:b.dataset.user,new_role:"candidate",new_status:b.dataset.state}});
+         if(e)throw e;
+         msg(b.dataset.state==="active"?"تم تفعيل حساب الكادر.":"تم تعليق حساب الكادر.","success");
          await adminUsers();
        }catch(error){msg("تعذر تحديث الحساب: "+error.message,"error");b.disabled=false;}
      });
    }catch(error){
-     box.textContent="تعذر تحميل حسابات المرشحين: "+(error?.message||"خطأ غير معروف");
+     box.textContent="تعذر تحميل حسابات الكوادر: "+(error?.message||"خطأ غير معروف");
      console.error("adminUsers:",error);
    }finally{if(button)button.disabled=false;}
   }
