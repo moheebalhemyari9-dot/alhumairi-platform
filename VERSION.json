@@ -1,10 +1,17 @@
 {
   "platform": "منصة الحميري الدولية للتوظيف",
-  "version": "baseline-2026.12.18",
-  "status": "baseline",
+  "version": "2026.12.20-01",
+  "status": "preview",
   "baseline_commit": "3941dc568644fb764e1e65f50600c7287e83da3c",
   "baseline_deployment": "dpl_2khrGQk1R6AsEZKB7gqjdKMp4pMN",
   "deployment_status": "READY",
   "created_at": "2026-12-18",
-  "note": "Baseline marker only. This is not a semantic release and does not itself enable rollback."
+  "note": "Baseline marker only. This is not a semantic release and does not itself enable rollback.",
+  "changes": [
+    "تحويل حسابات الكوادر في لوحة الإدارة من بطاقات إلى جدول",
+    "إضافة البحث والتصفية حسب حالة الحساب",
+    "إظهار بيانات الاتصال داخل تفاصيل السجل للمدير فقط"
+  ],
+  "source_commit": "3a7bbb22070505bc03c2a71bb0bfc2aca1be808a",
+  "updated_at": "2026-12-20"
 }
