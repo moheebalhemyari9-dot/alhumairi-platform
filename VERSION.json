@@ -4,7 +4,7 @@
   "status": "preview",
   "baseline_commit": "3941dc568644fb764e1e65f50600c7287e83da3c",
   "baseline_deployment": "dpl_2khrGQk1R6AsEZKB7gqjdKMp4pMN",
-  "deployment_status": "pending",
+  "deployment_status": "READY",
   "created_at": "2026-12-18",
   "note": "تصحيح اتجاه حركة شريط الإعلانات ليطابق خيار «من اليسار إلى اليمين»، وضمان مرور عرض مجموعة الإعلان كاملاً دون انكماش أو التفاف.",
   "changes": [
@@ -44,5 +44,7 @@
   "production_baseline_commit": "d5f3886603586d9a2442b8f0623aaa894ec7a3d9",
   "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn",
   "production_deployment": "dpl_5AKgqe5dL7Bxpu3Dm4zcq6kEz9i9",
-  "production_url": "https://alhumairi-platform.vercel.app/"
+  "production_url": "https://alhumairi-platform.vercel.app/",
+  "preview_deployment": "dpl_GGWjd3ZXw6H3gQbA4SWus7hEaAuN",
+  "preview_url": "https://alhumairi-platform-fmybdp49c-moheebalhemyari9-6555.vercel.app/"
 }
