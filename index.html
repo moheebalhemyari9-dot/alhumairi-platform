@@ -1391,17 +1391,25 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  }
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
  function setTickerLanguageMotion(track,seconds){
-  if(!track||track.dataset.direction==="static")return;
+  if(!track)return;
   const direction=track.dataset.direction||"left";
+  if(direction==="static"){track.style.animation="none";track.style.transform="none";return;}
+  const firstGroup=track.querySelector(".ticker-group");
+  if(!firstGroup)return;
+  /* Measure the complete first copy: the animation distance must equal
+     the actual text width, not 50% of a track that may shrink on mobile. */
+  const distance=Math.max(1,Math.ceil(firstGroup.getBoundingClientRect().width));
+  track.style.setProperty("--ticker-distance",distance+"px");
+  track.style.width="max-content";
+  track.style.color="var(--ticker-text,#f5e5bd)";
+  track.style.opacity="1";track.style.visibility="visible";
   track.style.animation="none";
   void track.offsetWidth;
-  track.style.transform="translate3d(0,0,0)";
-  track.style.color="var(--ticker-text,#f5e5bd)";track.style.opacity="1";track.style.visibility="visible";
-  /* left = enter from the left and travel to the right; right = reverse */
-  track.style.animationDuration=seconds+"s";
+  track.style.animationName=direction==="left"?"tickerCompleteLTR":"tickerCompleteRTL";
+  track.style.animationDuration=Math.max(8,Math.min(120,Number(seconds)||32))+"s";
   track.style.animationTimingFunction="linear";
   track.style.animationIterationCount="infinite";
-  track.style.animationName=direction==="left"?"tickerRight":"tickerLeft";
+  track.style.animationFillMode="both";
  }
  function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
@@ -3161,5 +3169,16 @@ body[data-theme="dark"] .seo-faq-list details *{text-shadow:none}
 
 </style>
 
+
+<style id="ticker-complete-text-motion-20261221">
+/* Keep each complete announcement unbroken and move by its measured width. */
+.ticker-track{display:flex!important;flex-wrap:nowrap!important;width:max-content!important;gap:0!important;white-space:nowrap!important;will-change:transform}
+.ticker-group{display:flex!important;flex:0 0 max-content!important;width:max-content!important;max-width:none!important;flex-wrap:nowrap!important;white-space:nowrap!important;gap:60px!important}
+.ticker-group>span{display:inline-block!important;flex:0 0 auto!important;flex-shrink:0!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;overflow:visible!important}
+@keyframes tickerCompleteLTR{from{transform:translate3d(calc(-1 * var(--ticker-distance)),0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes tickerCompleteRTL{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(-1 * var(--ticker-distance)),0,0)}}
+.ticker-track[data-direction="static"] .ticker-group{width:100%!important;max-width:100%!important;white-space:normal!important;flex-wrap:wrap!important}
+.ticker-track[data-direction="static"] .ticker-group>span{white-space:normal!important;max-width:100%!important}
+</style>
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
