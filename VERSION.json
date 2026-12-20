@@ -1,24 +1,24 @@
 {
   "platform": "منصة الحميري الدولية للتوظيف",
-  "version": "2026.12.21-08",
-  "status": "production",
+  "version": "2026.12.21-09",
+  "status": "preview",
   "baseline_commit": "4195bd828703f80ea4aa9b5f5e39f3b1c5fe6b3e",
   "baseline_deployment": "dpl_2khrGQk1R6AsEZKB7gqjdKMp4pMN",
-  "deployment_status": "READY",
+  "deployment_status": "pending",
   "created_at": "2026-12-18",
-  "note": "تم نشر الإصدار 2026.12.21-08 على الإنتاج بعد استعادة خط الأساس المختبر لأزرار الدخول وإنشاء الحساب، مع تعديل الشريط وحده.",
+  "note": "معاينة لإصلاح تشغيل الشريط المتحرك عبر قياس عرض مجموعة الإعلان وتحريكها باستخدام Web Animations API، مع تشغيل النص الاحتياطي عند فشل تحميل الإعلانات. لم يُنشر إلى الإنتاج.",
   "changes": [
-    "استعادة index.html كاملاً من خط الأساس 4195bd8 المسجل لإصدار اختبارات أزرار الدخول وإنشاء الحساب.",
-    "تعديل الشريط المتحرك فقط: اتجاه اليسار إلى اليمين عند اختيار left، والعكس عند right.",
-    "تثبيت عرض مجموعتي الإعلان وعناصر النص ومنع التفاف/انكماش العبارة حتى تمر كاملة قبل التكرار.",
-    "تثبيت حركة المجموعة المكررة على مسافة مجموعة واحدة كاملة: من -50% إلى 0 للاتجاه من اليسار إلى اليمين، والعكس للاتجاه المقابل."
+    "حصر حركة الشريط في Web Animations API بمسافة محسوبة من عرض مجموعة الإعلان الفعلية، وإلغاء تعارضات keyframes القديمة.",
+    "ضمان ظهور مجموعتي الإعلان ومنع انكماش النص أو التفافه على الهاتف والحاسوب.",
+    "تشغيل نص ترحيبي متحرك احتياطي إذا تعذر تحميل الإعلانات من قاعدة البيانات.",
+    "الحفاظ على إعدادات الشريط ونصوص الإعلانات واتجاه اليسار إلى اليمين، دون تعديل قاعدة البيانات أو بقية وظائف المنصة."
   ],
-  "source_commit": "e12f14180bf5e8f40f0da45aff020afa601fed3f",
+  "source_commit": "6b8069511477dd6b42392d0cb3b85dc9d9e1edfd",
   "updated_at": "2026-12-21",
   "production_baseline_commit": "d5f3886603586d9a2442b8f0623aaa894ec7a3d9",
   "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn",
   "production_deployment": "dpl_ErptDccUe3D3DcGQ1KVYyQPUvD82",
   "production_url": "https://alhumairi-platform.vercel.app/",
-  "preview_deployment": "dpl_9aTfsXEKM9yMBXEDhz8UbSxVjv9M",
-  "preview_url": "https://alhumairi-platform-3j7araqgi-moheebalhemyari9-6555.vercel.app/"
+  "preview_deployment": null,
+  "preview_url": null
 }
