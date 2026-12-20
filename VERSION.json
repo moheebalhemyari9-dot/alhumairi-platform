@@ -4,7 +4,7 @@
   "status": "production",
   "baseline_commit": "3941dc568644fb764e1e65f50600c7287e83da3c",
   "baseline_deployment": "dpl_2khrGQk1R6AsEZKB7gqjdKMp4pMN",
-  "deployment_status": "DEPLOYING",
+  "deployment_status": "READY",
   "created_at": "2026-12-18",
   "note": "استعادة ملف الصفحة الرئيسية كاملاً من خط أساس الإنتاج السليم، مع حصر التعديل الجديد في الشريط المتحرك: إعادة تهيئة مجموعتي النص، تشغيل requestAnimationFrame، وإصلاح مسار النص الاحتياطي عند تعذر تحميل الإعلانات.",
   "changes": [
@@ -40,5 +40,7 @@
   "source_commit": "47826559b0bc8fd0ced79e020595429e98c699e4",
   "updated_at": "2026-12-21",
   "production_baseline_commit": "d5f3886603586d9a2442b8f0623aaa894ec7a3d9",
-  "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn"
+  "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn",
+  "production_deployment": "dpl_5AKgqe5dL7Bxpu3Dm4zcq6kEz9i9",
+  "production_url": "https://alhumairi-platform.vercel.app/"
 }
