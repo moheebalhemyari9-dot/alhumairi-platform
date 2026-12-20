@@ -3086,6 +3086,78 @@ body[data-theme="dark"] button:not(.secondary):not(.danger){color:#172744!import
  body:not([data-theme="dark"]) .card,body:not([data-theme="dark"]) .job,
  body[data-theme="dark"] .card,body[data-theme="dark"] .job{overflow-wrap:anywhere}
 }
+
+
+/* Contrast system v2026.12.20-05 — accessible royal palette */
+:root{
+ --contrast-ink:#172b46;--contrast-muted:#455873;--contrast-gold:#795719;
+ --contrast-surface:#ffffff;--contrast-soft:#f2f5fa;--contrast-border:#d6dfeb;
+}
+body{color:var(--contrast-ink)}
+.home-section-heading h2,.process-copy h2,.seo-guide h2{color:#102b50}
+.home-section-heading p,.process-copy>p,.seo-guide p,.service-card p{color:var(--contrast-muted)}
+.section-eyebrow,.home-services .home-section-heading .section-eyebrow{color:#765516}
+.process-copy,.seo-guide{background:var(--contrast-surface);color:var(--contrast-ink);border-color:var(--contrast-border)}
+.process-points strong{color:#17375d}
+.process-points small{color:#4d5e75}
+.process-points>div>b{color:#765516}
+.services-grid .service-card p{color:#f3f6fb}
+.seo-guide-grid article,.seo-faq-list details{background:#fff;color:#263b57;border-color:#dce4ef}
+.seo-guide-grid h3,.seo-faq-list summary{color:#173b68}
+.seo-guide-grid article p,.seo-faq-list details p{color:#455873}
+.home-services .service-card h3{color:#f6dfa0}
+.home-services .service-card p{color:#f4f7fc}
+.home-services .service-card .service-link{color:#142b4d}
+body[data-theme="dark"]{
+ --contrast-ink:#edf3fb;--contrast-muted:#c4d0df;--contrast-gold:#f2d58b;
+ --contrast-surface:#142238;--contrast-soft:#1b2d45;--contrast-border:#3a506c;
+}
+body[data-theme="dark"] .process-copy,
+body[data-theme="dark"] .seo-guide,
+body[data-theme="dark"] .seo-guide-grid article,
+body[data-theme="dark"] .seo-faq-list details{
+ background:linear-gradient(150deg,#172a43,#101d30)!important;
+ color:#edf3fb!important;border-color:#3a506c!important;
+}
+body[data-theme="dark"] .process-copy h2,
+body[data-theme="dark"] .seo-guide h2,
+body[data-theme="dark"] .seo-guide-grid h3,
+body[data-theme="dark"] .seo-faq-list summary,
+body[data-theme="dark"] .process-points strong{
+ color:#f3d991!important;
+}
+body[data-theme="dark"] .process-copy>p,
+body[data-theme="dark"] .seo-guide p,
+body[data-theme="dark"] .seo-guide-grid article p,
+body[data-theme="dark"] .seo-faq-list details p,
+body[data-theme="dark"] .process-points small,
+body[data-theme="dark"] .home-section-heading p{
+ color:#d0dbea!important;
+}
+body[data-theme="dark"] .process-points>div>b{
+ background:#263b56!important;color:#f4d98f!important;
+}
+body[data-theme="dark"] .home-section-heading .section-eyebrow,
+body[data-theme="dark"] .home-services .home-section-heading .section-eyebrow{
+ background:#2a3546!important;color:#f3d991!important;border-color:#806b43!important;
+}
+body[data-theme="dark"] .home-services .service-card{
+ background:linear-gradient(155deg,#142a49 0%,#0d1b31 58%,#17385e 100%)!important;
+ color:#f3f6fb!important;
+}
+body[data-theme="dark"] .home-services .service-card h3{color:#f6dfa0!important}
+body[data-theme="dark"] .home-services .service-card p{color:#f1f5fb!important}
+body[data-theme="dark"] .home-services .service-card .service-link{
+ background:linear-gradient(135deg,#f5dfa2,#d3a64e)!important;color:#142b4d!important;
+}
+body[data-theme="dark"] .seo-guide-grid article *,
+body[data-theme="dark"] .seo-faq-list details *{text-shadow:none}
+@media(max-width:650px){
+ .process-copy,.seo-guide{padding:18px!important}
+ .process-copy>p,.seo-guide p,.seo-guide-grid article p,.seo-faq-list details p{font-size:14px;line-height:1.9}
+ .home-section-heading p{font-size:14px;line-height:1.9}
+}
+
 </style>
 
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
