@@ -716,12 +716,13 @@ body[data-theme="dark"] .royal-job-card .job-views{color:#c1ccda}
 
 
 <style id="ticker-direction-final-fix">
-/* Follow the admin direction setting, not the language of the message. */
-#tickerTrack.ticker-track[data-direction="left"]{animation-name:tickerRight!important}
-#tickerTrack.ticker-track[data-direction="right"]{animation-name:tickerLeft!important}
+/* Animate exactly one complete announcement group; never stop halfway through a long message. */
+#tickerTrack.ticker-track[data-direction="left"]{animation-name:tickerCompleteLTR!important}
+#tickerTrack.ticker-track[data-direction="right"]{animation-name:tickerCompleteRTL!important}
 #tickerTrack.ticker-track[data-direction="static"]{animation:none!important}
-@keyframes tickerRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
-@keyframes tickerLeft{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+#tickerTrack .ticker-group{flex:0 0 max-content!important;width:max-content!important;min-width:max-content!important}
+#tickerTrack .ticker-group>span{flex:0 0 auto!important;width:max-content!important;max-width:none!important;white-space:nowrap!important}
+.ticker-number{display:inline-block;margin-inline:8px;color:var(--ticker-label-bg,#d8b15c);font-weight:900}
 </style>
 <style id="royal-trust-values">
 .trust-values{position:relative;isolation:isolate;overflow:hidden;margin:24px 0 28px;padding:27px 22px 30px;border:1px solid #dfc78f;border-radius:22px;background:radial-gradient(circle at 50% 0,#fff9e9 0,transparent 55%),linear-gradient(145deg,#fff,#f3f6fb);box-shadow:0 12px 30px #102b5510}
@@ -1092,7 +1093,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  </div>
 
  <label>نص الإعلان</label><textarea id="announcementText" maxlength="300" placeholder="مثال: نعلن عن استقبال طلبات الكوادر الطبية..."></textarea>
- <div class="row"><div><label>ترتيب العرض</label><input id="announcementOrder" type="number" value="0"></div><div style="display:flex;align-items:end;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="announcementActive" type="checkbox" checked style="width:auto"> نشط ويظهر للزوار</label></div></div>
+ <div class="row"><div class="muted" style="display:flex;align-items:center">سيُعطى الإعلان رقماً تسلسلياً تلقائياً عند الحفظ.</div><div style="display:flex;align-items:end;gap:8px"><label style="display:flex;align-items:center;gap:8px"><input id="announcementActive" type="checkbox" checked style="width:auto"> نشط ويظهر للزوار</label></div></div>
  <div class="row"><button id="saveAnnouncementBtn">حفظ الإعلان</button><button class="secondary hidden" id="cancelAnnouncementEdit">إلغاء التعديل</button></div><div id="announcementAdminList" class="muted">جارٍ تحميل الإعلانات…</div></div>
  <div class="grid">
   <div class="card"><h3>إضافة وظيفة</h3>
@@ -1458,7 +1459,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   else if(settingsResult.error)console.warn("ticker settings:",settingsResult.error.message);
   if(announcementResult.error){track.innerHTML="<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>";if(isAdmin)$("announcementAdminList").textContent="تعذر تحميل الإعلانات: "+announcementResult.error.message;return;}
   const rows=announcementResult.data||[],active=rows.filter(x=>x.is_active);
-  const messages=active.length?active.map(x=>"<span>"+esc(x.message)+"</span>").join(""):'<span>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
+  const messages=active.length?active.map((x,i)=>"<span><b class=\"ticker-number\">"+(i+1)+".</b>"+esc(x.message)+"</span>").join(""):'<span><b class="ticker-number">1.</b>مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.</span>';
   track.innerHTML='<div class="ticker-group">'+messages+'</div><div class="ticker-group" aria-hidden="true">'+messages+'</div>';
   const firstMessage=active[0]?.message||"مرحباً بكم في منصة الحميري الدولية للتوظيف الطبي والإداري.";
   track.dataset.language=/[\u0600-\u06FF]/.test(firstMessage)?"ar":"en";
@@ -1481,14 +1482,14 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  function renderAnnouncementAdminList(rows){
   const box=$("announcementAdminList");
   if(!rows.length){box.textContent="لا توجد إعلانات محفوظة حتى الآن.";return;}
-  box.innerHTML=rows.map(x=>'<article class="job" style="margin-top:9px"><div class="row"><div><b>'+esc(x.message)+'</b><div class="muted">الترتيب: '+x.sort_order+' — '+(x.is_active?"ظاهر للزوار":"متوقف")+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" data-edit-announcement="'+x.id+'">تعديل</button><button class="secondary" data-toggle-announcement="'+x.id+'">'+(x.is_active?"إيقاف":"تفعيل")+'</button><button class="danger" data-delete-announcement="'+x.id+'">حذف</button></div></div></article>').join("");
+  box.innerHTML=rows.map((x,i)=>'<article class="job" style="margin-top:9px"><div class="row"><div><b>'+(i+1)+'. '+esc(x.message)+'</b><div class="muted">'+(x.is_active?"ظاهر للزوار":"متوقف")+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" data-edit-announcement="'+x.id+'">تعديل</button><button class="secondary" data-toggle-announcement="'+x.id+'">'+(x.is_active?"إيقاف":"تفعيل")+'</button><button class="danger" data-delete-announcement="'+x.id+'">حذف</button></div></div></article>').join("");
   box.querySelectorAll("[data-edit-announcement]").forEach(b=>b.onclick=()=>editAnnouncement(b.dataset.editAnnouncement,rows));
   box.querySelectorAll("[data-toggle-announcement]").forEach(b=>b.onclick=()=>toggleAnnouncement(b.dataset.toggleAnnouncement,rows));
   box.querySelectorAll("[data-delete-announcement]").forEach(b=>b.onclick=()=>deleteAnnouncement(b.dataset.deleteAnnouncement));
  }
- function editAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;editingAnnouncementId=id;$("announcementText").value=x.message;$("announcementOrder").value=x.sort_order;$("announcementActive").checked=x.is_active;$("saveAnnouncementBtn").textContent="حفظ التعديلات";$("cancelAnnouncementEdit").classList.remove("hidden");$("announcementText").scrollIntoView({behavior:"smooth",block:"center"});}
- function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementText").value="";$("announcementOrder").value="0";$("announcementActive").checked=true;$("saveAnnouncementBtn").textContent="حفظ الإعلان";$("cancelAnnouncementEdit").classList.add("hidden");}
- async function saveAnnouncement(){const message=$("announcementText").value.trim();if(message.length<2){msg("اكتب نص الإعلان أولاً.","error");return;}const payload={message,sort_order:Number($("announcementOrder").value)||0,is_active:$("announcementActive").checked,created_by:currentUser.id,updated_at:new Date().toISOString()};const query=editingAnnouncementId?db.from("site_announcements").update(payload).eq("id",editingAnnouncementId):db.from("site_announcements").insert(payload);const {error}=await query;if(error){msg("تعذر حفظ الإعلان: "+error.message,"error");return;}resetAnnouncementForm();msg("تم حفظ الإعلان وتحديث الشريط.","success");await loadAnnouncements();}
+ function editAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;editingAnnouncementId=id;$("announcementText").value=x.message;$("announcementActive").checked=x.is_active;$("saveAnnouncementBtn").textContent="حفظ التعديلات";$("cancelAnnouncementEdit").classList.remove("hidden");$("announcementText").scrollIntoView({behavior:"smooth",block:"center"});}
+ function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementText").value="";$("announcementActive").checked=true;$("saveAnnouncementBtn").textContent="حفظ الإعلان";$("cancelAnnouncementEdit").classList.add("hidden");}
+ async function saveAnnouncement(){const message=$("announcementText").value.trim();if(message.length<2){msg("اكتب نص الإعلان أولاً.","error");return;}let sortOrder=0;if(editingAnnouncementId){sortOrder=Number($("announcementOrder").value)||0;}else{const {data:lastRows,error:lastError}=await db.from("site_announcements").select("sort_order").order("sort_order",{ascending:false}).limit(1);if(lastError){msg("تعذر تحديد رقم الإعلان التالي: "+lastError.message,"error");return;}sortOrder=(Number(lastRows?.[0]?.sort_order)||0)+1;}const payload={message,sort_order:sortOrder,is_active:$("announcementActive").checked,created_by:currentUser.id,updated_at:new Date().toISOString()};const query=editingAnnouncementId?db.from("site_announcements").update(payload).eq("id",editingAnnouncementId):db.from("site_announcements").insert(payload);const {error}=await query;if(error){msg("تعذر حفظ الإعلان: "+error.message,"error");return;}resetAnnouncementForm();msg("تم حفظ الإعلان برقم تلقائي وتحديث الشريط.","success");await loadAnnouncements();}
  async function toggleAnnouncement(id,rows){const x=rows.find(r=>r.id===id);if(!x)return;const {error}=await db.from("site_announcements").update({is_active:!x.is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error){msg("تعذر تغيير حالة الإعلان: "+error.message,"error");return;}await loadAnnouncements();}
  async function deleteAnnouncement(id){if(!confirm("هل تريد حذف هذا الإعلان نهائياً؟"))return;const {error}=await db.from("site_announcements").delete().eq("id",id);if(error){msg("تعذر حذف الإعلان: "+error.message,"error");return;}await loadAnnouncements();msg("تم حذف الإعلان.","success");}
 
