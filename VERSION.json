@@ -1,12 +1,12 @@
 {
   "platform": "منصة الحميري الدولية للتوظيف",
   "version": "2026.12.21-08",
-  "status": "preview",
+  "status": "production",
   "baseline_commit": "4195bd828703f80ea4aa9b5f5e39f3b1c5fe6b3e",
   "baseline_deployment": "dpl_2khrGQk1R6AsEZKB7gqjdKMp4pMN",
   "deployment_status": "READY",
   "created_at": "2026-12-18",
-  "note": "استعادة خط الأساس الذي سُجلت عليه اختبارات أزرار التسجيل، مع حركة CSS للشريط فقط: اليسار إلى اليمين عبر إزاحة مجموعة كاملة من -50% إلى 0، والنص لا يلتف أو ينكمش.",
+  "note": "تم نشر الإصدار 2026.12.21-08 على الإنتاج بعد استعادة خط الأساس المختبر لأزرار الدخول وإنشاء الحساب، مع تعديل الشريط وحده.",
   "changes": [
     "استعادة index.html كاملاً من خط الأساس 4195bd8 المسجل لإصدار اختبارات أزرار الدخول وإنشاء الحساب.",
     "تعديل الشريط المتحرك فقط: اتجاه اليسار إلى اليمين عند اختيار left، والعكس عند right.",
@@ -17,8 +17,8 @@
   "updated_at": "2026-12-21",
   "production_baseline_commit": "d5f3886603586d9a2442b8f0623aaa894ec7a3d9",
   "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn",
-  "production_deployment": "dpl_5AKgqe5dL7Bxpu3Dm4zcq6kEz9i9",
+  "production_deployment": "dpl_ErptDccUe3D3DcGQ1KVYyQPUvD82",
   "production_url": "https://alhumairi-platform.vercel.app/",
-  "preview_deployment": "dpl_GGWjd3ZXw6H3gQbA4SWus7hEaAuN",
-  "preview_url": "https://alhumairi-platform-fmybdp49c-moheebalhemyari9-6555.vercel.app/"
+  "preview_deployment": "dpl_9aTfsXEKM9yMBXEDhz8UbSxVjv9M",
+  "preview_url": "https://alhumairi-platform-3j7araqgi-moheebalhemyari9-6555.vercel.app/"
 }
