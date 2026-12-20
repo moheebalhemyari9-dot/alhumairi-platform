@@ -1394,32 +1394,51 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  function setTickerLanguageMotion(track,seconds){
   if(!track)return;
   const direction=track.dataset.direction||"left";
-  if(direction==="static"){track.style.animation="none";track.style.transform="none";return;}
-  const firstGroup=track.querySelector(".ticker-group");
-  if(!firstGroup)return;
+  if(track._tickerAnimation){track._tickerAnimation.cancel();track._tickerAnimation=null;}
+  if(track._tickerResizeObserver){track._tickerResizeObserver.disconnect();track._tickerResizeObserver=null;}
+  if(direction==="static"){
+   track.style.setProperty("animation","none","important");
+   track.style.removeProperty("transform");
+   return;
+  }
+  const groups=Array.from(track.children).filter(node=>node.classList?.contains("ticker-group"));
+  const firstGroup=groups[0],secondGroup=groups[1];
+  if(!firstGroup||!secondGroup)return;
   const startMotion=()=>{
-   const measured=Math.max(firstGroup.getBoundingClientRect().width,firstGroup.scrollWidth,firstGroup.offsetWidth);
-   if(!Number.isFinite(measured)||measured<2)return;
-   const distance=Math.ceil(measured);
+   if(!track.isConnected)return;
+   const firstWidth=Math.max(firstGroup.getBoundingClientRect().width,firstGroup.scrollWidth,firstGroup.offsetWidth);
+   const secondWidth=Math.max(secondGroup.getBoundingClientRect().width,secondGroup.scrollWidth,secondGroup.offsetWidth);
+   if(!Number.isFinite(firstWidth)||firstWidth<2||!Number.isFinite(secondWidth)||secondWidth<2)return;
+   // Both repeated groups must have the same measured width for a seamless loop.
+   const distance=Math.ceil(Math.max(firstWidth,secondWidth));
    track.style.setProperty("--ticker-distance",distance+"px");
-   track.style.width="max-content";
-   track.style.minWidth="max-content";
-   track.style.flex="0 0 max-content";
-   track.style.color="var(--ticker-text,#f5e5bd)";
-   track.style.opacity="1";track.style.visibility="visible";
-   track.style.animation="none";
-   track.style.transform="translate3d(0,0,0)";
-   void track.offsetWidth;
-   track.style.animationName=direction==="left"?"tickerCompleteLTR":"tickerCompleteRTL";
-   track.style.animationDuration=Math.max(8,Math.min(120,Number(seconds)||32))+"s";
-   track.style.animationTimingFunction="linear";
-   track.style.animationIterationCount="infinite";
-   track.style.animationFillMode="both";
+   track.style.setProperty("width","max-content","important");
+   track.style.setProperty("min-width","max-content","important");
+   track.style.setProperty("flex","0 0 max-content","important");
+   track.style.setProperty("color","var(--ticker-text,#f5e5bd)","important");
+   track.style.setProperty("opacity","1","important");
+   track.style.setProperty("visibility","visible","important");
+   track.style.setProperty("animation","none","important");
+   track.style.removeProperty("transform");
+   if(track._tickerAnimation){track._tickerAnimation.cancel();track._tickerAnimation=null;}
+   const duration=Math.max(8,Math.min(120,Number(seconds)||32))*1000;
+   const keyframes=direction==="left"
+    ?[{transform:"translate3d(-"+distance+"px,0,0)"},{transform:"translate3d(0,0,0)"}]
+    :[{transform:"translate3d(0,0,0)"},{transform:"translate3d(-"+distance+"px,0,0)"}];
+   if(typeof track.animate==="function"){
+    track._tickerAnimation=track.animate(keyframes,{duration,easing:"linear",iterations:Infinity});
+   }else{
+    // Older-browser fallback: force the complete-width CSS animation inline.
+    track.style.setProperty("animation-name",direction==="left"?"tickerCompleteLTR":"tickerCompleteRTL","important");
+    track.style.setProperty("animation-duration",duration+"ms","important");
+    track.style.setProperty("animation-timing-function","linear","important");
+    track.style.setProperty("animation-iteration-count","infinite","important");
+   }
   };
-  if(track._tickerResizeObserver)track._tickerResizeObserver.disconnect();
   if(typeof ResizeObserver!=="undefined"){
    track._tickerResizeObserver=new ResizeObserver(()=>startMotion());
    track._tickerResizeObserver.observe(firstGroup);
+   track._tickerResizeObserver.observe(secondGroup);
   }
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(startMotion);
   else startMotion();
