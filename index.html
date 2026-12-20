@@ -2348,7 +2348,8 @@ async function adminInbox(){
  $("heroLoginBtn").onclick=()=>{chooseAccountType("candidate",false);};
 
  $("candidateRegisterNav").onclick=()=>chooseAccountType("candidate",true);
- document.querySelectorAll(".service-card [data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,true)));\n document.querySelectorAll("#authPanel [data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,signupMode)));
+ document.querySelectorAll(".service-card [data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,true)));
+ document.querySelectorAll("#authPanel [data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,signupMode)));
  document.querySelectorAll("[data-home-action]").forEach(button=>{
   button.addEventListener("click",()=>{
    const action=button.dataset.homeAction;
