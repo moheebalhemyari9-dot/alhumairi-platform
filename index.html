@@ -2344,11 +2344,11 @@ async function adminInbox(){
  }
  function openCandidateSignup(){chooseAccountType("candidate",true);}
  $("heroRegisterBtn").onclick=()=>chooseAccountType("candidate",true);
- $("heroCreateAccountBtn").onclick=()=>{const target=document.querySelector(".home-services");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});};
+ $("heroCreateAccountBtn").onclick=()=>chooseAccountType("candidate",true);
  $("heroLoginBtn").onclick=()=>{chooseAccountType("candidate",false);};
 
  $("candidateRegisterNav").onclick=()=>chooseAccountType("candidate",true);
- document.querySelectorAll("[data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,false)));
+ document.querySelectorAll(".service-card [data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,true)));\n document.querySelectorAll("#authPanel [data-account-type]").forEach(b=>b.addEventListener("click",()=>chooseAccountType(b.dataset.accountType,signupMode)));
  document.querySelectorAll("[data-home-action]").forEach(button=>{
   button.addEventListener("click",()=>{
    const action=button.dataset.homeAction;
