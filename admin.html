@@ -3319,6 +3319,33 @@ initAdminTheme();
  const title=root.querySelector(":scope > .section-title");
  const main=root.parentElement;
  let current=null;
+ const menuGrid=menu.querySelector(".admin-menu-grid");
+ if(menuGrid&&!menuGrid.dataset.grouped){
+  const groups=[
+   {title:"المتابعة اليومية",desc:"ابدأ من هنا لمراجعة ما وصل إلى الإدارة والرد عليه.",ids:["adminApplicationsSection","adminInboxCard","adminPartnerMessagesCard","adminCandidateThreadsCard"]},
+   {title:"الحسابات والجهات",desc:"مراجعة حسابات الكوادر والمنشآت ومكاتب التوظيف وبياناتها.",ids:["adminPartnersCard","adminOrganizationsCard","adminPartnerRequestsCard","adminFacilityRequestsCard","adminContactsCard"]},
+   {title:"الوظائف والكوادر",desc:"إدارة الوظائف المنشورة واحتياجات الجهات وملفات الكوادر.",ids:["adminFacilityStaffingCard","adminPartnerJobsCard","adminJobsCard","adminCreateSection","adminAddCandidateCard","adminCandidateEditorCard"]},
+   {title:"الترشيح والتقييم",desc:"متابعة المطابقة والترشيحات والتقييمات المهنية والعامة.",ids:["adminRatingsCard","adminReviewsCard","adminMatchingCard","adminReferralsCard"]},
+   {title:"السوق والاشتراكات",desc:"مراجعة إعلانات السوق والعمولات والباقات والمدفوعات.",ids:["adminMarketplaceCard","adminSubscriptionCard"]},
+   {title:"المحتوى والتقارير",desc:"إدارة إعلانات المنصة ومتابعة الإحصائيات وسجل العمليات.",ids:["adminTickerCard","adminStatsCard","adminAuditCard"]}
+  ];
+  const cards=new Map([...menuGrid.querySelectorAll(":scope > [data-admin-page]")].map(card=>[card.dataset.adminPage,card]));
+  const frag=document.createDocumentFragment();
+  groups.forEach((group,index)=>{
+   const section=document.createElement("section");section.className="admin-menu-group";section.setAttribute("aria-label",group.title);
+   const heading=document.createElement("div");heading.className="admin-menu-group-heading";
+   const number=document.createElement("span");number.className="admin-menu-group-number";number.textContent=String(index+1);
+   const copy=document.createElement("div");const h=document.createElement("h4");h.textContent=group.title;
+   const p=document.createElement("p");p.textContent=group.desc;copy.append(h,p);heading.append(number,copy);
+   const list=document.createElement("div");list.className="admin-menu-group-cards";
+   group.ids.forEach(id=>{const card=cards.get(id);if(card){list.append(card);cards.delete(id);}});
+   section.append(heading,list);frag.append(section);
+  });
+  if(cards.size){const section=document.createElement("section");section.className="admin-menu-group";const h=document.createElement("h4");h.textContent="أقسام إضافية";const list=document.createElement("div");list.className="admin-menu-group-cards";cards.forEach(card=>list.append(card));section.append(h,list);frag.append(section);}
+  menuGrid.replaceChildren(frag);menuGrid.dataset.grouped="1";
+  const guide=document.createElement("div");guide.className="admin-dashboard-guide";guide.innerHTML="<strong>دليل العمل السريع</strong><ol><li>اختر المجموعة المناسبة لمهمتك.</li><li>اضغط زر القسم الذي تريد فتحه.</li><li>اقرأ التعليمات أعلى الصفحة، ثم حدّث القائمة عند الحاجة.</li><li>راجع البيانات قبل تنفيذ الإجراء، وانتظر رسالة نجاح واضحة.</li></ol><p>إذا لم تكن متأكداً من القرار، لا تعتمد الطلب ولا تحذفه؛ اتركه للمراجعة.</p>";
+  const intro=menu.querySelector(".admin-menu-intro");if(intro)intro.insertAdjacentElement("afterend",guide);else menu.insertBefore(guide,menuGrid);
+ }
  function showDashboard(){
   current=null;
   root.classList.remove("admin-page-shell-hidden");
@@ -3327,7 +3354,33 @@ initAdminTheme();
   ["adminMarketplaceCard","adminSubscriptionCard"].forEach(id=>document.getElementById(id)?.classList.add("admin-page-external-hidden"));
   title.hidden=false;menu.hidden=false;
   menu.scrollIntoView({behavior:"smooth",block:"start"});
- }  const pageHelp={adminApplicationsSection:"حدّث الطلبات، افتح كل طلب واقرأ بياناته، ثم غيّر الحالة فقط بعد التأكد من اكتمال البيانات.",adminPartnersCard:"حدّث دليل الحسابات، ثم افتح الحساب لمراجعة حالته وبياناته.",adminOrganizationsCard:"راجع بيانات الجهة أولاً، ثم استخدم إجراء الاعتماد عند اكتمال المعلومات.",adminPartnerRequestsCard:"اقرأ بيانات المكتب قبل اتخاذ قرار القبول أو الرفض.",adminFacilityRequestsCard:"راجع بيانات المنشأة ومسؤولها قبل اعتماد الطلب.",adminFacilityStaffingCard:"راجع التخصص والعدد والمتطلبات قبل اعتماد احتياج المنشأة.",adminPartnerJobsCard:"راجع تفاصيل الوظيفة والراتب والموقع والشروط قبل الموافقة على نشرها.",adminJobsCard:"ابحث عن الوظيفة، راجع حالتها وتفاصيلها، ثم احفظ وتحقق من النتيجة.",adminCreateSection:"أكمل الحقول المطلوبة وراجع البيانات قبل الحفظ أو النشر.",adminAddCandidateCard:"أدخل بيانات الكادر بموافقته، وتأكد من التخصص والمؤهل قبل الحفظ.",adminCandidateEditorCard:"ابحث عن الكادر الصحيح، ثم عدّل الحقول المطلوبة فقط واحفظ.",adminContactsCard:"هذا الدليل سري. لا تشارك بيانات التواصل خارج الإدارة المخولة.",adminMarketplaceCard:"راجع الإعلان والصور والسعر والعمولة قبل اعتماد العملية.",adminSubscriptionCard:"راجع الباقة والمبلغ وإثبات الدفع قبل تغيير حالة الاشتراك.",adminTickerCard:"راجع نص الإعلان والاتجاه والسرعة والألوان قبل حفظ الإعدادات.",adminStatsCard:"اضغط تحديث الإحصائيات لعرض آخر الأرقام.",adminAuditCard:"اقرأ نوع العملية ورقم السجل والتوقيت لتتبع ما حدث."};
+ }
+ const pageHelp={
+  adminApplicationsSection:"ابدأ بتحديث الطلبات. افتح الطلب الجديد، راجع بيانات المتقدم والوظيفة والمرفقات، ثم اختر الإجراء المناسب. لا تغيّر الحالة قبل قراءة التفاصيل.",
+  adminInboxCard:"افتح الرسالة واقرأ موضوعها ومحتواها، ثم استخدم إجراء الرد أو المتابعة المتاح. لا تشارك بيانات سرية خارج الإدارة.",
+  adminPartnerMessagesCard:"راجع اسم المكتب وموضوع الرسالة، اقرأ التفاصيل، ثم سجّل المتابعة من خلال أدوات القسم.",
+  adminCandidateThreadsCard:"تابع المحادثات من خلال الإدارة المركزية فقط. حافظ على سرية بيانات المرشحين ولا تكشف وسائل الاتصال المباشرة.",
+  adminPartnersCard:"حدّث دليل الحسابات، وابحث عن الحساب المطلوب، ثم افتحه لمراجعة النوع والحالة قبل التعديل.",
+  adminOrganizationsCard:"راجع اسم الجهة ونوعها وموقعها وبياناتها، ثم اعتمدها فقط بعد التحقق من صحتها.",
+  adminPartnerRequestsCard:"افتح طلب المكتب، تحقق من بيانات المسؤول والترخيص ومناطق العمل، ثم اتخذ قرار القبول أو الرفض مع توضيح السبب.",
+  adminFacilityRequestsCard:"افتح طلب المنشأة، تحقق من بياناتها ومسؤولها ومعلوماتها الأساسية، ثم اعتمد الطلب بعد اكتمال المراجعة.",
+  adminContactsCard:"هذا الدليل سري ومخصص للإدارة المخولة. استخدم البيانات للمتابعة الرسمية فقط ولا تنسخها إلى المحتوى العام.",
+  adminFacilityStaffingCard:"راجع احتياج المنشأة والتخصص والعدد والموقع والشروط، ثم قرر إعادته للاستكمال أو اعتماده للمراجعة التالية.",
+  adminPartnerJobsCard:"راجع الوظيفة المرسلة من المكتب، وتحقق من المسمى والراتب والموقع والمتطلبات قبل الموافقة على نشرها.",
+  adminJobsCard:"ابحث عن الوظيفة، راجع حالتها وتفاصيلها، ثم احفظ التعديل وتأكد من ظهور رسالة نجاح.",
+  adminCreateSection:"اختر إضافة وظيفة أو جهة. املأ الحقول المطلوبة، راجع البيانات مرة أخيرة، ثم احفظ. لا تنشر معلومات غير مؤكدة.",
+  adminAddCandidateCard:"أضف ملف الكادر بموافقته، وتأكد من الاسم والتخصص والمؤهل ووسائل التواصل قبل الحفظ.",
+  adminCandidateEditorCard:"ابحث عن الكادر الصحيح أولاً، وافتح ملفه، ثم عدّل الحقول المطلوبة فقط واحفظ التغييرات.",
+  adminRatingsCard:"اختر الملف المهني الصحيح، أدخل تقييماً مبنياً على معلومات موثوقة، ثم احفظه.",
+  adminReviewsCard:"راجع نص التقييم ومصدره، ثم قرر إظهاره أو إخفاءه أو تعديله وفق سياسة المنصة.",
+  adminMatchingCard:"راجع متطلبات الوظيفة وبيانات المرشحين المتاحة، ثم شغّل المطابقة وتحقق من النتائج قبل اعتماد أي ترشيح.",
+  adminReferralsCard:"تابع حالة كل ترشيح وملاحظاته الداخلية، ولا تكشف بيانات المرشح أو الجهة للطرف الآخر مباشرة.",
+  adminMarketplaceCard:"راجع الإعلان والصور والسعر وبيانات المنتج والعمولة قبل الموافقة على عرضه.",
+  adminSubscriptionCard:"تحقق من اسم الحساب والباقة والمبلغ وإثبات الدفع قبل تغيير حالة الاشتراك أو تسجيل الدفعة.",
+  adminTickerCard:"راجع نص الإعلان واتجاه الحركة وسرعتها والألوان، ثم احفظ وتحقق من ظهوره للزوار.",
+  adminStatsCard:"اضغط تحديث الإحصائيات، وانتظر اكتمال التحميل، ثم اقرأ تاريخ آخر تحديث قبل اتخاذ قرار.",
+  adminAuditCard:"استخدم السجل لمعرفة نوع العملية ورقم السجل والحالة والتوقيت. السجل للمراجعة ولا يعدّل البيانات الأصلية."
+ };
 
  function openPage(id){
   const raw=document.getElementById(id);
@@ -3359,6 +3412,8 @@ initAdminTheme();
   let helpBox=target.querySelector(":scope > .admin-page-help");
   if(!helpBox){helpBox=document.createElement("div");helpBox.className="admin-page-help";helpBox.setAttribute("role","note");helpBox.innerHTML="<strong>إرشادات هذا القسم</strong><p></p>";toolbar.insertAdjacentElement("afterend",helpBox);}
   helpBox.querySelector("p").textContent=pageHelp[id]||"اضغط تحديث لعرض البيانات، اقرأ التفاصيل، ثم نفّذ الإجراء المطلوب وتأكد من ظهور رسالة تؤكد النتيجة.";
+  let safety=target.querySelector(":scope > .admin-page-safety");
+  if(!safety){safety=document.createElement("p");safety.className="admin-page-safety";safety.textContent="تنبيه: راجع السجل والبيانات قبل أي إجراء نهائي. لا تضغط اعتماد أو رفض أو حذف إذا لم تكن متأكداً من القرار.";helpBox.insertAdjacentElement("afterend",safety);}
   target.scrollIntoView({behavior:"smooth",block:"start"});
  }
  menu.querySelectorAll("[data-admin-page]").forEach(button=>button.addEventListener("click",()=>openPage(button.dataset.adminPage)));
@@ -3596,6 +3651,44 @@ body.admin-route[data-theme="dark"] #adminPanel .status{background:#3a321f!impor
  body.admin-route #adminPanel #adminApps table{min-width:760px}
  body.admin-route #adminPanel #adminUsers table{min-width:900px}
 }
+</style>
+
+
+<style id="admin-simple-workflow-groups-20261230">
+body.admin-route #adminPanel .admin-dashboard-menu{display:block!important}
+body.admin-route #adminPanel .admin-menu-intro{margin-bottom:12px!important}
+body.admin-route #adminPanel .admin-dashboard-guide{margin:12px 0 18px;padding:16px 18px;border:1px solid #d8b15c;border-radius:15px;background:#fffaf0;color:#25364c;line-height:1.9}
+body.admin-route #adminPanel .admin-dashboard-guide>strong{display:block;color:#173b63;font-size:17px;margin-bottom:5px}
+body.admin-route #adminPanel .admin-dashboard-guide ol{margin:6px 0;padding-right:22px}
+body.admin-route #adminPanel .admin-dashboard-guide p{margin:8px 0 0;color:#795a1f;font-weight:700}
+body.admin-route #adminPanel .admin-menu-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start!important}
+body.admin-route #adminPanel .admin-menu-group{min-width:0;padding:14px;border:1px solid #cdb779;border-radius:16px;background:#f8f6ef;box-shadow:0 5px 15px #102b5010}
+body.admin-route #adminPanel .admin-menu-group-heading{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px}
+body.admin-route #adminPanel .admin-menu-group-number{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:#173b63;color:#f6df9e;font-weight:900}
+body.admin-route #adminPanel .admin-menu-group-heading h4{margin:0;color:#173b63;font-size:16px;font-weight:900}
+body.admin-route #adminPanel .admin-menu-group-heading p{margin:3px 0 0;color:#53647a;font-size:12px;line-height:1.7}
+body.admin-route #adminPanel .admin-menu-group-cards{display:grid;grid-template-columns:1fr;gap:8px}
+body.admin-route #adminPanel .admin-menu-group .admin-menu-card{min-height:0!important;padding:12px!important;border-radius:12px!important;background:#fff!important;border:1px solid #d7c99f!important;box-shadow:none!important}
+body.admin-route #adminPanel .admin-menu-group .admin-menu-card span{font-size:14px!important}
+body.admin-route #adminPanel .admin-menu-group .admin-menu-card small{font-size:12px!important;line-height:1.65!important}
+body.admin-route #adminPanel .admin-page-help{padding:13px 15px!important;border-radius:12px!important;background:#fff8e8!important;border:1px solid #d8b15c!important;color:#27384e!important;line-height:1.9!important}
+body.admin-route #adminPanel .admin-page-help strong{color:#173b63!important}
+body.admin-route #adminPanel .admin-page-help p{color:#34465c!important;margin:5px 0 0!important}
+body.admin-route #adminPanel .admin-page-safety{padding:10px 13px;border-right:4px solid #bd8730;border-radius:8px;background:#fff4df;color:#674813;font-size:13px;line-height:1.8}
+body.admin-route.admin-night #adminPanel .admin-dashboard-guide,body.admin-route[data-theme="dark"] #adminPanel .admin-dashboard-guide{background:#172a40!important;color:#edf3fb!important;border-color:#8b7548!important}
+body.admin-route.admin-night #adminPanel .admin-dashboard-guide>strong,body.admin-route[data-theme="dark"] #adminPanel .admin-dashboard-guide>strong{color:#f4d990!important}
+body.admin-route.admin-night #adminPanel .admin-dashboard-guide p,body.admin-route[data-theme="dark"] #adminPanel .admin-dashboard-guide p{color:#f1d99e!important}
+body.admin-route.admin-night #adminPanel .admin-menu-group,body.admin-route[data-theme="dark"] #adminPanel .admin-menu-group{background:#14263d!important;border-color:#806b3f!important}
+body.admin-route.admin-night #adminPanel .admin-menu-group-heading h4,body.admin-route[data-theme="dark"] #adminPanel .admin-menu-group-heading h4{color:#f4d990!important}
+body.admin-route.admin-night #adminPanel .admin-menu-group-heading p,body.admin-route[data-theme="dark"] #adminPanel .admin-menu-group-heading p{color:#d0dbea!important}
+body.admin-route.admin-night #adminPanel .admin-menu-group .admin-menu-card,body.admin-route[data-theme="dark"] #adminPanel .admin-menu-group .admin-menu-card{background:#1b3552!important;border-color:#6c6044!important}
+body.admin-route.admin-night #adminPanel .admin-menu-group .admin-menu-card span,body.admin-route[data-theme="dark"] #adminPanel .admin-menu-group .admin-menu-card span{color:#f4d990!important}
+body.admin-route.admin-night #adminPanel .admin-menu-group .admin-menu-card small,body.admin-route[data-theme="dark"] #adminPanel .admin-menu-group .admin-menu-card small{color:#e3ebf5!important}
+body.admin-route.admin-night #adminPanel .admin-page-help,body.admin-route[data-theme="dark"] #adminPanel .admin-page-help{background:#172a40!important;border-color:#806b3f!important}
+body.admin-route.admin-night #adminPanel .admin-page-help strong,body.admin-route[data-theme="dark"] #adminPanel .admin-page-help strong{color:#f4d990!important}
+body.admin-route.admin-night #adminPanel .admin-page-help p,body.admin-route[data-theme="dark"] #adminPanel .admin-page-help p{color:#e3ebf5!important}
+body.admin-route.admin-night #adminPanel .admin-page-safety,body.admin-route[data-theme="dark"] #adminPanel .admin-page-safety{background:#3b3020!important;color:#ffe8b5!important;border-color:#d1a957!important}
+@media(max-width:760px){body.admin-route #adminPanel .admin-menu-grid{grid-template-columns:1fr!important}body.admin-route #adminPanel .admin-menu-group{padding:12px}body.admin-route #adminPanel .admin-dashboard-guide{padding:13px}}
 </style>
 
 </body></html>
