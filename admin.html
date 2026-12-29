@@ -3803,4 +3803,27 @@ body.admin-route[data-theme="dark"] #adminPanel .admin-menu-card b{color:#f0d18a
 body.admin-route.admin-night #adminPanel .admin-page-toolbar,
 body.admin-route[data-theme="dark"] #adminPanel .admin-page-toolbar{color:#f5f7fb!important}
 </style>
+<style id="admin-compact-candidate-actions-and-ticker-access-20261230">
+/* إبقاء زرّي سجل الكادر جنباً إلى جنب وتقليل ارتفاع الصفوف دون حذف أي بيانات */
+body.admin-route #adminPanel .admin-candidates-table tbody td{padding:6px 8px!important;line-height:1.45!important;vertical-align:middle!important}
+body.admin-route #adminPanel .admin-candidates-table tbody tr{height:auto!important}
+body.admin-route #adminPanel .admin-candidates-table tbody td:last-child{white-space:nowrap!important}
+body.admin-route #adminPanel .admin-candidates-table tbody td:last-child details{display:inline-flex!important;vertical-align:middle!important;margin:0 0 0 5px!important}
+body.admin-route #adminPanel .admin-candidates-table tbody td:last-child details>summary{min-height:34px!important;padding:5px 9px!important;font-size:12px!important;line-height:1.35!important}
+body.admin-route #adminPanel .admin-candidates-table tbody td:last-child>button[data-user]{display:inline-flex!important;align-items:center!important;justify-content:center!important;vertical-align:middle!important;min-height:34px!important;margin:0!important;padding:5px 9px!important;font-size:12px!important;line-height:1.35!important;white-space:nowrap!important}
+body.admin-route #adminPanel .admin-candidates-table tbody td:last-child .job-detail-block{white-space:normal!important}
+/* إظهار بطاقة إعدادات الشريط وألوانه بشكل واضح عند فتح قسمها */
+body.admin-route #adminTickerCard{scroll-margin-top:22px}
+body.admin-route #adminTickerCard .ticker-settings-grid input[type=color]{min-height:46px!important;cursor:pointer}
+body.admin-route #adminTickerCard .ticker-settings-grid label{font-weight:800!important}
+body.admin-route #adminTickerCard .ticker-settings-grid>div{min-width:0}
+body.admin-route #adminTickerCard .ticker-settings-grid input[type=number],
+body.admin-route #adminTickerCard .ticker-settings-grid select{min-height:42px!important}
+@media(max-width:760px){
+ body.admin-route #adminPanel .admin-candidates-table tbody td:last-child{white-space:nowrap!important}
+ body.admin-route #adminPanel .admin-candidates-table tbody td:last-child details>summary,
+ body.admin-route #adminPanel .admin-candidates-table tbody td:last-child>button[data-user]{min-height:32px!important;padding:4px 7px!important;font-size:11px!important}
+}
+</style>
+
 </body></html>
