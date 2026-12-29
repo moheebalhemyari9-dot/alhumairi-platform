@@ -1194,6 +1194,76 @@ body.admin-route.admin-night #adminPanel .tag{color:#e2edfc!important}
 body.admin-route.admin-night #adminPanel input::placeholder,
 body.admin-route.admin-night #adminPanel textarea::placeholder{color:#b8c7da!important;opacity:1!important}
 </style>
+
+<style id="admin-royal-contrast-palette-20261230">
+/* تباين ملكي حقيقي: لون النص يتحدد بحسب لون السطح الموجود، دون تغيير أي خلفية أو زر. */
+/* الأسطح الذهبية/العاجية: أزرق ملكي داكن للنص حتى يبقى مقروءاً. */
+body.admin-route #adminPanel .admin-dashboard-guide,
+body.admin-route #adminPanel .admin-menu-start,
+body.admin-route #adminPanel .admin-page-help,
+body.admin-route #adminPanel .admin-page-safety,
+body.admin-route #adminPanel .status{
+ color:#17345c!important;
+}
+body.admin-route #adminPanel .admin-dashboard-guide>strong,
+body.admin-route #adminPanel .admin-menu-start>strong,
+body.admin-route #adminPanel .admin-page-help strong{
+ color:#102b50!important;
+}
+body.admin-route #adminPanel .admin-dashboard-guide p,
+body.admin-route #adminPanel .admin-menu-start p,
+body.admin-route #adminPanel .admin-page-help p{
+ color:#344b68!important;
+}
+body.admin-route #adminPanel .admin-page-safety{color:#563d16!important}
+/* البطاقات البيضاء والفاتحة: عنوان أزرق ملكي ووصف رمادي مزرق، لا نص أبيض على الأبيض. */
+body.admin-route #adminPanel .admin-menu-card,
+body.admin-route #adminPanel .admin-menu-group .admin-menu-card{
+ color:#17345c!important;
+}
+body.admin-route #adminPanel .admin-menu-card span,
+body.admin-route #adminPanel .admin-menu-group .admin-menu-card span{
+ color:#123866!important;
+}
+body.admin-route #adminPanel .admin-menu-card small,
+body.admin-route #adminPanel .admin-menu-group .admin-menu-card small{
+ color:#485b73!important;
+}
+body.admin-route #adminPanel .admin-menu-card b,
+body.admin-route #adminPanel .admin-menu-group .admin-menu-card b{
+ color:#76551c!important;
+}
+/* الأشرطة والأسطح الزرقاء الداكنة: كتابة بيضاء وذهبية فاتحة. */
+body.admin-route #adminPanel .admin-page-toolbar{color:#f5f7fb!important}
+body.admin-route #adminPanel .admin-page-toolbar strong{color:#ffe2a0!important}
+/* أزرار الذهب تحتفظ بخلفيتها، ويكون النص أزرق ملكياً داكناً. */
+body.admin-route #adminPanel button:not(.secondary):not(.danger),
+body.admin-route #adminPanel .btn:not(.secondary):not(.danger){
+ color:#142d50;
+}
+/* الوضع الليلي: البطاقات الداكنة نصها فاتح، والأسطح الذهبية تظل بنص أزرق داكن. */
+body.admin-route.admin-night #adminPanel .admin-dashboard-guide,
+body.admin-route.admin-night #adminPanel .admin-menu-start,
+body.admin-route.admin-night #adminPanel .admin-page-help,
+body.admin-route.admin-night #adminPanel .admin-page-safety,
+body.admin-route.admin-night #adminPanel .status,
+body.admin-route[data-theme="dark"] #adminPanel .admin-dashboard-guide,
+body.admin-route[data-theme="dark"] #adminPanel .admin-menu-start,
+body.admin-route[data-theme="dark"] #adminPanel .admin-page-help,
+body.admin-route[data-theme="dark"] #adminPanel .admin-page-safety,
+body.admin-route[data-theme="dark"] #adminPanel .status{
+ color:#17345c!important;
+}
+body.admin-route.admin-night #adminPanel .admin-menu-card span,
+body.admin-route[data-theme="dark"] #adminPanel .admin-menu-card span{color:#f5d98e!important}
+body.admin-route.admin-night #adminPanel .admin-menu-card small,
+body.admin-route[data-theme="dark"] #adminPanel .admin-menu-card small{color:#e4ebf5!important}
+body.admin-route.admin-night #adminPanel .admin-menu-card b,
+body.admin-route[data-theme="dark"] #adminPanel .admin-menu-card b{color:#f0d18a!important}
+body.admin-route.admin-night #adminPanel .admin-page-toolbar,
+body.admin-route[data-theme="dark"] #adminPanel .admin-page-toolbar{color:#f5f7fb!important}
+</style>
+
 </head>
 <body class="admin-route">
 <header><div class="top">
