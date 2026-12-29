@@ -1,24 +1,23 @@
 {
   "platform": "منصة الحميري الدولية للتوظيف",
-  "version": "2026.12.30-01",
+  "version": "2026.12.30-02",
   "status": "preview",
   "baseline_commit": "4195bd828703f80ea4aa9b5f5e39f3b1c5fe6b3e",
   "baseline_deployment": "dpl_2khrGQk1R6AsEZKB7gqjdKMp4pMN",
-  "deployment_status": "READY",
+  "deployment_status": "PENDING_PREVIEW_BUILD",
   "created_at": "2026-12-18",
-  "note": "إعادة تنظيم لوحة الإدارة إلى ست مجموعات واضحة مع خطوات تشغيل عامة وإرشادات داخل الأقسام. معاينة فقط، لم تُنشر إلى الإنتاج.",
+  "note": "إعادة تنظيم لوحة الإدارة إلى ست مجموعات مهام واضحة، مع دليل استخدام عام وتعليمات خاصة بكل قسم وتنبيه قبل الإجراءات النهائية. نسخة معاينة فقط.",
   "changes": [
-    "تقسيم أقسام الإدارة الـ24 إلى ست مجموعات وظيفية لتقليل الازدحام وسهولة العثور على المهام.",
-    "إضافة دليل عمل مختصر من أربع خطوات وتحذير قبل اعتماد أو رفض أو حذف السجلات.",
-    "إضافة إرشادات سياقية داخل صفحات الإدارة مع الحفاظ على معرّفات الأقسام وأزرارها الحالية.",
-    "تحسين عرض مجموعات الإدارة وبطاقاتها على الهاتف والوضع الليلي؛ دون تغيير المصادقة أو قاعدة البيانات أو منطق الصلاحيات."
+    "تقسيم أقسام الإدارة الـ24 إلى ست مجموعات وظيفية مع وصف مبسط لكل مجموعة.",
+    "إضافة دليل استخدام سريع من أربع خطوات في الصفحة الرئيسية للإدارة.",
+    "توسيع التعليمات الخاصة بجميع الأقسام الإدارية الـ24 وإظهار تنبيه قبل الإجراءات النهائية.",
+    "تحسين قابلية القراءة في الوضعين النهاري والليلي وعلى الهواتف.",
+    "الحفاظ على معرّفات الأقسام والأزرار الحالية وعدم تغيير المصادقة أو قاعدة البيانات أو صلاحيات الإدارة."
   ],
-  "source_commit": "dfd1a1552102afaafa7f9541e074a654cd60227f",
+  "source_commit": "5efa432d2fb5367d37a09fac3d77c337c0158c32",
   "updated_at": "2026-12-30",
   "production_baseline_commit": "d5f3886603586d9a2442b8f0623aaa894ec7a3d9",
   "production_baseline_deployment": "dpl_8WRnnVJQDHWULiaaDrFga1Z1dzCn",
   "production_deployment": "dpl_ErptDccUe3D3DcGQ1KVYyQPUvD82",
-  "production_url": "https://alhumairi-platform.vercel.app/",
-  "preview_deployment": "dpl_9UZ4rsnVY2gteWnXwSoaM46ddU7q",
-  "preview_url": "https://alhumairi-platform-qzrfob5tn-moheebalhemyari9-6555.vercel.app"
+  "production_url": "https://alhumairi-platform.vercel.app/"
 }
