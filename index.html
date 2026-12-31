@@ -3017,7 +3017,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
    $("memberCurrentSubscription").textContent="طلب اشتراكك وصل إلى الإدارة — بانتظار مطابقة رقم الحوالة.";
   }catch(e){notice.textContent="تعذر إرسال الطلب: "+(e.message||"خطأ غير معروف");}
   finally{btn.disabled=false;}
-
+ };
  db.auth.onAuthStateChange((_event,session)=>{if(session?.user){user=session.user;boot().catch(()=>{});}else{box.style.display="none";user=null;role=null;}});
  boot().catch(()=>{});
 })();
