@@ -345,9 +345,9 @@ async function loadMyListings(){
   const used=(data||[]).filter(x=>["pending","published","paused"].includes(x.status)).length;
   quota.textContent=isFreePlan?"باقتك الحالية: "+(plan?.name_ar||"الباقة المجانية")+". يمكنك تصفح السوق، لكن إضافة الإعلانات تتطلب اشتراكاً مدفوعاً للمنشآت الطبية أو مكاتب التوظيف.":"باقتك الحالية: "+(plan?.name_ar||"اشتراكك الحالي")+" — الإعلانات المستخدمة: "+used+" / "+(limit===-1?"غير محدود":limit)+". الإعلانات المرفوضة لا تُحتسب ضمن الحد.";
   quota.className="notice "+(limit!==-1&&used>=limit?"error":"success");
-  $("submitListing").disabled=isFreePlan||(limit!==-1&&used>=limit);
+  $("submitListing").disabled=!isFreePlan&&(limit!==-1&&used>=limit);
   $("submitListing").title=isFreePlan?"يتطلب اشتراكاً مدفوعاً":"";
-  if(isFreePlan){$("submitListing").onclick=()=>{quota.textContent="إضافة الإعلانات متاحة باشتراك مدفوع لمكاتب التوظيف والمنشآت الطبية. اختر باقتك من صفحة المنصة.";quota.className="notice error";};}
+  if(isFreePlan){$("submitListing").onclick=()=>{quota.innerHTML="إضافة الإعلانات تتطلب اشتراكاً مدفوعاً لمكاتب التوظيف أو المنشآت الطبية. <a href=\"/#memberSubscriptions\" style=\"color:#ffe3a0;font-weight:900;text-decoration:underline\">انتقل إلى الباقات والاشتراكات</a>.";quota.className="notice error";};}
   else if(limit!==-1&&used>=limit)quota.textContent+=" وصلت إلى الحد المسموح. احذف إعلاناً غير منشور أو اطلب ترقية الباقة.";
  }
  box.innerHTML=(data||[]).map(x=>'<div class="order"><strong>'+esc(x.title)+'</strong><div>'+money(x.price,x.currency)+' — '+esc({pending:"بانتظار مراجعة الإدارة",published:"منشور",rejected:"مرفوض — يحتاج تعديل",paused:"موقوف",sold:"تم البيع"}[x.status]||x.status)+'</div>'+(x.status==="rejected"&&x.admin_note?'<p class="muted">ملاحظة الإدارة: '+esc(x.admin_note)+'</p>':'')+
