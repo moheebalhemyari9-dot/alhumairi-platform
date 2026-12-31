@@ -3125,10 +3125,12 @@ function initAdminTheme(){
   if(!payments?.length){paymentsBox.textContent="لا توجد طلبات دفع حتى الآن.";return;}
   const {data:memberProfiles}=await db.from("profiles").select("id,full_name,role,phone").in("id",payments.map(p=>p.user_id));
   const memberById=new Map((memberProfiles||[]).map(profile=>[profile.id,profile]));
-  paymentsBox.innerHTML=payments.map(p=>{const member=memberById.get(p.user_id)||{};return `
+  const {data:memberOrganizations}=await db.from("organizations").select("owner_user_id,name,organization_type").in("owner_user_id",payments.map(p=>p.user_id));
+  const organizationByOwner=new Map((memberOrganizations||[]).map(org=>[org.owner_user_id,org]));
+  paymentsBox.innerHTML=payments.map(p=>{const member=memberById.get(p.user_id)||{},org=organizationByOwner.get(p.user_id)||{};return `
    <div class="card" style="padding:13px;margin:10px 0">
     <strong>طلب ${esc(p.status)} — ${Number(p.amount).toLocaleString("en-US")} ${esc(p.currency)}</strong>
-    <p>صاحب الطلب: ${esc(member.full_name||"اسم غير مسجل")}<br>نوع الحساب: ${esc(member.role||"غير محدد")}<br>الهاتف: ${esc(member.phone||"غير مسجل")}<br>معرّف الحساب: ${esc(p.user_id)}<br>وسيلة الدفع: ${esc(p.payment_method||"غير محددة")}<br>معرّف الوسيلة: ${esc(p.payment_method_id||"قديم")}<br>رقم التحويل: ${esc(p.transfer_reference||"غير محدد")}<br>التاريخ: ${new Date(p.created_at).toLocaleString("ar")}</p>
+    <p>صاحب الطلب: ${esc(member.full_name||"اسم غير مسجل")}<br>اسم المنشأة / المكتب: ${esc(org.name||"غير مسجل")}<br>نوع المنشأة: ${esc(org.organization_type||"غير محدد")}<br>نوع الحساب: ${esc(member.role||"غير محدد")}<br>الهاتف: ${esc(member.phone||"غير مسجل")}<br>معرّف الحساب: ${esc(p.user_id)}<br>وسيلة الدفع: ${esc(p.payment_method||"غير محددة")}<br>معرّف الوسيلة: ${esc(p.payment_method_id||"قديم")}<br>رقم التحويل: ${esc(p.transfer_reference||"غير محدد")}<br>التاريخ: ${new Date(p.created_at).toLocaleString("ar")}</p>
     ${p.transfer_reference?`<p><strong>رقم الحوالة المرسل:</strong> ${esc(p.transfer_reference)}</p>`:"<p>لم يُسجل رقم حوالة لهذا الطلب القديم.</p>"}
     ${p.status==="pending"?'<button type="button" data-approve="'+p.id+'" data-sub="'+p.subscription_id+'" data-user="'+p.user_id+'">اعتماد الدفع وتفعيل الاشتراك</button> <button type="button" class="danger" data-reject="'+p.id+'" data-sub="'+p.subscription_id+'">رفض الطلب</button>':""}
    </div>`;}).join("");
