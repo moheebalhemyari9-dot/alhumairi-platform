@@ -1440,7 +1440,7 @@ body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu
  <h4 style="margin-top:22px">بيانات التحويل البنكي / الحوالات</h4>
  <p class="muted">أدخل حسابك أو محفظتك أنت بصفتك مالك المنصة أو الجهة المفوضة بالاستلام. المبالغ التي يحولها المشتركون تصل مباشرة إلى المستفيد والبيانات التي تسجلها هنا؛ المنصة لا تحتفظ برصيد مالي ولا تحول الأموال تلقائياً. لا تفعّل وسيلة الدفع إلا بعد التأكد من ملكية الحساب وصحة بياناته. لن يظهر خيار الدفع للمشتركين إلا بعد تفعيل بيانات العملة.</p>
  <div id="subscriptionPaymentSettingsAdmin">جارٍ تحميل بيانات الدفع…</div>
- <h4 style="margin-top:22px">طلبات الدفع وإيصالات التحويل</h4><div id="subscriptionPaymentsAdmin" class="muted">جارٍ تحميل الطلبات…</div>
+ <h4 style="margin-top:22px">طلبات الاشتراك وأرقام الحوالات</h4><div id="subscriptionPaymentsAdmin" class="muted">جارٍ تحميل الطلبات…</div>
 </section>
 </section>
 </main>
@@ -3127,7 +3127,7 @@ function initAdminTheme(){
    <div class="card" style="padding:13px;margin:10px 0">
     <strong>طلب ${esc(p.status)} — ${Number(p.amount).toLocaleString("en-US")} ${esc(p.currency)}</strong>
     <p>المستخدم: ${esc(p.user_id)}<br>وسيلة الدفع: ${esc(p.payment_method||"غير محددة")}<br>معرّف الوسيلة: ${esc(p.payment_method_id||"قديم")}<br>رقم التحويل: ${esc(p.transfer_reference||"غير محدد")}<br>التاريخ: ${new Date(p.created_at).toLocaleString("ar")}</p>
-    <button type="button" class="secondary" data-proof="${esc(p.proof_object_path)}">عرض الإيصال</button>
+    ${p.transfer_reference?`<p><strong>رقم الحوالة المرسل:</strong> ${esc(p.transfer_reference)}</p>`:"<p>لم يُسجل رقم حوالة لهذا الطلب القديم.</p>"}
     ${p.status==="pending"?'<button type="button" data-approve="'+p.id+'" data-sub="'+p.subscription_id+'" data-user="'+p.user_id+'">اعتماد الدفع وتفعيل الاشتراك</button> <button type="button" class="danger" data-reject="'+p.id+'" data-sub="'+p.subscription_id+'">رفض الطلب</button>':""}
    </div>`).join("");
   paymentsBox.querySelectorAll("[data-proof]").forEach(b=>b.onclick=async()=>{
