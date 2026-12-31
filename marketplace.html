@@ -307,7 +307,8 @@ async function requestBuy(id){
 $("submitListing").onclick=async()=>{
  const note=$("sellerNotice"),btn=$("submitListing"),files=[...$("photos").files];
  const isAdmin=profile?.role==="admin"&&profile?.account_status==="active";
- if(!user||!profile||profile.account_status!=="active"||(!isAdmin&&!["candidate","facility","employer","agency"].includes(profile.role))){note.textContent="يلزم حساب كادر أو منشأة أو مكتب توظيف معتمد ونشط، أو حساب الإدارة المركزية.";return;}
+ if(!user||!profile||profile.account_status!=="active"||(!isAdmin&&!["facility","employer","agency"].includes(profile.role))){note.textContent="يلزم حساب منشأة طبية أو مكتب توظيف معتمد ونشط، أو حساب الإدارة المركزية.";return;}
+ if(!isAdmin){const {data:sub}=await db.from("member_subscriptions").select("subscription_plans(tier)").eq("user_id",user.id).eq("status","active").or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle();if(sub?.subscription_plans?.tier==="free"||!sub){note.textContent="إضافة الإعلانات تتطلب اشتراكاً مدفوعاً لمكتب التوظيف أو المنشأة الطبية. اختر باقة مدفوعة أولاً.";note.className="notice error";return;}}
  if($("title").value.trim().length<4||$("description").value.trim().length<10||Number($("price").value)<=0){note.textContent="أكمل اسم المنتج والوصف والسعر بشكل صحيح.";return;}
  const contactText=[$("title").value,$("description").value,$("city").value].join(" ");
  const contactPattern=/([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/|www\.|wa\.me\/|t\.me\/|instagram\.com|facebook\.com|واتساب|whatsapp|للتواصل|رقم الهاتف|رقم الجوال|اتصل بنا|راسلني)/i;
@@ -336,16 +337,18 @@ async function loadMyListings(){
   quota.className="notice success";$("submitListing").disabled=false;
  }else{
   const role=profile?.role==="employer"?"facility":profile?.role;
-  const {data:activeSub}=await db.from("member_subscriptions").select("plan_id").eq("user_id",user.id).eq("status","active").or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  const {data:activeSub}=await db.from("member_subscriptions").select("plan_id,subscription_plans(name_ar,tier,marketplace_listing_limit)").eq("user_id",user.id).eq("status","active").or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle();
   let plan=null;
-  if(activeSub?.plan_id){const {data}=await db.from("subscription_plans").select("name_ar,marketplace_listing_limit").eq("id",activeSub.plan_id).maybeSingle();plan=data;}
+  if(activeSub?.plan_id){const {data}=await db.from("subscription_plans").select("name_ar,tier,marketplace_listing_limit").eq("id",activeSub.plan_id).maybeSingle();plan=data;}
   if(!plan){const {data}=await db.from("subscription_plans").select("name_ar,marketplace_listing_limit").eq("target_role",role).eq("tier","free").eq("is_active",true).maybeSingle();plan=data;}
-  const limit=Number.isFinite(Number(plan?.marketplace_listing_limit))?Number(plan.marketplace_listing_limit):1;
+  const isFreePlan=!plan||plan.tier==="free";const limit=isFreePlan?0:(Number.isFinite(Number(plan?.marketplace_listing_limit))?Number(plan.marketplace_listing_limit):1);
   const used=(data||[]).filter(x=>["pending","published","paused"].includes(x.status)).length;
-  quota.textContent="باقتك الحالية: "+(plan?.name_ar||"الباقة المجانية")+" — الإعلانات المستخدمة: "+used+" / "+(limit===-1?"غير محدود":limit)+". الإعلانات المرفوضة لا تُحتسب ضمن الحد.";
+  quota.textContent=isFreePlan?"باقتك الحالية: "+(plan?.name_ar||"الباقة المجانية")+". يمكنك تصفح السوق، لكن إضافة الإعلانات تتطلب اشتراكاً مدفوعاً للمنشآت الطبية أو مكاتب التوظيف.":"باقتك الحالية: "+(plan?.name_ar||"اشتراكك الحالي")+" — الإعلانات المستخدمة: "+used+" / "+(limit===-1?"غير محدود":limit)+". الإعلانات المرفوضة لا تُحتسب ضمن الحد.";
   quota.className="notice "+(limit!==-1&&used>=limit?"error":"success");
-  $("submitListing").disabled=limit!==-1&&used>=limit;
-  if(limit!==-1&&used>=limit)quota.textContent+=" وصلت إلى الحد المسموح. احذف إعلاناً غير منشور أو اطلب ترقية الباقة.";
+  $("submitListing").disabled=isFreePlan||(limit!==-1&&used>=limit);
+  $("submitListing").title=isFreePlan?"يتطلب اشتراكاً مدفوعاً":"";
+  if(isFreePlan){$("submitListing").onclick=()=>{quota.textContent="إضافة الإعلانات متاحة باشتراك مدفوع لمكاتب التوظيف والمنشآت الطبية. اختر باقتك من صفحة المنصة.";quota.className="notice error";};}
+  else if(limit!==-1&&used>=limit)quota.textContent+=" وصلت إلى الحد المسموح. احذف إعلاناً غير منشور أو اطلب ترقية الباقة.";
  }
  box.innerHTML=(data||[]).map(x=>'<div class="order"><strong>'+esc(x.title)+'</strong><div>'+money(x.price,x.currency)+' — '+esc({pending:"بانتظار مراجعة الإدارة",published:"منشور",rejected:"مرفوض — يحتاج تعديل",paused:"موقوف",sold:"تم البيع"}[x.status]||x.status)+'</div>'+(x.status==="rejected"&&x.admin_note?'<p class="muted">ملاحظة الإدارة: '+esc(x.admin_note)+'</p>':'')+
  (["pending","rejected","paused"].includes(x.status)?'<button type="button" class="secondary" data-edit-listing="'+x.id+'">تعديل الإعلان</button> <button type="button" class="secondary" data-delete-listing="'+x.id+'">حذف الإعلان</button>':"")+'</div>').join("")||"لم تضف أي إعلانات بعد.";
