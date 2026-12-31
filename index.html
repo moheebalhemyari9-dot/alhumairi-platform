@@ -985,6 +985,17 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" minlength="12" placeholder="12 حرفاً على الأقل، مع حرف كبير وصغير ورقم"></div><div id="confirmPasswordWrap" class="hidden"><label>أعد كتابة كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" placeholder="أعد إدخال كلمة المرور نفسها"></div>
  </div>
  <div id="emailVerificationHelp" class="notice hidden" role="status"><strong>خطوات تأكيد البريد الإلكتروني:</strong><ol><li>افتح بريدك الإلكتروني.</li><li>ابحث عن رسالة تأكيد منصة الحميري، وافحص مجلد Spam إذا لم تجدها.</li><li>اضغط رابط تأكيد البريد الإلكتروني.</li><li>ارجع إلى المنصة واختر القسم نفسه.</li><li>سجّل الدخول بالبريد وكلمة المرور لإكمال بياناتك وصورتك الشخصية.</li></ol></div>
+ <div id="signupOtpPanel" class="notice hidden" role="group" aria-labelledby="signupOtpTitle">
+  <strong id="signupOtpTitle">تأكيد البريد الإلكتروني</strong>
+  <p>أرسلنا رمز التأكيد إلى بريدك الإلكتروني. افتح الرسالة وأدخل الرمز هنا لإكمال إنشاء الحساب.</p>
+  <label for="signupOtpCode">رمز التأكيد</label>
+  <input id="signupOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="12" placeholder="أدخل رمز التأكيد كما وصلك">
+  <div class="row" style="margin-top:10px">
+   <button type="button" id="verifySignupOtpBtn">تأكيد البريد والمتابعة</button>
+   <button type="button" id="resendSignupOtpBtn" class="secondary">إعادة إرسال الرمز</button>
+  </div>
+  <p class="muted">إذا لم تجد الرسالة، افحص مجلد Spam أو البريد غير المرغوب فيه.</p>
+ </div>
  <div id="signupFields" class="hidden">
   <div class="signup-intro">
    <span class="signup-step">إنشاء ملف مهني جديد</span>
@@ -1778,13 +1789,48 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  async function resendConfirmation(){
   clearMsg();const email=$("email").value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني نفسه الذي استخدمته عند إنشاء الحساب.","error");$("email").focus();return;}
-  const button=$("resendConfirmationBtn");button.disabled=true;button.textContent="جارٍ إرسال الطلب…";
+  const button=$("resendConfirmationBtn");button.disabled=true;button.textContent="جارٍ إرسال الرمز…";
   try{
-   const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app"}});
+   const {error}=await db.auth.resend({type:"signup",email});
    if(error)throw error;
-   msg("إذا كان هذا البريد مسجلاً ولم يُؤكَّد بعد، فستصلك رسالة تأكيد جديدة. انتظر قليلاً ثم افحص الوارد وSpam.","success");
-  }catch(error){msg("تعذر طلب إعادة الإرسال الآن. انتظر قليلاً ثم حاول مرة أخرى.","error");console.warn("resend confirmation:",error.message);}
+   $("signupOtpPanel").classList.remove("hidden");
+   msg("تم طلب إعادة إرسال رمز التأكيد. افحص البريد الوارد ومجلد Spam.","success");
+  }catch(error){msg("تعذر إعادة إرسال رمز التأكيد: "+(error?.message||"حاول مرة أخرى بعد قليل."),"error");console.warn("resend confirmation:",error.message);}
   finally{button.disabled=false;button.textContent="إعادة إرسال رسالة تأكيد البريد";}
+ }
+ async function resendSignupOtp(){
+  const email=$("email").value.trim(),button=$("resendSignupOtpBtn");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل البريد الإلكتروني الذي سجلت به أولاً.","error");$("email").focus();return;}
+  button.disabled=true;button.textContent="جارٍ الإرسال…";
+  try{
+   const {error}=await db.auth.resend({type:"signup",email});
+   if(error)throw error;
+   msg("تم طلب إرسال رمز جديد. افحص بريدك ومجلد Spam.","success");
+  }catch(error){msg("تعذر إرسال الرمز: "+(error?.message||"حاول مرة أخرى."),"error");}
+  finally{button.disabled=false;button.textContent="إعادة إرسال الرمز";}
+ }
+ async function verifySignupOtp(){
+  const email=$("email").value.trim(),token=$("signupOtpCode").value.trim(),button=$("verifySignupOtpBtn");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("أدخل البريد الإلكتروني الذي سجلت به.","error");$("email").focus();return;}
+  if(!token){msg("أدخل رمز التأكيد الذي وصلك في البريد الإلكتروني.","error");$("signupOtpCode").focus();return;}
+  button.disabled=true;button.textContent="جارٍ التحقق…";
+  try{
+   const {data,error}=await db.auth.verifyOtp({email,token,type:"signup"});
+   if(error)throw error;
+   if(!data?.session?.user)throw new Error("تم التحقق لكن لم تصل جلسة الحساب. حاول تسجيل الدخول.");
+   await refreshSession(data.session);
+   $("signupOtpPanel").classList.add("hidden");
+   $("emailVerificationHelp").classList.add("hidden");
+   if(profile?.role!==selectedAccountType)throw new Error("تم تأكيد البريد، لكن تعذر تحميل ملف الحساب الصحيح. سجّل الدخول بالقسم نفسه لإكمال بياناتك.");
+   if(profile?.onboarding_completed===false){
+    show("authPanel",false);showOnboardingForm(profile.role);
+    msg("تم تأكيد بريدك بنجاح. أكمل بياناتك وأرسلها إلى الإدارة للمراجعة والتفعيل.","success");
+   }else{
+    show("authPanel",false);
+    msg("تم تأكيد البريد وتسجيل الدخول بنجاح. تظل صلاحيات الحساب خاضعة لمراجعة الإدارة وتفعيلها.","success");
+   }
+  }catch(error){msg("تعذر تأكيد البريد: "+(error?.message||"تحقق من الرمز ثم حاول مجدداً."),"error");}
+  finally{button.disabled=false;button.textContent="تأكيد البريد والمتابعة";}
  }
  async function login(){
   clearMsg();const email=$("email").value.trim(),password=$("password").value;
@@ -1847,7 +1893,10 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    else if(!profile)notify("تم إنشاء الحساب، لكن تعذر تحميل بيانات الملف الآن. حدّث الصفحة ثم سجّل الدخول لإكمالها.","error");
   }else{
    $("emailVerificationHelp").classList.remove("hidden");
-   notify("تم إنشاء الحساب. اتبع خطوات تأكيد البريد أعلاه، ثم سجّل الدخول لإكمال بياناتك.","success");
+   $("signupOtpPanel").classList.remove("hidden");
+   $("signupOtpCode").value="";
+   $("signupOtpCode").focus();
+   notify("تم إنشاء الحساب وإرسال رمز التأكيد إلى بريدك. أدخل الرمز في الخانة أدناه لإكمال التسجيل.","success");
   }
  }catch(e){notify("تعذر إنشاء الحساب: "+(e?.message||"تحقق من البيانات والاتصال."),"error");}
  finally{if(button){button.disabled=false;button.textContent="إنشاء الحساب";}}
@@ -2376,7 +2425,7 @@ async function adminInbox(){
  $("signupGalleryInput").onchange=e=>{pendingSignupPhoto=e.target.files?.[0]||null;$("signupPhotoName").textContent=pendingSignupPhoto?.name||"لم يتم اختيار صورة بعد.";};
  $("showSignupBtn").onclick=()=>chooseAccountType(selectedAccountType,true);
  $("refreshReviewsBtn").onclick=loadPlatformReviews;$("submitReviewBtn").onclick=submitPlatformReview;
- $("loginBtn").onclick=login;$("signupBtn").onclick=signup;$("resendConfirmationBtn").onclick=resendConfirmation;
+ $("loginBtn").onclick=login;$("signupBtn").onclick=signup;$("resendConfirmationBtn").onclick=resendConfirmation;$("verifySignupOtpBtn").onclick=verifySignupOtp;$("resendSignupOtpBtn").onclick=resendSignupOtp;
  $("logoutBtn").addEventListener("click",async()=>{
   const button=$("logoutBtn");
   if(button.dataset.busy==="1")return;
