@@ -1921,7 +1921,7 @@ async function saveOnboarding(){
    const subject="طلب تسجيل مكتب توظيف";const existingInbox=await db.from("admin_inbox").select("id").eq("sender_user_id",currentUser.id).eq("subject",subject).limit(1);if(existingInbox.error)throw existingInbox.error;if(!existingInbox.data?.length){const inbox=await db.from("admin_inbox").insert({sender_user_id:currentUser.id,sender_type:"agency",subject,message:"طلب جديد من مكتب: "+name+"، قطاعات العمل: "+serviceSectors.join("، ")+"، المسؤول: "+contact+"، الهاتف: "+phone});if(inbox.error)throw inbox.error;}
    const p=await db.from("profiles").update({full_name:contact,phone,country:$("newOfficeCountry").value.trim()||null,city:$("newOfficeCity").value.trim()||null,onboarding_completed:true}).eq("id",currentUser.id);if(p.error)throw p.error;profile={...profile,full_name:contact,phone,onboarding_completed:true};
   }
-  show("onboardingPanel",false);await refreshSession(currentSession);status.className="notice success";status.textContent="تم حفظ بياناتك وإرسال طلبك إلى الإدارة. ستصلك رسالة داخل حسابك عند صدور القرار.";msg("تم إرسال ملفك بنجاح إلى إدارة الحميري للمراجعة.","success");
+  show("onboardingPanel",false);await refreshSession(currentSession);status.className="notice success";status.textContent="تم استلام طلبك وإرساله إلى إدارة منصة الحميري بنجاح. حالة الطلب الآن: قيد المراجعة. ستراجع الإدارة بياناتك، ثم سيصلك إشعار داخل حسابك بنتيجة الطلب: قبول أو رفض أو طلب استكمال بيانات. يرجى متابعة حسابك وعدم إعادة التسجيل مرة أخرى.";msg("تم إرسال طلبك إلى الإدارة بنجاح. انتظر مراجعة الحساب وتابع إشعاراتك لمعرفة النتيجة.","success");
  }catch(e){status.className="notice error";status.textContent="تعذر إرسال الملف: "+(e?.message||"حاول مرة أخرى.");}
  finally{button.disabled=false;}
 }
@@ -2287,8 +2287,8 @@ async function submitPartnerRequest(){
   if(prior.data){if(status)status.textContent="لديك طلب سابق: "+prior.data.status;return;}
   const service_sectors=Array.from($("partnerSectors").querySelectorAll('input[type="checkbox"]:checked')).map(x=>x.value);if(!service_sectors.length){msg("حدد قطاعاً واحداً على الأقل للمكتب.","error");return;}const {error}=await db.from("partner_office_requests").insert({user_id:currentUser.id,office_name,contact_person,phone,email,country:$("partnerCountry").value.trim()||null,city:$("partnerCity").value.trim()||null,license_number:$("partnerLicense").value.trim()||null,service_regions:$("partnerRegions").value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),service_sectors,experience_summary:$("partnerExperience").value.trim()||null});
   if(error)throw error;
-  if(status){status.className="notice success";status.textContent="تم استلام طلبك، وهو قيد مراجعة الإدارة المركزية.";}
-  msg("تم إرسال طلب الشراكة.","success");
+  if(status){status.className="notice success";status.textContent="تم إرسال طلب مكتبك إلى الإدارة المركزية بنجاح، وحالته الآن قيد المراجعة. ستصلك نتيجة الاعتماد داخل حسابك. إذا احتاج الطلب بيانات إضافية فستظهر لك تعليمات الاستكمال.";}
+  msg("تم إرسال طلب مكتبك إلى الإدارة بنجاح. طلبك الآن قيد المراجعة، وستظهر لك نتيجة القبول أو الرفض أو طلب استكمال البيانات داخل حسابك.","success");
  }catch(error){
   const message=error?.message||"تعذر إرسال الطلب. تحقق من الاتصال ثم حاول مجدداً.";
   if(status){status.className="notice error";status.textContent="تعذر إرسال طلب الشراكة: "+message;}
