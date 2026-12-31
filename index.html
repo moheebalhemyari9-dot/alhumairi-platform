@@ -913,6 +913,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    <h2 id="partnerOfficesTitle">مكاتب معتمدة لدى منصة الحميري</h2>
    <p>تعرّف على المكاتب الشريكة. جميع طلبات التواصل والتنسيق تتم حصرياً عبر إدارة منصة الحميري.</p>
   </div>
+  <div class="jobs-header-actions"><button type="button" class="secondary" id="refreshPartnerOfficesBtn">↻ تحديث المكاتب</button></div>
  </div>
  <div id="homePartnerOffices" class="job-grid" aria-live="polite"><div class="auction-empty"><strong>جارٍ تحميل المكاتب الشريكة…</strong></div></div>
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>نحافظ على خصوصية بيانات المكاتب؛ لا تُعرض أرقام الهواتف أو عناوين البريد أو وسائل التواصل.</span></div>
@@ -1214,6 +1215,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  if(!window.supabase?.createClient){const d=document.getElementById("sessionDiagnostics");if(d){d.classList.remove("hidden");d.className="notice error";d.textContent="تعذر تحميل خدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.";}return;}
  const { createClient } = window.supabase;
  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ window.alhumairiSupabaseClient = db;
  let currentUser = null, currentSession = null, profile = null, isAdmin = false, isAgency = false, isFacility = false, signupMode = false, pendingSignupPhoto = null, selectedAccountType="candidate";
  const $ = id => document.getElementById(id);
  const candidateHost=document.getElementById("onboardingCandidateFields"),organizationHost=document.getElementById("onboardingOrganizationFields");if(candidateHost)candidateHost.appendChild($("signupFields"));if(organizationHost)organizationHost.appendChild($("otherSignupFields"));
@@ -2931,7 +2933,7 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
 (function(){
  const box=document.getElementById("memberSubscriptions"),list=document.getElementById("memberPlansList"),form=document.getElementById("memberPaymentForm");
  if(!box||!window.supabase?.createClient)return;
- const db=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
+ const db=window.alhumairiSupabaseClient||window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
  let user=null,role=null,selected=null,plans=[],loading=false,paymentMethodsByCurrency={},selectedPaymentMethod=null;
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3109,20 +3111,33 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
 <script id="public-partner-offices">
 (function(){
  const box=document.getElementById("homePartnerOffices");
- if(!box||!window.supabase?.createClient)return;
- const client=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
+ const refreshButton=document.getElementById("refreshPartnerOfficesBtn");
+ if(!box)return;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const supabaseClient=window.alhumairiSupabaseClient||(window.supabase?.createClient?window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM"):null);
+ function withTimeout(promise,ms){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بخدمة المكاتب")),ms);})]).finally(()=>clearTimeout(timer));
+ }
  async function load(){
+  if(refreshButton)refreshButton.disabled=true;
+  box.innerHTML='<div class="auction-empty"><strong>جارٍ تحميل المكاتب الشريكة…</strong></div>';
   try{
-   const {data,error}=await client.rpc("public_recruitment_offices");
+   if(!supabaseClient)throw new Error("خدمة الاتصال غير متاحة حالياً");
+   const {data,error}=await withTimeout(supabaseClient.rpc("public_recruitment_offices"),15000);
    if(error)throw error;
    if(!data?.length){box.innerHTML='<div class="auction-empty"><strong>سيتم عرض المكاتب الشريكة بعد قبول طلباتها من الإدارة.</strong></div>';return;}
    box.innerHTML=data.map(o=>'<article class="job partner-office-public-card"><div class="jobs-showcase-eyebrow">مكتب توظيف شريك</div><h3>'+esc(o.name)+'</h3><p>التنسيق والتواصل عبر إدارة منصة الحميري.</p><span class="tag">شريك معتمد</span></article>').join("");
   }catch(error){
    console.error("تعذر تحميل المكاتب الشريكة:",error);
-   box.innerHTML='<div class="auction-empty"><strong>تعذر تحميل المكاتب الشريكة حالياً.</strong></div>';
+   box.innerHTML='<div class="auction-empty"><strong>تعذر تحميل المكاتب الشريكة حالياً.</strong><p class="muted">تحقق من الاتصال ثم أعد المحاولة.</p><button type="button" id="retryPartnerOfficesBtn">إعادة تحميل المكاتب</button></div>';
+   const retry=document.getElementById("retryPartnerOfficesBtn");
+   if(retry)retry.onclick=load;
+  }finally{
+   if(refreshButton)refreshButton.disabled=false;
   }
  }
+ if(refreshButton)refreshButton.addEventListener("click",load);
  load();
 })();
 </script>
