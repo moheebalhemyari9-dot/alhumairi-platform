@@ -3066,5 +3066,31 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  document.getElementById("clockPaletteChoice")?.addEventListener("change",e=>{state.palette=e.target.value;save();});
 })();
 </script>
+
+<script id="office-sector-touch-fix">
+(function(){
+  function bindOfficeSectorSelection(){
+    ["newOfficeSectors","partnerSectors"].forEach(function(id){
+      var box=document.getElementById(id);
+      if(!box || box.dataset.tapBound==="1") return;
+      box.dataset.tapBound="1";
+      box.addEventListener("click",function(event){
+        var input=event.target && event.target.closest ? event.target.closest('input[type="checkbox"]') : null;
+        if(input && box.contains(input)) return;
+        var label=event.target && event.target.closest ? event.target.closest("label") : null;
+        if(!label || !box.contains(label)) return;
+        var checkbox=label.querySelector('input[type="checkbox"]');
+        if(!checkbox || checkbox.disabled) return;
+        event.preventDefault();
+        checkbox.checked=!checkbox.checked;
+        checkbox.dispatchEvent(new Event("change",{bubbles:true}));
+      },true);
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bindOfficeSectorSelection);
+  else bindOfficeSectorSelection();
+})();
+</script>
+
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
