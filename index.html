@@ -985,7 +985,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل، مع حرف كبير وصغير ورقم"></div><div id="confirmPasswordWrap" class="hidden"><label>أعد كتابة كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="أعد إدخال كلمة المرور نفسها"></div>
  </div>
- <div id="emailVerificationHelp" class="notice hidden" role="status"><strong>تأكيد البريد الإلكتروني</strong><p>أرسلنا رمز التحقق إلى بريدك. افتح الرسالة وانسخ الرمز المكوّن من 6 أرقام.</p><div class="grid"><div><label for="signupOtpCode">رمز التحقق</label><input id="signupOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل رمز التحقق المكوّن من 6 أرقام"></div></div><div class="row"><button type="button" id="verifySignupOtpBtn">تأكيد الرمز وإكمال التسجيل</button><button type="button" class="secondary" id="resendSignupOtpBtn">إعادة إرسال الرمز</button></div><p id="signupOtpStatus" aria-live="polite"></p></div>
+ <div id="emailVerificationHelp" class="notice hidden" role="status"><strong>تأكيد البريد الإلكتروني</strong><p>أرسلنا رمز التحقق إلى بريدك. افتح الرسالة وانسخ الرمز المكوّن من 8 أرقام.</p><div class="grid"><div><label for="signupOtpCode">رمز التحقق</label><input id="signupOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="أدخل رمز التحقق المكوّن من 8 أرقام"></div></div><div class="row"><button type="button" id="verifySignupOtpBtn">تأكيد الرمز وإكمال التسجيل</button><button type="button" class="secondary" id="resendSignupOtpBtn">إعادة إرسال الرمز</button></div><p id="signupOtpStatus" aria-live="polite"></p></div>
  <div id="signupFields" class="hidden">
   <div class="signup-intro">
    <span class="signup-step">إنشاء ملف مهني جديد</span>
@@ -1783,7 +1783,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  }
  async function verifySignupOtp(){
   clearMsg();const email=$("email").value.trim(),token=$("signupOtpCode").value.trim();
-  if(!/^[0-9]{6}$/.test(token)){msg("أدخل رمز التحقق المكوّن من 6 أرقام.","error");$("signupOtpCode").focus();return;}
+  if(!/^[0-9]{8}$/.test(token)){msg("أدخل رمز التحقق المكوّن من 8 أرقام.","error");$("signupOtpCode").focus();return;}
   const button=$("verifySignupOtpBtn");button.disabled=true;button.textContent="جارٍ التحقق…";
   try{
    const {data,error}=await db.auth.verifyOtp({email,token,type:"email"});
