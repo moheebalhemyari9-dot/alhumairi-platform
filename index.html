@@ -1815,7 +1815,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   if(!token){msg("أدخل رمز التأكيد الذي وصلك في البريد الإلكتروني.","error");$("signupOtpCode").focus();return;}
   button.disabled=true;button.textContent="جارٍ التحقق…";
   try{
-   const {data,error}=await db.auth.verifyOtp({email,token,type:"signup"});
+   const {data,error}=await db.auth.verifyOtp({email,token,type:"email"});
    if(error)throw error;
    if(!data?.session?.user)throw new Error("تم التحقق لكن لم تصل جلسة الحساب. حاول تسجيل الدخول.");
    await refreshSession(data.session);
