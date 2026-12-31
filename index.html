@@ -982,7 +982,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div class="grid" style="margin-bottom:12px"><button type="button" class="secondary" data-account-type="candidate">الكوادر الطبية</button><button type="button" class="secondary" data-account-type="facility">المنشآت والمؤسسات</button><button type="button" class="secondary" data-account-type="agency">مكاتب التوظيف</button></div><p id="selectedAccountLabel" class="notice">اختر القسم المطلوب.</p><div id="sessionDiagnostics" class="notice hidden" role="status" style="white-space:pre-wrap"></div>
  <div class="grid">
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
-  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" minlength="12" placeholder="12 حرفاً على الأقل، مع حرف كبير وصغير ورقم"></div><div id="confirmPasswordWrap" class="hidden"><label>أعد كتابة كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" placeholder="أعد إدخال كلمة المرور نفسها"></div>
+  <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل، مع حرف كبير وصغير ورقم"></div><div id="confirmPasswordWrap" class="hidden"><label>أعد كتابة كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="أعد إدخال كلمة المرور نفسها"></div>
  </div>
  <div id="emailVerificationHelp" class="notice hidden" role="status"><strong>خطوات تأكيد البريد الإلكتروني:</strong><ol><li>افتح بريدك الإلكتروني.</li><li>ابحث عن رسالة تأكيد منصة الحميري، وافحص مجلد Spam إذا لم تجدها.</li><li>اضغط رابط تأكيد البريد الإلكتروني.</li><li>ارجع إلى المنصة واختر القسم نفسه.</li><li>سجّل الدخول بالبريد وكلمة المرور لإكمال بياناتك وصورتك الشخصية.</li></ol></div>
  <div id="signupFields" class="hidden">
@@ -1833,7 +1833,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  const email=$("email").value.trim(),password=$("password").value,confirmation=$("confirmPassword").value;
  if(!["candidate","facility","agency"].includes(selectedAccountType)){notify("اختر نوع الحساب أولاً.","error");return;}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notify("أدخل بريداً إلكترونياً صحيحاً.","error");$("email").focus();return;}
- if(password.length<12||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){notify("كلمة المرور يجب أن تكون 12 حرفاً على الأقل، وتحتوي حرفاً كبيراً وصغيراً ورقماً.","error");$("password").focus();return;}
+ if(password.length<8||!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)){notify("كلمة المرور يجب أن تكون 8 أحرف على الأقل، وتحتوي حرفاً كبيراً وصغيراً ورقماً.","error");$("password").focus();return;}
  if(password!==confirmation){notify("كلمتا المرور غير متطابقتين.","error");$("confirmPassword").focus();return;}
  if(button){button.disabled=true;button.textContent="جارٍ إنشاء الحساب…";}
  try{
