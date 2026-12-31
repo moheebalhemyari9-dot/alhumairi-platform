@@ -2188,7 +2188,7 @@ async function adminOrganizations(){
     const typeOptions=types.map(([v,l])=>'<option value="'+v+'" '+(o.organization_type===v?"selected":"")+'>'+l+'</option>').join("");
     const sectorEditor=o.organization_type==="recruitment_office"?'<select multiple size="5" data-orgsectors="'+o.id+'" style="min-width:150px;max-width:190px">'+sectors.map(([v,l])=>'<option value="'+v+'" '+((o.service_sectors||[]).includes(v)?"selected":"")+'>'+l+'</option>').join("")+'</select><small class="muted">يمكن اختيار عدة قطاعات.</small>':"—";
     return '<tr><td><input data-orgname="'+o.id+'" value="'+esc(o.name||"")+'" aria-label="اسم الجهة"></td><td><select data-orgtype="'+o.id+'">'+typeOptions+'</select></td><td>'+sectorEditor+'</td><td><input data-orgcity="'+o.id+'" value="'+esc(o.city||"")+'" placeholder="المدينة"><input data-orgcountry="'+o.id+'" value="'+esc(o.country||"")+'" placeholder="الدولة" style="margin-top:5px"></td><td><select data-orgstatus="'+o.id+'"><option value="pending" '+(o.verification_status==="pending"?"selected":"")+' >قيد المراجعة</option><option value="verified" '+(o.verification_status==="verified"?"selected":"")+' >معتمدة</option><option value="rejected" '+(o.verification_status==="rejected"?"selected":"")+' >مرفوضة</option><option value="suspended" '+(o.verification_status==="suspended"?"selected":"")+' >موقوفة</option></select></td><td><textarea data-notes="'+o.id+'" rows="2" placeholder="ملاحظات للإدارة فقط">'+esc(privateNotes.get(o.id)||"")+'</textarea></td><td><button class="secondary" data-saveorg="'+o.id+'">حفظ التعديلات</button><div class="muted">تسجيل: '+date(o.created_at)+'</div></td></tr>';
-   }).join("")+'</table></div>';
+   }).join("")+'</tbody></table></div>';
    box.querySelectorAll("[data-saveorg]").forEach(btn=>btn.onclick=async()=>{
     const id=btn.dataset.saveorg;
     const value=(key)=>box.querySelector('[data-'+key+'="'+id+'"]').value.trim();
@@ -2514,9 +2514,9 @@ async function adminPartnerRequests(){
   if(!data?.length){box.textContent="لا توجد طلبات مكاتب شريكة حتى الآن.";return;}
   const privateNotes=await adminPrivateNotes("partner_office_requests",data.map(r=>r.id));
   const labels={pending:"قيد المراجعة",approved:"مقبول مبدئياً",rejected:"مرفوض",needs_info:"بانتظار استكمال البيانات"};const sectorLabels={medical:"طبي",administrative:"إداري",finance:"مالي ومحاسبي",engineering:"هندسي",technology:"تقني",business:"إدارة وأعمال",sales_marketing:"مبيعات وتسويق",education:"تعليمي",legal:"قانوني",logistics:"لوجستي",support:"خدمات مساندة",other:"أخرى"};
-  box.innerHTML='<div style="overflow-x:auto"><table><tr><th>المكتب والمسؤول</th><th>التواصل والموقع</th><th>الترخيص ومناطق العمل والقطاعات والخبرة</th><th>الحالة وملاحظات الإدارة</th><th>الإجراء</th></tr>'+data.map(r=>{
+  box.innerHTML='<div class="partner-requests-table-wrap"><table class="partner-requests-table"><thead><tr><th>المكتب والمسؤول</th><th>التواصل والموقع</th><th>الترخيص ومناطق العمل والقطاعات والخبرة</th><th>الحالة وملاحظات الإدارة</th><th>الإجراء</th></tr></thead><tbody>'+data.map(r=>{
    const canReview=["pending","needs_info"].includes(r.status);
-   return '<tr><td><b>'+esc(r.office_name||"—")+'</b><br>'+esc(r.contact_person||"—")+'<br><small>معرّف الحساب: '+esc(r.user_id||"—")+'</small></td><td>'+esc(r.email||"—")+'<br>'+esc(r.phone||"—")+'<br>'+esc([r.city,r.country].filter(Boolean).join("، "))+'</td><td>الترخيص: '+esc(r.license_number||"غير مسجل")+'<br>المناطق: '+esc(Array.isArray(r.service_regions)?r.service_regions.join("، "):r.service_regions||"—")+'<br>قطاعات المكتب:<br><div class="partner-sector-picker" data-partner-sectors="'+r.id+'">'+Object.entries(sectorLabels).map(([v,l])=>'<button type="button" class="partner-sector-chip" data-sector="'+v+'" aria-pressed="'+((r.service_sectors||[]).includes(v)?"true":"false")+'">'+l+'</button>').join("")+'</div><small class="muted">اضغط على القطاع لتحديده أو إلغاء تحديده.</small><br>'+esc(r.experience_summary||"—")+'</td><td><b>'+esc(labels[r.status]||r.status||"—")+'</b><textarea data-partner-note="'+r.id+'" rows="2" placeholder="ملاحظات داخلية أو المطلوب استكماله">'+esc(privateNotes.get(r.id)||"")+'</textarea><select data-partner-status="'+r.id+'"><option value="pending" '+(r.status==="pending"?"selected":"")+'>قيد المراجعة</option><option value="needs_info" '+(r.status==="needs_info"?"selected":"")+'>طلب استكمال بيانات</option><option value="approved" '+(r.status==="approved"?"selected":"")+' >مقبول مبدئياً</option><option value="rejected" '+(r.status==="rejected"?"selected":"")+' >مرفوض</option></select><button class="secondary" data-save-partner="'+r.id+'">حفظ الملاحظة والحالة</button></td><td>'+(canReview?'<button data-approve="'+r.id+'">قبول مبدئي</button> <button class="danger" data-reject="'+r.id+'">رفض</button>':"تمت المراجعة")+'</td></tr>';
+   return '<tr><td data-label="المكتب والمسؤول"><b>'+esc(r.office_name||"—")+'</b><br>'+esc(r.contact_person||"—")+'<br><small>معرّف الحساب: '+esc(r.user_id||"—")+'</small></td><td data-label="التواصل والموقع">'+esc(r.email||"—")+'<br>'+esc(r.phone||"—")+'<br>'+esc([r.city,r.country].filter(Boolean).join("، "))+'</td><td data-label="الترخيص والقطاعات">الترخيص: '+esc(r.license_number||"غير مسجل")+'<br>المناطق: '+esc(Array.isArray(r.service_regions)?r.service_regions.join("، "):r.service_regions||"—")+'<br>قطاعات المكتب:<br><div class="partner-sector-picker" data-partner-sectors="'+r.id+'">'+Object.entries(sectorLabels).map(([v,l])=>'<button type="button" class="partner-sector-chip" data-sector="'+v+'" aria-pressed="'+((r.service_sectors||[]).includes(v)?"true":"false")+'">'+l+'</button>').join("")+'</div><small class="muted">اضغط على القطاع لتحديده أو إلغاء تحديده.</small><br>'+esc(r.experience_summary||"—")+'</td><td data-label="الحالة وملاحظات الإدارة"><b>'+esc(labels[r.status]||r.status||"—")+'</b><textarea data-partner-note="'+r.id+'" rows="2" placeholder="ملاحظات داخلية أو المطلوب استكماله">'+esc(privateNotes.get(r.id)||"")+'</textarea><select data-partner-status="'+r.id+'"><option value="pending" '+(r.status==="pending"?"selected":"")+'>قيد المراجعة</option><option value="needs_info" '+(r.status==="needs_info"?"selected":"")+'>طلب استكمال بيانات</option><option value="approved" '+(r.status==="approved"?"selected":"")+' >مقبول مبدئياً</option><option value="rejected" '+(r.status==="rejected"?"selected":"")+' >مرفوض</option></select><button class="secondary" data-save-partner="'+r.id+'">حفظ الملاحظة والحالة</button></td><td data-label="الإجراء">'+(canReview?'<button data-approve="'+r.id+'">قبول مبدئي</button> <button class="danger" data-reject="'+r.id+'">رفض</button>':"تمت المراجعة")+'</td></tr>';
   }).join("")+'</table></div>';
   box.querySelectorAll("[data-save-partner]").forEach(b=>b.onclick=async()=>{
    const id=b.dataset.savePartner,status=box.querySelector('[data-partner-status="'+id+'"]').value,notes=box.querySelector('[data-partner-note="'+id+'"]').value.trim(),sectorSelect=box.querySelector('[data-partner-sectors="'+id+'"]'),service_sectors=sectorSelect?Array.from(sectorSelect.querySelectorAll('[data-sector][aria-pressed="true"]')).map(x=>x.dataset.sector):[];
@@ -3447,6 +3447,27 @@ body.admin-route #adminPanel td button.danger{
 @media(max-width:700px){
  body.admin-route #adminPanel .candidate-professional-card{padding:15px!important}
  body.admin-route #adminPanel th,body.admin-route #adminPanel td{font-size:13px!important;line-height:1.7!important}
+}
+</style>
+<style id="partner-requests-mobile-layout">
+.partner-requests-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.partner-requests-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.partner-requests-table th,.partner-requests-table td{vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.partner-requests-table td textarea,.partner-requests-table td select{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0}
+.partner-requests-table td button{max-width:100%;white-space:normal}
+.partner-requests-table select[data-partner-status] option{color:#172b49;background:#fff}
+@media(max-width:760px){
+ .partner-requests-table-wrap{overflow:visible}
+ .partner-requests-table,.partner-requests-table tbody,.partner-requests-table tr,.partner-requests-table td{display:block;width:100%;box-sizing:border-box}
+ .partner-requests-table thead{display:none}
+ .partner-requests-table tbody tr{margin:0 0 16px;padding:12px;border:1px solid #d8b96f;border-radius:14px;background:var(--card,#fff);box-shadow:0 5px 18px #071a3815}
+ .partner-requests-table tbody td{display:block;padding:10px 4px;border:0;border-bottom:1px solid var(--line,#dce3ed);min-width:0;text-align:right}
+ .partner-requests-table tbody td:last-child{border-bottom:0}
+ .partner-requests-table tbody td:before{content:attr(data-label);display:block;font-weight:800;color:var(--gold,#a77b2e);margin:0 0 7px;font-size:13px}
+ .partner-requests-table .partner-sector-picker{display:flex;flex-wrap:wrap;gap:7px}
+ .partner-requests-table .partner-sector-chip{min-height:38px;padding:8px 12px}
+ .partner-requests-table td textarea{min-height:76px}
+ .partner-requests-table td select{min-height:46px;font-size:16px}
 }
 </style>
 </body></html>
