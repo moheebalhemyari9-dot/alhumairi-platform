@@ -2381,6 +2381,8 @@ async function adminInbox(){
   $("agencySignupFields").classList.toggle("hidden",!(register&&type==="agency"));
   $("confirmPasswordWrap").classList.toggle("hidden",!register);
   $("emailVerificationHelp").classList.add("hidden");
+  $("signupOtpPanel")?.classList.add("hidden");
+  if($("signupOtpCode"))$("signupOtpCode").value="";
   signupMode=register;
   $("showSignupBtn").classList.toggle("hidden",register);
   $("signupBtn").classList.toggle("hidden",!register);
