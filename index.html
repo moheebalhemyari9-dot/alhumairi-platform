@@ -3004,7 +3004,9 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  $("memberPayCurrency").onchange=()=>{refreshAmount();renderPaymentInstructions();};$("memberPayCycle").onchange=refreshAmount;$("memberPayCity").onchange=refreshAmount;
  $("memberSubmitPayment").onclick=async()=>{
   const notice=$("memberSubscriptionNotice"),currency=$("memberPayCurrency").value,cycle=$("memberPayCycle").value,price=amount(selected);
-  if(!selected){notice.textContent="اختر الباقة أولاً.";return;}\n   const transferRef=$("memberTransferRef").value.trim();\n   if(!transferRef){notice.textContent="أدخل رقم الحوالة أولاً.";return;}
+  if(!selected){notice.textContent="اختر الباقة أولاً.";return;}
+   const transferRef=$("memberTransferRef").value.trim();
+   if(!transferRef){notice.textContent="أدخل رقم الحوالة أولاً.";return;}
   if(price==null||Number(price)<=0){notice.textContent="سعر هذه الباقة غير مضبوط بعد. يرجى مراجعة الإدارة.";return;}
   if(!selectedPaymentMethod||selectedPaymentMethod.currency!==currency){notice.textContent="اختر وسيلة تحويل متاحة لهذه العملة أولاً.";return;}
   const btn=$("memberSubmitPayment");btn.disabled=true;notice.textContent="جارٍ إرسال رقم الحوالة إلى الإدارة…";
