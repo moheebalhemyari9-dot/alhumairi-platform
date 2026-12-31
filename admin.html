@@ -1245,7 +1245,36 @@ body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu
    <button type="button" class="admin-menu-card" data-admin-page="adminAuditCard"><span>سجل التدقيق</span><small>راجع سجل عمليات الإدارة والإحالات والمقابلات.</small><b>فتح القسم ←</b></button>
    <button type="button" class="admin-menu-card" data-admin-page="adminMatchingCard"><span>المطابقة والترشيح</span><small>شغّل المطابقة وتابع الترشيحات المجهولة.</small><b>فتح القسم ←</b></button>
    <button type="button" class="admin-menu-card" data-admin-page="adminReferralsCard"><span>متابعة الترشيحات</span><small>تابع مراحل الترشيح المجهول دون كشف بيانات المرشحين.</small><b>فتح القسم ←</b></button>
+   <button type="button" class="admin-menu-card" data-admin-page="adminReleasesCard"><span>إدارة الإصدارات والتحديثات</span><small>سجّل كل إصدار وملفاته واختباراته وروابط النشر وخطة الرجوع.</small><b>فتح القسم ←</b></button>
   </div>
+ </section>
+ <section class="card" id="adminReleasesCard" style="margin:16px 0;border:1px solid #d8b15c">
+  <div class="section-title"><h3>سجل إصدارات منصة الحميري</h3><button type="button" class="secondary" id="refreshPlatformReleases">تحديث السجل</button></div>
+  <p class="muted">سجّل رقم الإصدار وتاريخ النشر والملفات المتأثرة ونوع التغيير ونتيجة الاختبار. احتفظ بمعرّف نشر سابق ورابطه لتسهيل الرجوع اليدوي من Vercel عند الحاجة.</p>
+  <div id="platformReleasesStatus" class="notice hidden" role="status" aria-live="polite"></div>
+  <form id="platformReleaseForm" class="card" style="margin:12px 0;padding:16px;background:var(--soft,#f5f7fb)">
+   <h4 id="platformReleaseFormTitle">إضافة إصدار جديد</h4>
+   <input id="platformReleaseId" type="hidden">
+   <div class="row">
+    <div><label for="platformReleaseVersion">رقم الإصدار *</label><input id="platformReleaseVersion" required maxlength="80" placeholder="مثال: 1.0.1 أو commit SHA مختصر"></div>
+    <div><label for="platformReleaseDate">تاريخ النشر</label><input id="platformReleaseDate" type="date"></div>
+   </div>
+   <label for="platformReleaseFiles">الملفات المتأثرة *</label><textarea id="platformReleaseFiles" required maxlength="6000" placeholder="ملف في كل سطر، مثال: admin.html"></textarea>
+   <div class="row">
+    <div><label for="platformReleaseType">نوع التغيير *</label><select id="platformReleaseType" required><option value="إضافة ميزة">إضافة ميزة</option><option value="إصلاح أخطاء">إصلاح أخطاء</option><option value="تحسينات">تحسينات</option><option value="تعديل تصميم">تعديل تصميم</option><option value="تحديث أمني">تحديث أمني</option><option value="تحديث قاعدة البيانات">تحديث قاعدة البيانات</option><option value="إصدار تجميعي">إصدار تجميعي</option></select></div>
+    <div><label for="platformReleaseTest">حالة الاختبار *</label><select id="platformReleaseTest" required><option value="not_verified">غير موثق</option><option value="in_progress">قيد الاختبار</option><option value="passed">ناجح</option><option value="failed">فاشل</option></select></div>
+   </div>
+   <label for="platformReleaseUrl">رابط النشر</label><input id="platformReleaseUrl" type="url" placeholder="https://...">
+   <div class="row">
+    <div><label for="platformReleaseRollbackId">معرّف نشر النسخة السابقة</label><input id="platformReleaseRollbackId" maxlength="180" placeholder="Vercel Deployment ID"></div>
+    <div><label for="platformReleaseRollbackUrl">رابط النسخة السابقة / الرجوع</label><input id="platformReleaseRollbackUrl" type="url" placeholder="رابط نشر Vercel السابق"></div>
+   </div>
+   <label for="platformReleaseNotes">ملاحظات</label><textarea id="platformReleaseNotes" maxlength="6000" placeholder="ملخص التغيير، نتيجة الفحص، وأي ملاحظات للرجوع..."></textarea>
+   <div class="row" style="align-items:center"><button type="submit" id="savePlatformRelease">حفظ الإصدار</button><button type="button" class="secondary" id="cancelPlatformReleaseEdit">إلغاء التعديل</button></div>
+   <small class="muted">لا يتم تنفيذ الرجوع تلقائياً من هذا النموذج؛ استخدم رابط النسخة السابقة ومعرّف النشر في لوحة Vercel بعد التأكد من النسخة المستهدفة.</small>
+  </form>
+  <div class="section-title"><h4>الإصدارات المسجلة</h4><span class="muted" id="platformReleaseCount">—</span></div>
+  <div id="platformReleasesList" class="muted">جارٍ تحميل سجل الإصدارات…</div>
  </section>
  <div class="card" id="adminAuditCard" style="margin:16px 0;border:1px solid #d8b15c">
   <div class="section-title"><h3>سجل تدقيق عمليات الإدارة</h3><button class="secondary" id="refreshAdminAudit">تحديث السجل</button></div>
@@ -3447,4 +3476,5 @@ body.admin-route #adminPanel td button.danger{
  body.admin-route #adminPanel th,body.admin-route #adminPanel td{font-size:13px!important;line-height:1.7!important}
 }
 </style>
+<script src="/release-management.js?v=20261231-1" defer></script>
 </body></html>
