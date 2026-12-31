@@ -1194,8 +1194,8 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   <label>العملة<select id="memberPayCurrency"><option value="YER">ريال يمني (YER)</option><option value="USD">دولار أمريكي (USD)</option></select></label>
   <label>سوق الريال اليمني<select id="memberPayCity"><option value="sanaa">صنعاء — الطبعة القديمة</option><option value="aden">عدن — الطبعة الجديدة</option></select></label>
   <label>دورة الاشتراك<select id="memberPayCycle"><option value="monthly">شهري</option><option value="yearly">سنوي (شهران مجاناً)</option></select></label>
-  <label>رقم الحوالة أو مرجع التحويل<input id="memberTransferRef" maxlength="120" placeholder="رقم العملية أو اسم جهة التحويل"></label>
-  <label>صورة الإيصال أو PDF<input id="memberProofFile" type="file" accept="image/jpeg,image/png,application/pdf"></label>
+  <label>رقم الحوالة <input id="memberTransferRef" maxlength="120" required placeholder="اكتب رقم الحوالة كما يظهر في إشعار التحويل"></label>
+  <p class="muted">أرسل رقم الحوالة فقط؛ سيصل الطلب إلى إدارة المنصة لمطابقته وتفعيل الباقة بعد التحقق.</p>
   <p id="memberPaymentAmount" class="muted"></p>
   <button type="button" id="memberSubmitPayment">إرسال الطلب للإدارة</button><p id="memberSubscriptionNotice" aria-live="polite"></p>
  </div>
@@ -3003,21 +3003,21 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
  }
  $("memberPayCurrency").onchange=()=>{refreshAmount();renderPaymentInstructions();};$("memberPayCycle").onchange=refreshAmount;$("memberPayCity").onchange=refreshAmount;
  $("memberSubmitPayment").onclick=async()=>{
-  const notice=$("memberSubscriptionNotice"),file=$("memberProofFile").files?.[0],currency=$("memberPayCurrency").value,cycle=$("memberPayCycle").value,price=amount(selected);
+  const notice=$("memberSubscriptionNotice"),currency=$("memberPayCurrency").value,cycle=$("memberPayCycle").value,price=amount(selected);
   if(!selected){notice.textContent="اختر الباقة أولاً.";return;}\n   const transferRef=$("memberTransferRef").value.trim();\n   if(!transferRef){notice.textContent="أدخل رقم الحوالة أولاً.";return;}
   if(price==null||Number(price)<=0){notice.textContent="سعر هذه الباقة غير مضبوط بعد. يرجى مراجعة الإدارة.";return;}
   if(!selectedPaymentMethod||selectedPaymentMethod.currency!==currency){notice.textContent="اختر وسيلة تحويل متاحة لهذه العملة أولاً.";return;}
-  if(!["image/jpeg","image/png","application/pdf"].includes(file.type)||file.size>5*1024*1024){notice.textContent="الإيصال يجب أن يكون JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت.";return;}
-  const btn=$("memberSubmitPayment");btn.disabled=true;notice.textContent="جارٍ إرسال طلب الاشتراك…";
+  const btn=$("memberSubmitPayment");btn.disabled=true;notice.textContent="جارٍ إرسال رقم الحوالة إلى الإدارة…";
   try{
-   const path=user.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const {error:ue}=await db.storage.from("subscription-proofs").upload(path,file,{contentType:file.type,upsert:false});if(ue)throw ue;
-   const {data:s,error:se}=await db.rpc("request_paid_subscription",{p_plan_id:selected.id,p_billing_cycle:cycle,p_currency:currency,p_transfer_reference:$("memberTransferRef").value.trim()||null,p_proof_object_path:path,p_yer_market:$("memberPayCity").value,p_payment_method_id:selectedPaymentMethod.id});
-   if(se){await db.storage.from("subscription-proofs").remove([path]);throw se;}
-   notice.textContent="وصل طلبك وإيصال التحويل إلى الإدارة. ستبقى الباقة قيد المراجعة حتى اعتماد الدفع.";
+   const {data:s,error:se}=await db.rpc("request_paid_subscription",{p_plan_id:selected.id,p_billing_cycle:cycle,p_currency:currency,p_transfer_reference:transferRef,p_proof_object_path:null,p_yer_market:$("memberPayCity").value,p_payment_method_id:selectedPaymentMethod.id});
+   if(se)throw se;
+   if(!s)throw new Error("لم يؤكد النظام استلام طلب الاشتراك.");
+   notice.textContent="وصل رقم الحوالة وطلب الاشتراك إلى الإدارة بنجاح. ستبقى الباقة بانتظار مطابقة الحوالة واعتمادها.";
+   $("memberTransferRef").value="";
+   $("memberCurrentSubscription").textContent="طلب اشتراكك وصل إلى الإدارة — بانتظار مطابقة رقم الحوالة.";
   }catch(e){notice.textContent="تعذر إرسال الطلب: "+(e.message||"خطأ غير معروف");}
   finally{btn.disabled=false;}
- };
+
  db.auth.onAuthStateChange((_event,session)=>{if(session?.user){user=session.user;boot().catch(()=>{});}else{box.style.display="none";user=null;role=null;}});
  boot().catch(()=>{});
 })();
