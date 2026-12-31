@@ -2422,7 +2422,7 @@ async function reviewFacilityRequest(id,status){
    }
   await adminRest("facility_registration_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}});
   if(status==="approved")await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:req.user_id,new_role:"facility",new_status:"active"}});
-  if(status==="rejected")await adminNotifyMember(req.user_id,"لم تتم الموافقة على طلب المنشأة","راجعت إدارة منصة الحميري طلب تسجيل المنشأة ولم تتم الموافقة عليه. يرجى التواصل مع الإدارة المركزية إذا كنت تحتاج إلى توضيح.","account_status");
+  if(status==="rejected")await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:req.user_id,new_role:"facility",new_status:"suspended"}});
   msg(status==="approved"?"تم قبول المنشأة وربطها بحسابها. تبقى الجهة بانتظار اعتماد الترخيص قبل الترشيح، وقد أُرسل إشعار لصاحب الحساب.":"تم رفض طلب المنشأة وإرسال إشعار لصاحب الحساب.","success");
   await adminFacilityRequests();await adminOrganizations();await adminPartnerDirectory();
  }catch(e){msg("تعذر تنفيذ القرار: "+e.message,"error");}
@@ -2569,7 +2569,7 @@ async function approvePartnerRequest(id){
 }
 async function rejectPartnerRequest(id){
  if(!confirm("تأكيد رفض طلب الشراكة؟"))return;
- try{const {data}=await adminRest("partner_office_requests?select=id,status&id=eq."+encodeURIComponent(id));if(!data?.[0]||!["pending","needs_info"].includes(data[0].status))throw new Error("الطلب غير متاح للمراجعة أو تمت مراجعته مسبقاً.");await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});await adminNotifyMember(data[0].user_id,"لم تتم الموافقة على طلب مكتبك","راجعت إدارة منصة الحميري طلب مكتبك ولم تتم الموافقة عليه. إذا كنت ترى أن هناك معلومات إضافية مهمة، يرجى التواصل مع الإدارة المركزية.","account_status");msg("تم رفض الطلب وإرسال إشعار لصاحب المكتب.","success");await adminPartnerRequests();}
+ try{const {data}=await adminRest("partner_office_requests?select=id,status&id=eq."+encodeURIComponent(id));if(!data?.[0]||!["pending","needs_info"].includes(data[0].status))throw new Error("الطلب غير متاح للمراجعة أو تمت مراجعته مسبقاً.");await adminRest("partner_office_requests?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:{status:"rejected",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}});await adminRest("rpc/admin_set_profile_access",{method:"POST",body:{target_user_id:data[0].user_id,new_role:"agency",new_status:"suspended"}});msg("تم رفض الطلب وتحديث حالة الحساب وإرسال إشعار لصاحبه.","success");await adminPartnerRequests();}
  catch(error){msg("تعذر رفض الطلب: "+error.message,"error");}
 }
 async function loadAgencyStatus(){const box=$("agencyVerificationStatus");const {data,error}=await db.from("organizations").select("name,verification_status").eq("owner_user_id",currentUser.id).eq("organization_type","recruitment_office").maybeSingle();if(error){box.textContent="تعذر تحميل حالة المكتب: "+error.message;return;}if(!data){box.textContent="لا يوجد سجل مكتب مرتبط بهذا الحساب. تواصل مع الإدارة.";return;}const state={pending:"بانتظار التحقق من الوثائق",verified:"المكتب معتمد",rejected:"الاعتماد مرفوض",suspended:"الاعتماد موقوف"};box.textContent="المكتب: "+data.name+" — "+(state[data.verification_status]||data.verification_status);}
