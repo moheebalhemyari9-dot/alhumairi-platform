@@ -906,6 +906,18 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>جميع الإعلانات تخضع لموافقة الإدارة. لا تظهر بيانات البائعين، وطلبات الشراء تمر عبر إدارة الحميري.</span></div>
 </section>
 
+<section id="partnerOfficesSection" class="jobs-showcase" aria-labelledby="partnerOfficesTitle">
+ <div class="jobs-showcase-top">
+  <div class="jobs-showcase-copy">
+   <span class="jobs-showcase-eyebrow">مكاتب التوظيف الشريكة</span>
+   <h2 id="partnerOfficesTitle">مكاتب معتمدة لدى منصة الحميري</h2>
+   <p>تعرّف على المكاتب الشريكة. جميع طلبات التواصل والتنسيق تتم حصرياً عبر إدارة منصة الحميري.</p>
+  </div>
+ </div>
+ <div id="homePartnerOffices" class="job-grid" aria-live="polite"><div class="auction-empty"><strong>جارٍ تحميل المكاتب الشريكة…</strong></div></div>
+ <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>نحافظ على خصوصية بيانات المكاتب؛ لا تُعرض أرقام الهواتف أو عناوين البريد أو وسائل التواصل.</span></div>
+</section>
+
  <section id="jobsSection" class="jobs-showcase" aria-labelledby="publishedJobsTitle">
  <div class="jobs-showcase-top">
   <div class="jobs-showcase-copy">
@@ -3088,6 +3100,27 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   });
  }
  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bind); else bind();
+})();
+</script>
+
+<script id="public-partner-offices">
+(function(){
+ const box=document.getElementById("homePartnerOffices");
+ if(!box||!window.supabase?.createClient)return;
+ const client=window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM");
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function load(){
+  try{
+   const {data,error}=await client.rpc("public_recruitment_offices");
+   if(error)throw error;
+   if(!data?.length){box.innerHTML='<div class="auction-empty"><strong>سيتم عرض المكاتب الشريكة بعد قبول طلباتها من الإدارة.</strong></div>';return;}
+   box.innerHTML=data.map(o=>'<article class="job partner-office-public-card"><div class="jobs-showcase-eyebrow">مكتب توظيف شريك</div><h3>'+esc(o.name)+'</h3><p>التنسيق والتواصل عبر إدارة منصة الحميري.</p><span class="tag">شريك معتمد</span></article>').join("");
+  }catch(error){
+   console.error("تعذر تحميل المكاتب الشريكة:",error);
+   box.innerHTML='<div class="auction-empty"><strong>تعذر تحميل المكاتب الشريكة حالياً.</strong></div>';
+  }
+ }
+ load();
 })();
 </script>
 
