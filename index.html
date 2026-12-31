@@ -984,7 +984,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   <div><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
   <div><label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل، مع حرف كبير وصغير ورقم"></div><div id="confirmPasswordWrap" class="hidden"><label>أعد كتابة كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="أعد إدخال كلمة المرور نفسها"></div>
  </div>
- <div id="emailVerificationHelp" class="notice hidden" role="status"><strong>خطوات تأكيد البريد الإلكتروني:</strong><ol><li>افتح بريدك الإلكتروني.</li><li>ابحث عن رسالة تأكيد منصة الحميري، وافحص مجلد Spam إذا لم تجدها.</li><li>اضغط رابط تأكيد البريد الإلكتروني.</li><li>ارجع إلى المنصة واختر القسم نفسه.</li><li>سجّل الدخول بالبريد وكلمة المرور لإكمال بياناتك وصورتك الشخصية.</li></ol></div>
+ <div id="emailVerificationHelp" class="notice hidden" role="status"><strong>تأكيد البريد الإلكتروني</strong><p>أرسلنا رمز التحقق إلى بريدك. افتح الرسالة وانسخ الرمز المكوّن من 6 أرقام.</p><div class="grid"><div><label for="signupOtpCode">رمز التحقق</label><input id="signupOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل رمز التحقق المكوّن من 6 أرقام"></div></div><div class="row"><button type="button" id="verifySignupOtpBtn">تأكيد الرمز وإكمال التسجيل</button><button type="button" class="secondary" id="resendSignupOtpBtn">إعادة إرسال الرمز</button></div><p id="signupOtpStatus" aria-live="polite"></p></div>
  <div id="signupFields" class="hidden">
   <div class="signup-intro">
    <span class="signup-step">إنشاء ملف مهني جديد</span>
@@ -1775,6 +1775,34 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    await loadMyApps();
   });
  }
+ async function verifySignupOtp(){
+  clearMsg();const email=$("email").value.trim(),token=$("signupOtpCode").value.trim();
+  if(!/^[0-9]{6}$/.test(token)){msg("أدخل رمز التحقق المكوّن من 6 أرقام.","error");$("signupOtpCode").focus();return;}
+  const button=$("verifySignupOtpBtn");button.disabled=true;button.textContent="جارٍ التحقق…";
+  try{
+   const {data,error}=await db.auth.verifyOtp({email,token,type:"email"});
+   if(error)throw error;
+   if(!data?.session)throw new Error("تم التحقق، لكن لم تصل جلسة الدخول. سجّل الدخول بالبريد وكلمة المرور.");
+   $("emailVerificationHelp").classList.add("hidden");
+   await refreshSession(data.session);
+   notify("تم تأكيد البريد الإلكتروني بنجاح. أكمل بيانات الحساب لإرسالها إلى الإدارة للمراجعة.","success");
+   if(profile?.onboarding_completed===false)showOnboardingForm(profile.role);
+   else if(!profile)notify("تم تأكيد البريد، لكن تعذر تحميل بيانات الملف الآن. حدّث الصفحة ثم سجّل الدخول لإكمالها.","error");
+  }catch(e){msg("تعذر تأكيد الرمز: "+(e?.message||"تحقق من الرمز وحاول مرة أخرى."),"error");}
+  finally{button.disabled=false;button.textContent="تأكيد الرمز وإكمال التسجيل";}
+ }
+ async function resendSignupOtp(){
+  const email=$("email").value.trim(),button=$("resendSignupOtpBtn");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني الذي استخدمته للتسجيل.","error");return;}
+  button.disabled=true;button.textContent="جارٍ الإرسال…";
+  try{
+   const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://alhumairi-platform.vercel.app"}});
+   if(error)throw error;
+   $("signupOtpStatus").textContent="تم طلب إرسال رمز جديد. افحص الوارد ومجلد Spam.";
+   msg("إذا كان الحساب غير مؤكّد، فسيصلك رمز تحقق جديد.","success");
+  }catch(e){msg("تعذر إعادة إرسال الرمز: "+(e?.message||"حاول بعد قليل."),"error");}
+  finally{button.disabled=false;button.textContent="إعادة إرسال الرمز";}
+ }
  async function resendConfirmation(){
   clearMsg();const email=$("email").value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("اكتب البريد الإلكتروني نفسه الذي استخدمته عند إنشاء الحساب.","error");$("email").focus();return;}
@@ -1847,7 +1875,10 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    else if(!profile)notify("تم إنشاء الحساب، لكن تعذر تحميل بيانات الملف الآن. حدّث الصفحة ثم سجّل الدخول لإكمالها.","error");
   }else{
    $("emailVerificationHelp").classList.remove("hidden");
-   notify("تم إنشاء الحساب. اتبع خطوات تأكيد البريد أعلاه، ثم سجّل الدخول لإكمال بياناتك.","success");
+   $("signupOtpCode").value="";
+   $("signupOtpStatus").textContent="أدخل الرمز الذي وصلك إلى بريدك الإلكتروني.";
+   $("signupOtpCode").focus();
+   notify("تم إنشاء الحساب مبدئياً. أدخل رمز البريد لتفعيل الحساب وإكمال التسجيل.","success");
   }
  }catch(e){notify("تعذر إنشاء الحساب: "+(e?.message||"تحقق من البيانات والاتصال."),"error");}
  finally{if(button){button.disabled=false;button.textContent="إنشاء الحساب";}}
@@ -2377,6 +2408,7 @@ async function adminInbox(){
  $("showSignupBtn").onclick=()=>chooseAccountType(selectedAccountType,true);
  $("refreshReviewsBtn").onclick=loadPlatformReviews;$("submitReviewBtn").onclick=submitPlatformReview;
  $("loginBtn").onclick=login;$("signupBtn").onclick=signup;$("resendConfirmationBtn").onclick=resendConfirmation;
+ $("verifySignupOtpBtn").onclick=verifySignupOtp;$("resendSignupOtpBtn").onclick=resendSignupOtp;
  $("logoutBtn").addEventListener("click",async()=>{
   const button=$("logoutBtn");
   if(button.dataset.busy==="1")return;
