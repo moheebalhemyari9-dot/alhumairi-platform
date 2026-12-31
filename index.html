@@ -1190,7 +1190,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <p id="memberPlanPriceHint" class="muted" aria-live="polite">اختر مدة الاشتراك والعملة لعرض السعر المناسب.</p>
  <div id="memberPlansList" class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">جارٍ تحميل الباقات…</div>
  <div id="memberPaymentForm" class="card" style="display:none;margin-top:18px;padding:16px">
-  <h3>إرسال إيصال التحويل</h3><p id="memberSelectedPlan"></p><div id="memberPaymentInstructions" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ تحميل وسائل الدفع…</div>
+  <h3>إرسال رقم الحوالة للإدارة</h3><p id="memberSelectedPlan"></p><div id="memberPaymentInstructions" class="card" style="padding:12px;margin:12px 0" aria-live="polite">جارٍ تحميل وسائل الدفع…</div>
   <label>العملة<select id="memberPayCurrency"><option value="YER">ريال يمني (YER)</option><option value="USD">دولار أمريكي (USD)</option></select></label>
   <label>سوق الريال اليمني<select id="memberPayCity"><option value="sanaa">صنعاء — الطبعة القديمة</option><option value="aden">عدن — الطبعة الجديدة</option></select></label>
   <label>دورة الاشتراك<select id="memberPayCycle"><option value="monthly">شهري</option><option value="yearly">سنوي (شهران مجاناً)</option></select></label>
@@ -2998,13 +2998,13 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   </article>`).join("")||"لا توجد باقات منشورة لهذا القسم حالياً.";
   ["memberPlanCycleChoice","memberPlanCurrencyChoice","memberPlanMarketChoice"].forEach(id=>$(id).onchange=refreshPlanPriceChoices);
   refreshPlanPriceChoices();
-  list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ تفعيل الباقة…";const {data,error}=await db.rpc("activate_my_free_subscription");if(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+error.message;b.disabled=false;b.textContent="إعادة المحاولة";return;}$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك بنجاح.";b.textContent="الباقة المجانية مفعّلة";$("memberCurrentSubscription").textContent="اشتراكك الحالي: الباقة المجانية — نشط.";});
+  list.querySelectorAll("[data-free-plan]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ التفعيل فوراً…";try{const {data,error}=await db.rpc("activate_my_free_subscription");if(error)throw error;if(!data)throw new Error("لم يؤكد النظام تفعيل الباقة.");$("memberSubscriptionNotice").textContent="تم تفعيل الباقة المجانية لحسابك فوراً بنجاح.";b.textContent="الباقة المجانية مفعّلة";$("memberCurrentSubscription").textContent="اشتراكك الحالي: الباقة المجانية — نشط.";}catch(error){$("memberSubscriptionNotice").textContent="تعذر تفعيل الباقة المجانية: "+(error.message||"خطأ غير معروف");b.disabled=false;b.textContent="إعادة المحاولة";}});
   list.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{selected=plans.find(p=>p.id===b.dataset.plan);$("memberSelectedPlan").textContent="الباقة المختارة: "+selected.name_ar;form.style.display="block";refreshAmount();renderPaymentInstructions();form.scrollIntoView({behavior:"smooth",block:"center"});});
  }
  $("memberPayCurrency").onchange=()=>{refreshAmount();renderPaymentInstructions();};$("memberPayCycle").onchange=refreshAmount;$("memberPayCity").onchange=refreshAmount;
  $("memberSubmitPayment").onclick=async()=>{
   const notice=$("memberSubscriptionNotice"),file=$("memberProofFile").files?.[0],currency=$("memberPayCurrency").value,cycle=$("memberPayCycle").value,price=amount(selected);
-  if(!selected||!file){notice.textContent="اختر باقة وأرفق إيصال التحويل.";return;}
+  if(!selected){notice.textContent="اختر الباقة أولاً.";return;}\n   const transferRef=$("memberTransferRef").value.trim();\n   if(!transferRef){notice.textContent="أدخل رقم الحوالة أولاً.";return;}
   if(price==null||Number(price)<=0){notice.textContent="سعر هذه الباقة غير مضبوط بعد. يرجى مراجعة الإدارة.";return;}
   if(!selectedPaymentMethod||selectedPaymentMethod.currency!==currency){notice.textContent="اختر وسيلة تحويل متاحة لهذه العملة أولاً.";return;}
   if(!["image/jpeg","image/png","application/pdf"].includes(file.type)||file.size>5*1024*1024){notice.textContent="الإيصال يجب أن يكون JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت.";return;}
