@@ -4,7 +4,6 @@
     const panel = document.getElementById("authPanel");
     const anchor = document.getElementById("selectedAccountLabel");
     if (!panel || !anchor || document.getElementById("registrationGuideAssistant")) return;
-
     const style = document.createElement("style");
     style.textContent = `
       #registrationGuideAssistant{margin:14px 0;padding:15px 16px;border:1px solid #d7b45d;border-radius:16px;background:linear-gradient(125deg,#102b55,#174a80);color:#fff;box-shadow:0 10px 24px #102b5520}
@@ -20,85 +19,79 @@
       @media(prefers-reduced-motion:no-preference){#registrationGuideAssistant{animation:rga-in .35s ease-out}@keyframes rga-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
     `;
     document.head.appendChild(style);
-
     const box = document.createElement("aside");
     box.id = "registrationGuideAssistant";
     box.setAttribute("aria-live", "polite");
-    box.innerHTML = `
-      <div class="rga-head"><span class="rga-icon" aria-hidden="true">ح</span><div><h4>مساعد التسجيل في منصة الحميري</h4><span style="font-size:11px;color:#e6d4a8">معك خطوة بخطوة</span></div></div>
-      <p id="rgaMessage">أهلاً بك! يسعدنا انضمامك إلى منصة الحميري. اختر القسم المناسب، وسأرشدك في التسجيل خطوة بخطوة.</p>
-      <div class="rga-actions"><button type="button" id="rgaNext">ابدأ معي</button><button type="button" class="rga-quiet" id="rgaSkip">إخفاء المساعد</button></div>
-      <div class="rga-progress" id="rgaProgress">إرشاد واضح، وبياناتك تبقى تحت إشراف إدارة المنصة.</div>`;
+    box.innerHTML = `<div class="rga-head"><span class="rga-icon" aria-hidden="true">ح</span><div><h4>مساعد التسجيل في منصة الحميري</h4><span style="font-size:11px;color:#e6d4a8">معك خطوة بخطوة</span></div></div><p id="rgaMessage">أهلاً بك! يسعدنا انضمامك إلى منصة الحميري. اختر القسم المناسب، وسأرشدك في التسجيل خطوة بخطوة.</p><div class="rga-actions"><button type="button" id="rgaNext">ابدأ معي</button><button type="button" class="rga-quiet" id="rgaSkip">إخفاء المساعد</button></div><div class="rga-progress" id="rgaProgress">إرشاد واضح، وبياناتك تبقى تحت إشراف إدارة المنصة.</div>`;
     anchor.insertAdjacentElement("afterend", box);
-
     const message = document.getElementById("rgaMessage");
     const progress = document.getElementById("rgaProgress");
     const next = document.getElementById("rgaNext");
     const visible = el => !!el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none";
-    const accountName = () => {
-      const label = (document.getElementById("selectedAccountLabel")?.textContent || "").trim();
-      return label && !label.includes("اختر القسم") ? label : "";
-    };
-    const say = (text, step) => { message.textContent = text; progress.textContent = step || "أنت تتقدم بشكل جيد، خذ وقتك وأكمل بهدوء."; };
-    const focusField = el => { if (!el) return false; el.focus({preventScroll:false}); el.scrollIntoView({behavior:"smooth",block:"center"}); return true; };
-
+    const say = (text, step) => { message.textContent = text; progress.textContent = step; };
+    const focusField = el => { if (el) { el.focus({preventScroll:false}); el.scrollIntoView({behavior:"smooth",block:"center"}); } };
+    const selected = () => (document.getElementById("selectedAccountLabel")?.textContent || "").trim();
+    const forms = () => ["signupFields","otherSignupFields","facilitySignupFields","agencySignupFields"].map(id=>document.getElementById(id)).filter(visible);
     const guide = () => {
-      if (!accountName()) {
-        say("أول خطوة: اختر نوع حسابك من البطاقات أعلاه. إذا كنت تبحث عن فرصة عمل فاختر الكوادر، وإذا كنت تمثل منشأة أو مكتب توظيف فاختر القسم الخاص بك.", "الخطوة ١ من ٣ — اختيار نوع الحساب");
+      const label = selected();
+      if (!label || label.includes("اختر القسم")) {
+        say("أولاً اختر نوع الحساب: الكوادر الطبية والإدارية والهندسية إذا كنت تبحث عن عمل، أو المنشآت والمؤسسات، أو مكاتب التوظيف إذا كنت تمثل جهة.", "الخطوة ١ — اختيار القسم");
         panel.querySelector('[data-account-type="candidate"]')?.focus();
         return;
       }
-      const signupFields = document.getElementById("signupFields");
-      const otherFields = document.getElementById("otherSignupFields");
-      const profileVisible = visible(signupFields) || visible(otherFields);
-      const signupButton = document.getElementById("showSignupBtn");
-      if (!profileVisible && signupButton && visible(signupButton)) {
-        say("ممتاز، اخترت " + accountName() + ". أدخل بريدك الإلكتروني وكلمة مرور قوية، ثم اضغط «إنشاء حساب جديد» لإكمال بياناتك. لا تشارك كلمة المرور مع أي شخص.", "الخطوة ٢ من ٣ — البريد الإلكتروني وكلمة المرور");
-        focusField(document.getElementById("email"));
-        next.textContent = "التالي: بيانات الحساب";
+      const signupChoice = document.getElementById("showSignupBtn");
+      if (visible(signupChoice)) {
+        say("تم اختيار القسم بنجاح. اضغط الآن زر «"+(signupChoice.textContent.trim()||"إنشاء حساب جديد")+"» حتى نفتح نموذج التسجيل الخاص بهذا القسم.", "الخطوة ٢ — فتح نموذج إنشاء الحساب");
+        focusField(signupChoice);
         return;
       }
       const email = document.getElementById("email");
       const password = document.getElementById("password");
       const confirm = document.getElementById("confirmPassword");
-      if (!email?.value.trim()) { say("ابدأ بكتابة بريد إلكتروني تستخدمه ويمكنك فتحه؛ ستحتاج إليه لتأكيد الحساب واستلام الرسائل.", "الخطوة ٢ من ٣ — البريد الإلكتروني"); focusField(email); return; }
-      if (!password?.value) { say("الآن اختر كلمة مرور قوية لا تقل عن ١٢ حرفاً، واجعلها خاصة بهذا الحساب.", "الخطوة ٢ من ٣ — كلمة المرور"); focusField(password); return; }
-      if (visible(document.getElementById("confirmPasswordWrap")) && !confirm?.value) { say("أعد كتابة كلمة المرور نفسها للتأكد من عدم وجود خطأ.", "الخطوة ٢ من ٣ — تأكيد كلمة المرور"); focusField(confirm); return; }
-      if (!profileVisible) {
-        say("أحسنت! اضغط «إنشاء حساب جديد» للانتقال إلى بيانات الملف. سأساعدك في إكمالها.", "الخطوة ٢ من ٣ — متابعة التسجيل");
-        signupButton?.click();
+      if (!email?.value.trim()) { say("اكتب بريدك الإلكتروني الصحيح الذي تستطيع فتحه؛ ستحتاج إليه لتأكيد الحساب واستلام إشعارات المنصة.", "الخطوة ٣ — البريد الإلكتروني"); focusField(email); return; }
+      if (!password?.value) { say("اختر كلمة مرور قوية لا تقل عن ١٢ حرفاً، وتحتوي حرفاً كبيراً وحرفاً صغيراً ورقماً. لا تشاركها مع أحد.", "الخطوة ٣ — كلمة المرور"); focusField(password); return; }
+      if (visible(document.getElementById("confirmPasswordWrap")) && !confirm?.value) { say("أعد كتابة كلمة المرور نفسها في خانة التأكيد.", "الخطوة ٣ — تأكيد كلمة المرور"); focusField(confirm); return; }
+      const activeForms = forms();
+      const missing = activeForms.flatMap(form=>[...form.querySelectorAll("input,select,textarea")]).find(el=>el.required&&!el.disabled&&!String(el.value||"").trim());
+      if (missing) {
+        say("ممتاز، بيانات الدخول جاهزة. أكمل الآن بياناتك الشخصية أو بيانات الجهة، خصوصاً الحقول المطلوبة التي تحمل علامة النجمة (*). أنت تتقدم بشكل رائع.", "الخطوة ٤ — إكمال البيانات");
+        focusField(missing);
+        next.textContent = "تابع إكمال التسجيل";
         return;
       }
-      const fields = visible(signupFields) ? signupFields : otherFields;
-      const required = [...(fields?.querySelectorAll("input,select,textarea") || [])].find(el => el.required && !el.disabled && !String(el.value || "").trim());
-      if (required) {
-        say("وصلت إلى بيانات الملف. املأ الحقول المطلوبة (*) بدقة، وسنبدأ بالحقل التالي الناقص. أنت قريب من إكمال التسجيل.", "الخطوة ٣ من ٣ — البيانات المهنية");
-        focusField(required);
-        next.textContent = "تابع إلى الحقل التالي";
+      if (activeForms.length) {
+        say("أحسنت! راجع البيانات التي أدخلتها، ثم اضغط زر إنشاء الحساب لإرسال الطلب. إذا كان هناك حقل مطلوب لم تملأه فسيظهر لك تنبيه.", "الخطوة الأخيرة — مراجعة وإرسال");
+        next.textContent = "مراجعة وإرسال";
         return;
       }
-      say("رائع! أكمل أي بيانات اختيارية تحتاج إليها، ثم اضغط زر إنشاء الحساب أو حفظ البيانات الظاهر في النموذج. بعد الإرسال تراجع الإدارة الحساب وتفعّله بعد التحقق؛ المساعد لا يمنح صلاحية التقديم تلقائياً.", "الخطوة الأخيرة — المراجعة والتفعيل");
-      next.textContent = "مراجعة البيانات";
+      say("بعد إنشاء الحساب، افتح رسالة التأكيد في بريدك الإلكتروني واضغط رابط التأكيد. ثم ارجع إلى المنصة وسجّل الدخول لإكمال ملفك إذا طُلب منك ذلك.", "الخطوة التالية — تأكيد البريد الإلكتروني");
+      next.textContent = "إرشادات تأكيد البريد";
     };
-
     next.addEventListener("click", guide);
-    document.getElementById("rgaSkip").addEventListener("click", () => { box.classList.add("hidden"); });
-    panel.addEventListener("click", event => {
-      if (event.target.closest("[data-account-type]")) {
+    document.getElementById("rgaSkip").addEventListener("click",()=>box.classList.add("hidden"));
+    panel.addEventListener("click",event=>{
+      if(event.target.closest("[data-account-type]")) {
         box.classList.remove("hidden");
-        setTimeout(() => say("اختيار موفق. الآن أدخل بريدك الإلكتروني وكلمة المرور، وسأرشدك إلى بقية الخطوات.", "تم اختيار نوع الحساب"), 0);
+        setTimeout(()=>say("اختيار موفق. اضغط «"+(document.getElementById("showSignupBtn")?.textContent.trim()||"إنشاء حساب جديد")+"» لفتح نموذج التسجيل.", "تم اختيار القسم — الخطوة التالية"),0);
       }
-      if (event.target.closest("#showSignupBtn")) {
+      if(event.target.closest("#showSignupBtn")) {
         box.classList.remove("hidden");
-        say("جيد جداً! انتقلت إلى نموذج البيانات. أدخل المعلومات المطلوبة بدقة، ويمكنك استخدام زر «تابع إلى الحقل التالي» للتنقل بين الحقول الناقصة.", "الخطوة ٣ من ٣ — إكمال الملف");
-        next.textContent = "تابع إلى الحقل التالي";
+        say("رائع! تم فتح نموذج التسجيل. ابدأ بالبريد الإلكتروني وكلمة المرور، ثم أكمل بياناتك المطلوبة. سأرشدك عند الضغط على زر المتابعة.", "نموذج التسجيل مفتوح");
+        next.textContent = "ابدأ تعبئة البيانات";
       }
-      if (event.target.closest("#signupBtn")) {
-        say("يتم إرسال بياناتك الآن. انتظر رسالة التأكيد أو نتيجة الإرسال، ولا تكرر الضغط عدة مرات.", "جارٍ إرسال طلب التسجيل");
+      if(event.target.closest("#signupBtn")) {
+        say("يتم إرسال طلب إنشاء الحساب. انتظر رسالة التأكيد أو نتيجة الإرسال، ولا تكرر الضغط عدة مرات.", "جارٍ إرسال طلب التسجيل");
       }
     });
-    document.getElementById("heroCreateAccountBtn")?.addEventListener("click", () => { box.classList.remove("hidden"); say("أهلاً بك! اختر القسم المناسب، وسأرافقك في خطوات إنشاء الحساب.", "ابدأ باختيار نوع الحساب"); });
+    const onboarding = document.getElementById("onboardingPanel");
+    if(onboarding) {
+      onboarding.addEventListener("focusin",()=>{box.classList.remove("hidden");say("أهلاً بعودتك! أكمل ملفك المهني أو بيانات منشأتك، ثم أرسلها للإدارة للمراجعة.", "إكمال الملف — مراجعة الإدارة");});
+    }
+    document.getElementById("heroCreateAccountBtn")?.addEventListener("click",()=>{
+      box.classList.remove("hidden");
+      say("أهلاً بك! اختر القسم المناسب من بطاقات التسجيل، وسأرافقك في الخطوات.", "ابدأ باختيار نوع الحساب");
+    });
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();
