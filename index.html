@@ -2508,6 +2508,24 @@ async function adminInbox(){
  updateRoyalClock();setInterval(updateRoyalClock,50);loadAnnouncements();loadHomeAuction().catch(error=>console.error("loadHomeAuction:",error));
  loadJobs().catch(error=>console.error("loadJobs:",error));
  loadPublicCandidates().catch(error=>console.error("loadPublicCandidates:",error));
+ window.refreshPublicHomeSections=async()=>{
+  const sections=[
+   ["الوظائف",loadJobs],
+   ["الكادر",loadPublicCandidates],
+   ["السوق والمزاد",loadHomeAuction],
+   ["الإعلانات والشريط",loadAnnouncements],
+   ["التقييمات",loadPlatformReviews],
+   ["مكاتب التوظيف",()=>window.refreshPublicPartnerOffices?.()]
+  ];
+  const results=await Promise.allSettled(sections.map(async([name,fn])=>{
+   if(typeof fn!=="function")throw new Error("وظيفة التحديث غير متاحة");
+   await withTimeout(Promise.resolve().then(fn),20000,"انتهت مهلة تحديث "+name);
+   return name;
+  }));
+  const failed=results.map((r,i)=>r.status==="rejected"?sections[i][0]+": "+(r.reason?.message||"تعذر التحديث"):null).filter(Boolean);
+  if(failed.length)throw new Error(failed.join("؛ "));
+  return sections.length;
+ };
 })();
  // Installable Android app (PWA): only the safe app shell is cached; account and job data stay online.
  let deferredInstallPrompt=null;
@@ -3150,14 +3168,9 @@ document.getElementById("refreshAllPublicSections")?.addEventListener("click",as
  if(button.dataset.busy==="1")return;
  button.dataset.busy="1";button.disabled=true;button.textContent="جارٍ تحديث أقسام المنصة…";
  try{
-  const tasks=[];
-  const jobsButton=document.getElementById("refreshJobs");
-  if(jobsButton)tasks.push(Promise.resolve().then(()=>jobsButton.click()));
-  if(typeof window.refreshPublicPartnerOffices==="function")tasks.push(window.refreshPublicPartnerOffices());
-  const results=await Promise.allSettled(tasks);
-  const failed=results.filter(x=>x.status==="rejected");
-  if(failed.length)throw new Error(failed.length+" قسم/أقسام لم تكتمل");
-  button.textContent="✓ تم تحديث الوظائف والمكاتب";
+  if(typeof window.refreshPublicHomeSections!=="function")throw new Error("خدمة تحديث أقسام المنصة غير جاهزة");
+  const refreshed=await window.refreshPublicHomeSections();
+  button.textContent="✓ تم تحديث "+refreshed+" أقسام رئيسية";
   setTimeout(()=>{button.textContent="↻ تحديث كل أقسام المنصة";},2500);
  }catch(error){
   console.error("تحديث أقسام المنصة:",error);
