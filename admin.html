@@ -1235,7 +1235,7 @@ body.admin-night .admin-menu-card small,body.admin-route.admin-night .admin-menu
   <p class="muted">هذا القسم للمدير المخوّل فقط. الملفات خاصة ولا تظهر للزوار أو المنشآت أو مكاتب التوظيف الشريكة.</p>
   <div id="adminCandidateCvs" class="muted">اضغط تحديث لعرض السير الذاتية التي رفعها الكادر.</div>
  </div>
- <div class="section-title"><h2>لوحة الإدارة المركزية</h2><div class="row" style="flex:0 0 auto;align-items:center;justify-content:flex-start"><button type="button" class="admin-theme-toggle" id="adminPanelThemeToggle" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">الوضع الليلي</span></button><span class="status">مدير نشط</span></div></div>
+ <div class="section-title"><h2>لوحة الإدارة المركزية</h2><div class="row" style="flex:0 0 auto;align-items:center;justify-content:flex-start"><button type="button" class="admin-theme-toggle" id="adminPanelThemeToggle" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">الوضع الليلي</span></button><span class="status">مدير نشط</span><button type="button" class="secondary" id="refreshAllPlatformData" style="border:1px solid #d8b15c;font-weight:800">↻ تحديث كل أقسام المنصة</button></div></div>
  <section id="adminDashboardMenu" class="admin-dashboard-menu" aria-label="الرئيسية وأقسام الإدارة">
   <div class="admin-menu-intro"><h3>مركز الإدارة</h3><p>اختر القسم المطلوب. ستفتح لك صفحة مستقلة بتعليماتها وأدواتها، ويمكنك العودة إلى هذه القائمة في أي وقت.</p></div>
   <div class="admin-menu-grid">
@@ -2714,6 +2714,38 @@ async function adminInbox(){
  });
  $("dashBtn").onclick=()=>{(isAdmin?$("adminPanel"):(isAgency?$("agencyPanel"):$("candidatePanel"))).scrollIntoView({behavior:"smooth"});};
  $("homeBtn").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+ $("refreshAllPlatformData")?.addEventListener("click",async()=>{
+  const button=$("refreshAllPlatformData");
+  if(!currentUser||!isAdmin){msg("يجب تسجيل الدخول بحساب المدير لتحديث أقسام الإدارة.","error");return;}
+  if(button.dataset.busy==="1")return;
+  button.dataset.busy="1";button.disabled=true;button.textContent="جارٍ تحديث كل الأقسام…";
+  const tasks=[
+   ["الوظائف العامة",loadJobs],["إعلانات المنصة",loadAnnouncements],["حسابات الكادر",adminUsers],
+   ["ملفات الكادر",loadAdminCandidateEditor],["السير الذاتية",adminCandidateCvs],["دليل التواصل",adminContactDirectory],
+   ["دليل المكاتب",adminPartnerDirectory],["إدارة الوظائف",adminJobs],["إحصائيات المنصة",adminStats],
+   ["المراكز والجهات",adminOrganizations],["طلبات التقديم",adminApps],["طلبات مكاتب التوظيف",adminPartnerRequests],
+   ["طلبات المنشآت",adminFacilityRequests],["طلبات احتياج الكادر",adminFacilityStaffingRequests],
+   ["تقييمات المنصة",adminReviews],["تقييمات الأعضاء",adminMemberRatings],["وظائف المكاتب الشريكة",adminPartnerJobs],
+   ["مراسلات المكاتب",adminPartnerMessages],["صندوق الرسائل",adminInbox],["السوق",loadMarketplaceAdmin],
+   ["الاشتراكات",loadSubscriptionAdmin],["الترشيحات المجهولة",loadBlindReferrals],
+   ["قوائم الترشيح",loadReferralChoices],["سجل الإدارة",loadAdminAuditLog]
+  ];
+  const failed=[];
+  try{
+   for(let i=0;i<tasks.length;i+=4){
+    const batch=tasks.slice(i,i+4);
+    const results=await Promise.allSettled(batch.map(async([name,fn])=>{
+     await withTimeout(Promise.resolve().then(()=>fn()),20000,"انتهت مهلة تحديث قسم "+name);
+     return name;
+    }));
+    results.forEach((result,index)=>{if(result.status==="rejected")failed.push(batch[index][0]+": "+(result.reason?.message||"تعذر التحديث"));});
+   }
+   const stamp=new Date().toLocaleString("ar");
+   if(failed.length)msg("انتهى التحديث الشامل مع وجود "+failed.length+" قسم/أقسام لم تكتمل. راجع رسائل الأقسام: "+failed.join("؛ ")+" — "+stamp,"error");
+   else msg("اكتمل تنفيذ التحديث الشامل لجميع أقسام المنصة ("+tasks.length+" قسماً): الوظائف، الكادر، المراكز، المكاتب، السوق، الاشتراكات، الرسائل وبقية الإدارة. آخر تحديث: "+stamp,"success");
+  }catch(error){msg("توقف التحديث الشامل: "+(error?.message||"خطأ غير معروف"),"error");}
+  finally{button.disabled=false;button.textContent="↻ تحديث كل أقسام المنصة";delete button.dataset.busy;}
+ });
  $("refreshJobs").onclick=loadJobs;$("refreshApps").onclick=loadMyApps;
  $("addJobBtn").onclick=addJob;$("addOrgBtn").onclick=addOrg;$("submitPartnerRequest").onclick=submitPartnerRequest;$("adminPartnerRequestsBtn").onclick=adminPartnerRequests;$("adminFacilityRequestsBtn").onclick=adminFacilityRequests;$("adminFacilityStaffingBtn").onclick=adminFacilityStaffingRequests;$("adminReviewsBtn").onclick=adminReviews;$("adminMemberRatingsBtn").onclick=adminMemberRatings;$("submitAgencyJob").onclick=submitAgencyJob;$("refreshAgencyJobs").onclick=loadAgencyJobHistory;$("adminPartnerJobsBtn").onclick=adminPartnerJobs;$("sendPartnerMessage").onclick=sendPartnerMessage;$("refreshPartnerMessages").onclick=loadPartnerMessages;$("refreshAdminPartnerMessages").onclick=adminPartnerMessages;$("refreshCandidateAdminThreads").onclick=loadAdminCandidateThreads;
  $("runSmartMatching").onclick=runSmartMatching;$("refreshBlindReferrals").onclick=loadBlindReferrals;
