@@ -856,6 +856,7 @@ body[data-theme="dark"] .clock-settings-preview{background:#17243a;color:#f2dfad
  <button type="button" id="mainMenuToggle" class="main-menu-toggle" aria-expanded="false" aria-controls="mainMenuPanel"><span class="menu-toggle-icon">☰</span><span>القائمة</span></button><nav id="mainMenuPanel" class="main-menu-panel" aria-label="القائمة الرئيسية"><div class="menu-section-label">الإعدادات</div><div class="site-tools" aria-label="إعدادات العرض"><label class="sr-only" for="languageSelect">لغة المنصة</label><select class="utility-btn" id="languageSelect" aria-label="اختر لغة المنصة" style="min-width:92px;color:inherit;background:transparent"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select><button type="button" class="utility-btn" id="themeToggle" aria-label="Toggle color theme"><span id="themeIcon">☾</span><span id="themeText">الوضع الليلي</span></button></div><div class="menu-section-label">التخصيص والقراءة</div><button type="button" class="reading-settings-open" id="readingSettingsOpen">⚙ إعدادات المظهر والقراءة</button><div class="menu-section-label">أقسام المنصة</div><button class="secondary" id="homeBtn">الرئيسية</button><button class="secondary" id="candidateDirectoryNav">الكادر المسجل</button><a class="secondary" href="/marketplace.html" style="display:block;text-align:center;text-decoration:none;padding:10px 14px;border-radius:10px;margin:4px 0">⚕ السوق الطبي والأجهزة</a><button id="candidateRegisterNav" data-account-type="candidate">دخول / تسجيل الكوادر</button><button type="button" class="secondary" id="authBtn">دخول الحساب</button><button class="secondary hidden install-app-btn" id="installAppBtn" type="button">تثبيت التطبيق</button><button class="secondary hidden" id="dashBtn">لوحتي</button><button type="button" class="secondary" id="inviteFriendsBtn">دعوة الأصدقاء</button><button type="button" class="secondary" id="menuReviewsBtn">تقييم المنصة</button><button class="danger" id="logoutBtn">تسجيل الخروج</button></nav>
 </div></header>
 <main>
+<div class="home-global-refresh-wrap" style="display:flex;justify-content:flex-end;max-width:1200px;margin:12px auto;padding:0 16px"><button type="button" id="refreshAllPublicSections" class="secondary" style="border:1px solid #d8b15c;border-radius:12px;font-weight:800">↻ تحديث كل أقسام المنصة</button></div>
 <section class="hero royal-hero" aria-label="الواجهة الرئيسية لمنصة الحميري">
  <div class="hero-copy"><span class="royal-kicker">منصة الحميري الدولية</span><h2>بوابتك المهنية نحو مستقبل أكثر تميزاً</h2><p>فرص طبية وإدارية في اليمن والخليج، بإشراف الإدارة المركزية. نربط الكفاءات بالفرص مع الحفاظ على الخصوصية ومرور الطلبات عبر إدارة المنصة.</p><div class="hero-actions"><button id="heroJobsBtn">استكشف الوظائف</button><button type="button" id="heroCreateAccountBtn" class="home-primary-action">إنشاء حساب جديد</button><button type="button" id="heroLoginBtn" class="home-login-action">تسجيل الدخول</button><a class="specialties-home-btn" href="/specialties.html"><span aria-hidden="true">✥</span> جميع التخصصات</a><a class="specialties-home-btn" href="/marketplace.html">⚕ تصفح السوق الطبي</a><button class="secondary hidden" id="heroRegisterBtn">ابدأ التسجيل</button></div><div class="hero-trust"><span>خصوصية محفوظة</span><span>إدارة مركزية</span><span>فرص اليمن والخليج</span></div></div>
  <aside class="clock-card" aria-label="الساعة والتاريخ في صنعاء">
@@ -1308,8 +1309,11 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    if(result.error)throw result.error;
    const data=result.data||[];
    if(!data.length){box.innerHTML='<div class="card muted">'+jobText("empty")+"</div>";return;}
-   const countsResult=await db.rpc("get_public_job_view_counts");
-   const viewMap=new Map((countsResult.data||[]).map(x=>[x.job_id,Number(x.views)||0]));
+   let viewMap=new Map();
+   try{
+    const countsResult=await withTimeout(db.rpc("get_public_job_view_counts"),5000,"تعذر تحميل أعداد المشاهدات");
+    if(!countsResult.error)viewMap=new Map((countsResult.data||[]).map(x=>[x.job_id,Number(x.views)||0]));
+   }catch(countError){console.warn("تعذر تحميل أعداد المشاهدات، سيتم عرض الوظائف بدونها:",countError);}
    box.innerHTML=data.map(j=>{
     const isTestJob=/للاختبار فقط/.test(j.title||"");
     const published=j.published_at||j.created_at;
@@ -3137,9 +3141,29 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
    if(refreshButton)refreshButton.disabled=false;
   }
  }
+ window.refreshPublicPartnerOffices=load;
  if(refreshButton)refreshButton.addEventListener("click",load);
  load();
 })();
+document.getElementById("refreshAllPublicSections")?.addEventListener("click",async function(){
+ const button=this;
+ if(button.dataset.busy==="1")return;
+ button.dataset.busy="1";button.disabled=true;button.textContent="جارٍ تحديث أقسام المنصة…";
+ try{
+  const tasks=[];
+  const jobsButton=document.getElementById("refreshJobs");
+  if(jobsButton)tasks.push(Promise.resolve().then(()=>jobsButton.click()));
+  if(typeof window.refreshPublicPartnerOffices==="function")tasks.push(window.refreshPublicPartnerOffices());
+  const results=await Promise.allSettled(tasks);
+  const failed=results.filter(x=>x.status==="rejected");
+  if(failed.length)throw new Error(failed.length+" قسم/أقسام لم تكتمل");
+  button.textContent="✓ تم تحديث الوظائف والمكاتب";
+  setTimeout(()=>{button.textContent="↻ تحديث كل أقسام المنصة";},2500);
+ }catch(error){
+  console.error("تحديث أقسام المنصة:",error);
+  button.textContent="تعذر تحديث بعض الأقسام — أعد المحاولة";
+ }finally{button.disabled=false;delete button.dataset.busy;}
+});
 </script>
 
 </body><!-- Platform release marker: member ratings and candidate card view metrics -->
