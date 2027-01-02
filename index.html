@@ -2510,7 +2510,7 @@ async function adminInbox(){
    if(error)throw error;
    if(!data?.length){box.innerHTML='<div class="auction-empty"><div><strong>لا توجد منتجات منشورة حالياً</strong><p>يمكنك دخول المزاد الآن، وستظهر المنتجات هنا تلقائياً فور اعتماد أول إعلان.</p></div><a class="auction-main-link" href="/marketplace.html">افتح صفحة المزاد ←</a></div>';return;}
    const labels={medical_devices:"أجهزة طبية",clinic_equipment:"تجهيزات منشآت",lab_equipment:"معدات مختبرات",dental:"معدات أسنان",consumables:"مستهلكات طبية",furniture:"أثاث طبي",maintenance:"صيانة وقطع غيار",other:"منتجات طبية"};
-   const rows=await Promise.all(data.map(async item=>({...item,_signedImageUrl:item.image_paths?.[0]?(await db.storage.from("marketplace-images").createSignedUrl(item.image_paths[0],1800)).data?.signedUrl||""})));
+   const rows=await Promise.all(data.map(async item=>({...item,_signedImageUrl:item.image_paths?.[0]?(await db.storage.from("marketplace-images").createSignedUrl(item.image_paths[0],1800)).data?.signedUrl||"":""})));
    box.innerHTML=rows.map(item=>{
     const path=Array.isArray(item.image_paths)?item.image_paths[0]:null;
     const imageUrl=item._signedImageUrl||"";
