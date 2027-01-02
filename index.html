@@ -2420,6 +2420,8 @@ async function adminInbox(){
   $("confirmPasswordWrap").classList.toggle("hidden",!register);
   $("emailVerificationHelp").classList.add("hidden");
   signupMode=register;
+  $("password").minLength=register?12:0;
+  $("password").placeholder=register?"12 حرفاً على الأقل، مع حرف كبير وصغير ورقم":"أدخل كلمة المرور";
   $("showSignupBtn").classList.toggle("hidden",register);
   $("signupBtn").classList.toggle("hidden",!register);
   $("loginBtn").classList.toggle("hidden",register);
