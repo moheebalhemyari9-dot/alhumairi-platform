@@ -907,6 +907,19 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>جميع الإعلانات تخضع لموافقة الإدارة. لا تظهر بيانات البائعين، وطلبات الشراء تمر عبر إدارة الحميري.</span></div>
 </section>
 
+<section id="verifiedFacilitiesSection" class="jobs-showcase" aria-labelledby="verifiedFacilitiesTitle">
+ <div class="jobs-showcase-top">
+  <div class="jobs-showcase-copy">
+   <span class="jobs-showcase-eyebrow">دليل المنشآت الطبية المعتمدة</span>
+   <h2 id="verifiedFacilitiesTitle">المراكز والمرافق الطبية</h2>
+   <p>الجهات التي اعتمدتها إدارة منصة الحميري فقط. لا تُعرض أرقام الهواتف أو عناوين البريد أو بيانات التواصل.</p>
+  </div>
+  <div class="jobs-header-actions"><button type="button" class="secondary" id="refreshVerifiedFacilitiesBtn">↻ تحديث المنشآت</button></div>
+ </div>
+ <div id="homeVerifiedFacilities" class="job-grid" aria-live="polite"><div class="auction-empty"><strong>جارٍ تحميل المنشآت الطبية…</strong></div></div>
+ <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>التواصل والتنسيق مع المنشآت يتم عبر إدارة منصة الحميري.</span></div>
+</section>
+
 <section id="partnerOfficesSection" class="jobs-showcase" aria-labelledby="partnerOfficesTitle">
  <div class="jobs-showcase-top">
   <div class="jobs-showcase-copy">
@@ -2515,6 +2528,7 @@ async function adminInbox(){
    ["السوق والمزاد",loadHomeAuction],
    ["الإعلانات والشريط",loadAnnouncements],
    ["التقييمات",loadPlatformReviews],
+   ["المنشآت الطبية",()=>window.refreshPublicVerifiedFacilities?.()],
    ["مكاتب التوظيف",()=>window.refreshPublicPartnerOffices?.()]
   ];
   const results=await Promise.allSettled(sections.map(async([name,fn])=>{
@@ -3160,6 +3174,31 @@ body[data-theme="dark"] table td{color:#e9e3d7!important;border-color:#403723!im
   }
  }
  window.refreshPublicPartnerOffices=load;
+ if(refreshButton)refreshButton.addEventListener("click",load);
+ load();
+})();
+(function(){
+ const box=document.getElementById("homeVerifiedFacilities");
+ const refreshButton=document.getElementById("refreshVerifiedFacilitiesBtn");
+ if(!box)return;
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const labels={hospital:"مستشفى",clinic:"عيادة",medical_center:"مركز طبي",pharmacy:"صيدلية",medical_laboratory:"مختبر طبي"};
+ const supabaseClient=window.alhumairiSupabaseClient||(window.supabase?.createClient?window.supabase.createClient("https://ivjkcfeijykqnivyvhrp.supabase.co","sb_publishable_Yk6aEZl4A5w17g6hY9MWZw_zK5DRRhM"):null);
+ async function load(){
+  if(refreshButton)refreshButton.disabled=true;
+  box.innerHTML='<div class="auction-empty"><strong>جارٍ تحميل المنشآت الطبية المعتمدة…</strong></div>';
+  try{
+   if(!supabaseClient)throw new Error("خدمة الاتصال غير متاحة");
+   const {data,error}=await supabaseClient.rpc("public_verified_facilities");
+   if(error)throw error;
+   if(!data?.length){box.innerHTML='<div class="auction-empty"><strong>لا توجد منشآت طبية معتمدة منشورة حالياً.</strong><p>ستظهر المنشآت هنا بعد اعتمادها من الإدارة.</p></div>';return;}
+   box.innerHTML=data.map(o=>'<article class="job partner-office-public-card"><div class="jobs-showcase-eyebrow">'+esc(labels[o.organization_type]||"منشأة طبية")+'</div><h3>'+esc(o.name)+'</h3><p>'+esc([o.city,o.country].filter(Boolean).join("، ")||"الموقع غير محدد")+'</p><span class="tag">جهة معتمدة</span><p class="muted">التواصل عبر إدارة منصة الحميري.</p></article>').join("");
+  }catch(error){
+   console.error("تعذر تحميل دليل المنشآت الطبية:",error);
+   box.innerHTML='<div class="auction-empty"><strong>تعذر تحميل المنشآت الطبية حالياً.</strong><p class="muted">تحقق من الاتصال ثم أعد المحاولة.</p></div>';
+  }finally{if(refreshButton)refreshButton.disabled=false;}
+ }
+ window.refreshPublicVerifiedFacilities=load;
  if(refreshButton)refreshButton.addEventListener("click",load);
  load();
 })();
