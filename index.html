@@ -455,7 +455,8 @@ id="royal-plan-price-options">
 </style>
 <style id="ticker-reading-direction-fix">
 /* Keep the announcement sequence stable while each Arabic sentence reads naturally */
-.ticker-track{direction:ltr!important}
+.ticker-viewport{direction:ltr!important;text-align:left!important}
+.ticker-track{direction:ltr!important;display:flex!important;width:max-content!important;margin:0!important;inset-inline-start:0!important}
 .ticker-group{direction:ltr!important}
 .ticker-group>span{direction:rtl!important;unicode-bidi:plaintext;display:inline-block;text-align:right}
 .ticker-track[data-language="ar"]{animation-name:tickerRight!important}
