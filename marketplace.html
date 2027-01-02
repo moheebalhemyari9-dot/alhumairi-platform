@@ -391,7 +391,7 @@ $("reloadOrders").onclick=loadOrders;
 $("refreshAdminListings").onclick=loadAdminListings;
 
 $("reload").onclick=loadListings;$("category").onchange=loadListings;$("search").oninput=render;
-init().catch(()=>{$("listings").textContent="تعذر الاتصال بالسوق الطبي. حاول تحديث الصفحة.";});
+init().catch(error=>{console.error("marketplace init failed:",error);$("listings").textContent="تعذر الاتصال بالسوق الطبي. حاول تحديث الصفحة.";});
 })();
 </script>
 <script src="/ui-guidance.js?v=20261217-3" defer></script>
