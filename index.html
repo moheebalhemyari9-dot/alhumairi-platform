@@ -1452,7 +1452,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   track.style.animationDuration=seconds+"s";
   track.style.animationTimingFunction="linear";
   track.style.animationIterationCount="infinite";
-  track.style.animationName=direction==="right"?"tickerRight":"tickerLeft";
+  track.style.setProperty("animation-name",direction==="right"?"tickerRight":"tickerLeft","important");
   track.dataset.autoDuration=String(seconds);
   if(!track.dataset.resizeBound){
    track.dataset.resizeBound="1";
