@@ -3295,5 +3295,64 @@ body[data-theme="dark"] .compact-directory-status,body[data-theme="dark"] .compa
  const candidateList=document.getElementById("candidateDirectory");if(candidateList)new MutationObserver(()=>{filterExperience();window.applyPublicDirectorySearch?.("candidates");}).observe(candidateList,{childList:true});
 })();
 </script>
-\n</body><!-- Platform release marker: member ratings and candidate card view metrics -->
+\n
+<style id="alhumairi-smart-assistant-style">
+#alhumairiAssistantLauncher{position:fixed;z-index:1200;right:18px;bottom:18px;border:1px solid #f0d58e;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#f5dfa2,#c7973c);color:#102747;font-weight:900;box-shadow:0 8px 26px #06162e55;cursor:pointer}
+#alhumairiSmartAssistant{position:fixed;z-index:1201;right:18px;bottom:78px;width:min(370px,calc(100vw - 28px));max-height:min(590px,calc(100vh - 110px));display:none;flex-direction:column;overflow:hidden;border:1px solid #d8b15c;border-radius:18px;background:#fff;color:#172b49;box-shadow:0 18px 55px #071a3870}
+#alhumairiSmartAssistant.open{display:flex}
+#alhumairiSmartAssistant .asa-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:linear-gradient(125deg,#071a38,#174a7c);color:#f5dfa2}
+#alhumairiSmartAssistant .asa-head strong{font-size:15px}
+#alhumairiSmartAssistant .asa-close{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:5px 10px}
+#alhumairiSmartAssistant .asa-body{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#alhumairiSmartAssistant .asa-message{padding:11px 12px;border-radius:13px;background:#eef3fa;color:#183252;line-height:1.8;font-size:13px}
+#alhumairiSmartAssistant .asa-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#alhumairiSmartAssistant .asa-actions button{border:1px solid #d6b45e;border-radius:10px;padding:10px 8px;background:#fffaf0;color:#183252;font-weight:800;font-size:12px}
+#alhumairiSmartAssistant .asa-actions button:hover{background:#f5e6bd}
+#alhumairiSmartAssistant .asa-foot{padding:10px 14px;border-top:1px solid #e5eaf1;color:#52647b;font-size:11px;line-height:1.6}
+@media(max-width:480px){#alhumairiAssistantLauncher{right:12px;bottom:12px;padding:11px 15px}#alhumairiSmartAssistant{right:12px;bottom:68px}}
+</style>
+<button type="button" id="alhumairiAssistantLauncher" aria-controls="alhumairiSmartAssistant" aria-expanded="false">✦ المساعد الذكي</button>
+<section id="alhumairiSmartAssistant" role="dialog" aria-label="المساعد الذكي لمنصة الحميري" aria-modal="false">
+ <div class="asa-head"><strong>✦ مساعد منصة الحميري</strong><button type="button" class="asa-close" id="asaClose">إغلاق</button></div>
+ <div class="asa-body"><div class="asa-message" id="asaMessage" aria-live="polite">مرحباً بك في منصة الحميري. سأرشدك خطوة بخطوة. ما الذي تريد القيام به؟</div><div class="asa-actions" id="asaActions">
+  <button type="button" data-asa="candidate">تسجيل كادر مهني</button><button type="button" data-asa="facility">تسجيل منشأة</button>
+  <button type="button" data-asa="agency">تسجيل مكتب توظيف</button><button type="button" data-asa="login">لدي حساب بالفعل</button>
+  <button type="button" data-asa="verification">تأكيد البريد الإلكتروني</button><button type="button" data-asa="review">مراجعة الإدارة</button>
+ </div></div>
+ <div class="asa-foot">المساعد الإرشادي لا يطلب كلمة المرور أو رمز التحقق، ولا يمنح الحساب صلاحية التقديم قبل موافقة الإدارة.</div>
+</section>
+<script id="alhumairi-smart-assistant">
+(function(){
+ const panel=document.getElementById("alhumairiSmartAssistant"), launcher=document.getElementById("alhumairiAssistantLauncher"), message=document.getElementById("asaMessage"), actions=document.getElementById("asaActions");
+ if(!panel||!launcher||!message||!actions)return;
+ const replies={
+  candidate:"اختر تسجيل كادر مهني إذا كنت من الكوادر الطبية أو الإدارية أو الهندسية أو غيرها. سنفتح لك نموذج الحساب لتحديد القسم وإدخال بياناتك.",
+  facility:"اختر تسجيل منشأة إذا كنت تمثل مستشفى أو مركزاً أو عيادة أو مؤسسة. بعد التسجيل تراجع الإدارة بيانات المنشأة قبل اعتمادها.",
+  agency:"اختر تسجيل مكتب توظيف إذا كنت تدير مكتباً. جهّز اسم المكتب وبيانات المسؤول وقطاعات التوظيف التي يغطيها المكتب.",
+  login:"لديك حساب؟ افتح صفحة الدخول، وأدخل بريدك الإلكتروني وكلمة المرور. لا تشارك كلمة المرور أو رمز التحقق مع أي شخص.",
+  verification:"بعد إنشاء الحساب، افتح رسالة منصة الحميري في بريدك الإلكتروني، وانسخ رمز التحقق المكوّن من 8 أرقام إلى خانة التأكيد داخل نموذج التسجيل. افحص مجلد الرسائل غير المرغوب فيها إذا لم تجد الرسالة.",
+  review:"بعد إرسال التسجيل، ينتقل الطلب إلى الإدارة للمراجعة. إنشاء الحساب لا يمنح صلاحية التقديم تلقائياً؛ انتظر إشعار القبول أو أي طلب لاستكمال البيانات."
+ };
+ function show(){panel.classList.add("open");launcher.setAttribute("aria-expanded","true");}
+ function hide(){panel.classList.remove("open");launcher.setAttribute("aria-expanded","false");}
+ launcher.addEventListener("click",()=>panel.classList.contains("open")?hide():show());
+ document.getElementById("asaClose")?.addEventListener("click",hide);
+ actions.addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-asa]");if(!btn)return;
+  const choice=btn.dataset.asa;message.textContent=replies[choice]||"اختر أحد الخيارات لأرشدك.";
+  if(["candidate","facility","agency"].includes(choice)){
+   document.getElementById("heroCreateAccountBtn")?.click();
+   const typeButton=document.querySelector('#authPanel [data-account-type="'+choice+'"]');
+   if(typeButton)typeButton.click();
+   document.getElementById("showSignupBtn")?.click();
+   setTimeout(()=>document.getElementById("authPanel")?.scrollIntoView({behavior:"smooth",block:"start"}),80);
+  }else if(choice==="login"){
+   document.getElementById("heroLoginBtn")?.click();
+   setTimeout(()=>document.getElementById("authPanel")?.scrollIntoView({behavior:"smooth",block:"start"}),80);
+  }
+ });
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("open"))hide();});
+})();
+</script>
+</body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
