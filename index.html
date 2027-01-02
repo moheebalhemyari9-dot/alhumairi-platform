@@ -917,7 +917,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   </div>
   <div class="jobs-header-actions"><button type="button" class="secondary" id="refreshVerifiedFacilitiesBtn">↻ تحديث المنشآت</button></div>
  </div>
- <div id="homeVerifiedFacilities" class="job-grid" aria-live="polite"><div class="auction-empty"><strong>جارٍ تحميل المنشآت الطبية…</strong></div></div>
+ <div class="compact-directory-tools"><label class="sr-only" for="facilityDirectorySearch">البحث في المنشآت</label><input id="facilityDirectorySearch" type="search" placeholder="ابحث باسم المنشأة أو المدينة…" autocomplete="off"><div class="compact-directory-status" id="facilityDirectoryStatus" aria-live="polite">استعرض المنشآت الطبية المعتمدة</div></div><div class="compact-carousel-controls"><button type="button" class="secondary compact-carousel-prev" data-carousel-target="homeVerifiedFacilities" aria-label="السابق">‹</button><span>اسحب أفقياً لاستعراض البطاقات</span><button type="button" class="secondary compact-carousel-next" data-carousel-target="homeVerifiedFacilities" aria-label="التالي">›</button></div><div id="homeVerifiedFacilities" class="job-grid compact-horizontal-track" aria-live="polite"><div class="auction-empty"><strong>جارٍ تحميل المنشآت الطبية…</strong></div></div>
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>التواصل والتنسيق مع المنشآت يتم عبر إدارة منصة الحميري.</span></div>
 </section>
 
@@ -930,7 +930,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   </div>
   <div class="jobs-header-actions"><button type="button" class="secondary" id="refreshPartnerOfficesBtn">↻ تحديث المكاتب</button></div>
  </div>
- <div id="homePartnerOffices" class="job-grid" aria-live="polite"><div class="auction-empty"><strong>جارٍ تحميل المكاتب الشريكة…</strong></div></div>
+ <div class="compact-directory-tools"><label class="sr-only" for="officeDirectorySearch">البحث في المكاتب</label><input id="officeDirectorySearch" type="search" placeholder="ابحث باسم مكتب التوظيف…" autocomplete="off"><div class="compact-directory-status" id="officeDirectoryStatus" aria-live="polite">استعرض المكاتب المعتمدة</div></div><div class="compact-carousel-controls"><button type="button" class="secondary compact-carousel-prev" data-carousel-target="homePartnerOffices" aria-label="السابق">‹</button><span>اسحب أفقياً لاستعراض البطاقات</span><button type="button" class="secondary compact-carousel-next" data-carousel-target="homePartnerOffices" aria-label="التالي">›</button></div><div id="homePartnerOffices" class="job-grid compact-horizontal-track" aria-live="polite"><div class="auction-empty"><strong>جارٍ تحميل المكاتب الشريكة…</strong></div></div>
  <div class="jobs-trust-note"><span aria-hidden="true">🔒</span><span>نحافظ على خصوصية بيانات المكاتب؛ لا تُعرض أرقام الهواتف أو عناوين البريد أو وسائل التواصل.</span></div>
 </section>
 
@@ -1067,8 +1067,8 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
 <section id="candidateDirectorySection">
  <div class="section-title"><h2>بطاقات الكادر المسجل</h2><button class="secondary" id="refreshCandidateDirectory">تحديث الكادر</button></div>
  <p class="muted">تعرض هذه البطاقات المعلومات المهنية المعتمدة فقط. جميع الاتصالات والترشيحات تتم عبر إدارة الحميري، ولا تظهر بيانات الاتصال أو السير الذاتية هنا.</p>
- <div class="directory-search-wrap"><label for="candidateSearchInput">ابحث في الكوادر المسجلة</label><input id="candidateSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="الاسم أو التخصص أو المؤهل أو المدينة…" aria-controls="candidateDirectory"><select id="candidateCategoryFilter" aria-label="تصفية الكوادر حسب المجال"><option value="">كل المجالات</option><option value="medical">طبي وصحي</option><option value="administrative">إداري وموارد بشرية</option><option value="finance">مالي ومحاسبي</option><option value="engineering">هندسي وفني</option><option value="technology">تقني وبرمجيات</option><option value="business">إدارة وأعمال</option><option value="sales_marketing">مبيعات وتسويق</option><option value="education">تعليم وتدريب</option><option value="legal">قانوني</option><option value="logistics">نقل ولوجستيات</option><option value="support">خدمات مساندة</option><option value="other">مجالات أخرى</option></select><div id="candidateSearchStatus" class="directory-search-status" aria-live="polite">اكتب كلمة للبحث في الملفات المهنية العامة</div></div>
- <div id="candidateDirectory" class="candidate-card-grid"><div class="card muted">جارٍ تحميل الكادر المسجل…</div></div>
+ <div class="directory-search-wrap"><label for="candidateSearchInput">بحث سريع في الكوادر</label><input id="candidateSearchInput" type="search" inputmode="search" autocomplete="off" placeholder="الاسم أو التخصص أو المؤهل أو المدينة…" aria-controls="candidateDirectory"><select id="candidateExperienceFilter" aria-label="تصفية حسب سنوات الخبرة"><option value="">كل سنوات الخبرة</option><option value="1">سنة فأكثر</option><option value="3">3 سنوات فأكثر</option><option value="5">5 سنوات فأكثر</option><option value="10">10 سنوات فأكثر</option><option value="15">15 سنة فأكثر</option></select><select id="candidateCategoryFilter" aria-label="تصفية الكوادر حسب المجال"><option value="">كل المجالات</option><option value="medical">طبي وصحي</option><option value="administrative">إداري وموارد بشرية</option><option value="finance">مالي ومحاسبي</option><option value="engineering">هندسي وفني</option><option value="technology">تقني وبرمجيات</option><option value="business">إدارة وأعمال</option><option value="sales_marketing">مبيعات وتسويق</option><option value="education">تعليم وتدريب</option><option value="legal">قانوني</option><option value="logistics">نقل ولوجستيات</option><option value="support">خدمات مساندة</option><option value="other">مجالات أخرى</option></select><div id="candidateSearchStatus" class="directory-search-status" aria-live="polite">اكتب كلمة للبحث في الملفات المهنية العامة</div></div>
+ <div class="compact-carousel-controls candidate-carousel-controls"><button type="button" class="secondary compact-carousel-prev" data-carousel-target="candidateDirectory" aria-label="السابق">‹</button><span>بطاقات الكادر المعتمد — اسحب أفقياً</span><button type="button" class="secondary compact-carousel-next" data-carousel-target="candidateDirectory" aria-label="التالي">›</button></div><div id="candidateDirectory" class="candidate-card-grid compact-horizontal-track"><div class="card muted">جارٍ تحميل الكادر المسجل…</div></div>
 </section>
 <div id="candidateDetailsModal" class="job-modal hidden" role="dialog" aria-modal="true" aria-labelledby="candidateDetailsTitle" aria-hidden="true"><div class="job-modal-panel candidate-details-panel"><button type="button" class="secondary job-modal-close" id="closeCandidateDetails">إغلاق ✕</button><h2 id="candidateDetailsTitle">التفاصيل المهنية للكادر</h2><div id="candidateDetailsBody" class="candidate-details-body"></div></div></div>\n
 <section id="candidatePanel" class="hidden">
@@ -3231,5 +3231,43 @@ document.getElementById("refreshAllPublicSections")?.addEventListener("click",as
 });
 </script>
 
-</body><!-- Platform release marker: member ratings and candidate card view metrics -->
+
+<style id="premium-compact-horizontal-directories">
+.compact-horizontal-track{display:flex!important;flex-wrap:nowrap!important;align-items:stretch;gap:14px;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b8944e transparent;padding:8px 2px 16px!important;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;direction:ltr;}
+.compact-horizontal-track>*{direction:rtl;flex:0 0 clamp(250px,29vw,310px)!important;width:clamp(250px,29vw,310px)!important;max-width:82vw;min-width:0;scroll-snap-align:start;}
+.compact-horizontal-track .auction-empty{flex:0 0 100%!important;width:100%!important;}
+.compact-horizontal-track .royal-candidate-card{height:100%;}
+.compact-directory-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 6px;}
+.compact-directory-tools input{flex:1 1 230px;min-width:0;max-width:430px;min-height:40px;border:1px solid #d5bd82;border-radius:12px;padding:9px 13px;background:var(--surface,#fff);color:var(--text-main,#172d4d);font:inherit;font-size:13px;}
+.compact-directory-status{font-size:12px;color:var(--text-muted,#68758a);}
+.compact-carousel-controls{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:8px 0 2px;color:var(--text-muted,#68758a);font-size:11px;}
+.compact-carousel-controls button{min-width:34px!important;width:34px;height:32px;padding:0!important;border-radius:10px;font-size:20px;line-height:1;}
+.compact-horizontal-track .search-filter-hidden{display:none!important;}
+#candidateDirectorySection .directory-search-wrap{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px;border:1px solid var(--border-soft,#e3e9f2);border-radius:14px;background:var(--surface-soft,#f7f9fc);}
+#candidateDirectorySection .directory-search-wrap>label{flex:0 0 100%;margin:0;font-size:12px;}
+#candidateDirectorySection .directory-search-wrap input,#candidateDirectorySection .directory-search-wrap select{flex:1 1 170px;min-width:0;min-height:39px;padding:8px 10px;font-size:12px;border-radius:10px;}
+#candidateDirectorySection .directory-search-status{flex:1 1 100%;font-size:11px;}
+body[data-theme="dark"] .compact-directory-tools input{background:#141820!important;color:#f4e6c2!important;border-color:#8b703b!important;}
+body[data-theme="dark"] .compact-directory-status,body[data-theme="dark"] .compact-carousel-controls{color:#cfc4aa!important;}
+@media(max-width:600px){.compact-horizontal-track>*{flex-basis:82vw!important;width:82vw!important;max-width:300px;}.compact-directory-tools{gap:6px}.compact-directory-tools input{flex-basis:100%;max-width:none}.compact-carousel-controls{justify-content:space-between}#candidateDirectorySection .directory-search-wrap input{flex-basis:100%}#candidateDirectorySection .directory-search-wrap select{flex-basis:calc(50% - 6px)}}
+@media(prefers-reduced-motion:reduce){.compact-horizontal-track{scroll-behavior:auto!important}}
+</style>
+
+<script id="premium-horizontal-directory-behavior">
+(function(){
+ const ids=["candidateDirectory","homeVerifiedFacilities","homePartnerOffices"],timers=new Map(),paused=new Set();
+ function move(id,forward=true){const el=document.getElementById(id);if(!el)return;const card=[...el.children].find(x=>!x.classList.contains("search-filter-hidden"));const step=card?card.getBoundingClientRect().width+14:280;const max=el.scrollWidth-el.clientWidth;if(max<=4)return;if(forward&&el.scrollLeft>=max-8)el.scrollTo({left:0,behavior:"smooth"});else if(!forward&&el.scrollLeft<=8)el.scrollTo({left:max,behavior:"smooth"});else el.scrollBy({left:forward?step:-step,behavior:"smooth"});}
+ function start(id){const el=document.getElementById(id);if(!el||timers.has(id))return;const timer=setInterval(()=>{if(paused.has(id)||document.hidden)return;move(id,true)},3600);timers.set(id,timer);}
+ ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;["mouseenter","focusin","touchstart","pointerdown"].forEach(ev=>el.addEventListener(ev,()=>paused.add(id),{passive:true}));["mouseleave","focusout","touchend","pointerup"].forEach(ev=>el.addEventListener(ev,()=>paused.delete(id),{passive:true}));start(id);});
+ document.querySelectorAll(".compact-carousel-prev,.compact-carousel-next").forEach(btn=>btn.addEventListener("click",()=>move(btn.dataset.carouselTarget,btn.classList.contains("compact-carousel-next"))));
+ const norm=s=>String(s||"").toLocaleLowerCase("ar").normalize("NFD").replace(/[\\u064B-\\u065F\\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\\s+/g," ").trim();
+ function filterCards(inputId,listId,statusId){const input=document.getElementById(inputId),list=document.getElementById(listId),status=document.getElementById(statusId);if(!input||!list)return;const run=()=>{const q=norm(input.value),terms=q.split(" ").filter(Boolean),cards=[...list.children].filter(x=>!x.classList.contains("auction-empty")&&!x.classList.contains("notice"));let count=0;cards.forEach(card=>{const hay=norm(card.textContent),ok=terms.every(t=>hay.includes(t));card.classList.toggle("search-filter-hidden",!ok);if(ok)count++;});if(status)status.textContent=q?(count?"عدد النتائج: "+count:"لا توجد نتائج مطابقة"):"عدد الجهات المعروضة: "+count;list.scrollTo({left:0,behavior:"smooth"});};input.addEventListener("input",run);input.addEventListener("search",run);new MutationObserver(run).observe(list,{childList:true});run();}
+ filterCards("facilityDirectorySearch","homeVerifiedFacilities","facilityDirectoryStatus");filterCards("officeDirectorySearch","homePartnerOffices","officeDirectoryStatus");
+ const exp=document.getElementById("candidateExperienceFilter"),candidateInput=document.getElementById("candidateSearchInput");function filterExperience(){const list=document.getElementById("candidateDirectory"),min=Number(exp?.value||0);if(!list)return;[...list.querySelectorAll(".candidate-professional-card")].forEach(card=>{const row=card.querySelector(".candidate-fact strong"),years=Number((row?.textContent||"").match(/\\d+/)?.[0]||0);card.classList.toggle("experience-filter-hidden",min>0&&years<min);});}
+ if(exp)exp.addEventListener("change",()=>{filterExperience();window.applyPublicDirectorySearch?.("candidates");});
+ const baseApply=window.applyPublicDirectorySearch;window.applyPublicDirectorySearch=function(kind){if(baseApply)baseApply(kind);if(kind==="candidates"){filterExperience();const status=document.getElementById("candidateSearchStatus"),list=document.getElementById("candidateDirectory");if(status&&list){const visible=[...list.querySelectorAll(".candidate-professional-card")].filter(x=>!x.classList.contains("search-filter-hidden")&&!x.classList.contains("experience-filter-hidden")).length;status.textContent="عدد الكوادر المطابقة: "+visible;}}};
+ const candidateList=document.getElementById("candidateDirectory");if(candidateList)new MutationObserver(()=>{filterExperience();window.applyPublicDirectorySearch?.("candidates");}).observe(candidateList,{childList:true});
+})();
+</script>
+\n</body><!-- Platform release marker: member ratings and candidate card view metrics -->
 </html>
