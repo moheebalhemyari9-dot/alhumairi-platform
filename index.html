@@ -1119,7 +1119,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    <div><label>لون نص العنوان</label><input id="tickerLabelText" type="color" value="#152746"></div>
    <div><label>لون الإطار</label><input id="tickerBorder" type="color" value="#c9a34e"></div>
    <div><label>سرعة الحركة</label><input id="tickerSpeed" type="number" min="8" max="120" step="1" value="32" disabled><small class="muted">تُضبط تلقائياً حسب طول النص؛ لا تحتاج إلى تعديل.</small></div>
-   <div><label>اتجاه / نمط الحركة</label><select id="tickerDirection"><option value="left">من اليسار إلى اليمين</option><option value="right">من اليمين إلى اليسار</option><option value="static">ثابت بدون حركة</option></select></div>
+   <div><label>اتجاه الحركة</label><select id="tickerDirection"><option value="left">تلقائي حسب اللغة (العربية: يسار ← يمين، الإنجليزية: يمين ← يسار)</option><option value="static">ثابت بدون حركة</option></select><small class="muted">يتغير الاتجاه تلقائياً مع لغة نص الإعلان.</small></div>
   </div>
   <button id="saveTickerSettingsBtn" type="button">حفظ إعدادات الشريط</button>
   <p class="muted">تظهر التغييرات لجميع زوار المنصة بعد الحفظ.</p>
@@ -1431,9 +1431,15 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
  function previewTickerSettings(){if(!$("tickerEnabled"))return;applyTickerSettings(readTickerFormSettings(),false);}
  function setTickerLanguageMotion(track){
   if(!track||track.dataset.direction==="static")return;
-  const direction=track.dataset.direction||"left";
-  /* Set a constant readable travel speed; calculate the cycle time from the
-     actual rendered sentence width so short and long announcements both finish. */
+  /* Arabic text travels left-to-right; non-Arabic text travels right-to-left.
+     Keep the language mode so resize recalculations preserve the same rule. */
+  const sample=track.querySelector(".ticker-group")?.textContent||track.textContent||"";
+  const arabicCount=(sample.match(/[\\u0600-\\u06FF]/g)||[]).length;
+  const latinCount=(sample.match(/[A-Za-z]/g)||[]).length;
+  const language=track.dataset.language||(arabicCount>=latinCount?"ar":"en");
+  track.dataset.language=language;
+  const direction=language==="ar"?"right":"left";
+  track.dataset.direction=direction;
   const group=track.querySelector(".ticker-group");
   const textWidth=Math.ceil(group?.getBoundingClientRect().width||track.scrollWidth/2||0);
   const pixelsPerSecond=65;
@@ -1446,7 +1452,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   track.style.animationDuration=seconds+"s";
   track.style.animationTimingFunction="linear";
   track.style.animationIterationCount="infinite";
-  track.style.animationName=direction==="left"?"tickerRight":"tickerLeft";
+  track.style.animationName=direction==="right"?"tickerRight":"tickerLeft";
   track.dataset.autoDuration=String(seconds);
   if(!track.dataset.resizeBound){
    track.dataset.resizeBound="1";
@@ -1463,7 +1469,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   shell.style.setProperty("--ticker-border",settings.border_color||"#c9a34e");
   const seconds=Math.max(8,Math.min(120,Number(settings.speed_seconds)||32));
   track.style.setProperty("--ticker-speed",seconds+"s");
-  const direction=["left","right","static"].includes(settings.direction)?settings.direction:"left";
+  const direction=settings.direction==="static"?"static":"auto";
   track.dataset.direction=direction;
   if(direction==="static"){track.style.animation="none";track.style.transform="none";}else setTickerLanguageMotion(track);
   track.style.width=direction==="static"?"100%":"max-content";
