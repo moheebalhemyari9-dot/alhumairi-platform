@@ -1117,7 +1117,7 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
    <div><label>خلفية العنوان</label><input id="tickerLabelBg" type="color" value="#d8b15c"></div>
    <div><label>لون نص العنوان</label><input id="tickerLabelText" type="color" value="#152746"></div>
    <div><label>لون الإطار</label><input id="tickerBorder" type="color" value="#c9a34e"></div>
-   <div><label>سرعة الحركة (بالثواني)</label><input id="tickerSpeed" type="number" min="8" max="120" step="1" value="32"></div>
+   <div><label>سرعة الحركة</label><input id="tickerSpeed" type="number" min="8" max="120" step="1" value="32" disabled><small class="muted">تُضبط تلقائياً حسب طول النص؛ لا تحتاج إلى تعديل.</small></div>
    <div><label>اتجاه / نمط الحركة</label><select id="tickerDirection"><option value="left">من اليسار إلى اليمين</option><option value="right">من اليمين إلى اليسار</option><option value="static">ثابت بدون حركة</option></select></div>
   </div>
   <button id="saveTickerSettingsBtn" type="button">حفظ إعدادات الشريط</button>
@@ -1447,6 +1447,10 @@ body[data-theme="dark"] #auctionSection .auction-empty p{color:#c8bfae}
   track.style.animationIterationCount="infinite";
   track.style.animationName=direction==="left"?"tickerRight":"tickerLeft";
   track.dataset.autoDuration=String(seconds);
+  if(!track.dataset.resizeBound){
+   track.dataset.resizeBound="1";
+   window.addEventListener("resize",()=>{requestAnimationFrame(()=>setTickerLanguageMotion(track));},{passive:true});
+  }
  }
  function applyTickerSettings(settings,fillForm=false){
   const shell=document.querySelector(".ticker-shell"),track=$("tickerTrack"),label=shell?.querySelector(".ticker-label");
