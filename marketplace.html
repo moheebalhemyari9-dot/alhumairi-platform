@@ -205,9 +205,9 @@ const marketLocale=()=>({ar:"ar-YE",en:"en-US",fr:"fr-FR",tr:"tr-TR",ur:"ur-PK",
 const money=(n,c)=>Number(n).toLocaleString(marketLocale())+" "+(c==="YER"?({ar:"ريال",en:"YER",fr:"YER",tr:"YER",ur:"ریال",hi:"YER"}[marketLang.value]||"ريال"):"USD");
 const marketText=s=>(marketDictionary[marketLang.value]||{})[s]||s;
 async function init(){
- const {data:{user:u},error:authError}=await db.auth.getUser();
+ const {data:{session},error:authError}=await db.auth.getSession();
  if(authError)throw authError;
- user=u;
+ user=session?.user||null;
  const access=$("accountAccessNotice");
  if(user){
   const {data:p,error:profileError}=await db.from("profiles").select("role,account_status").eq("id",user.id).maybeSingle();
